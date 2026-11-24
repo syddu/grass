@@ -10,8 +10,11 @@ source "$(dirname "$0")/env.sh"
 [ -x "$GRASS_ENV/bin/python" ] || python3.12 -m venv "$GRASS_ENV"
 source "$GRASS_ENV/bin/activate"
 pip install --upgrade pip
-pip install "vllm==0.11.2"
-pip install -e "$GRASS_REPO[data,dev]"
+# One pip call, so the resolver picks transformers and datasets versions that vLLM 0.11.2 accepts
+# (it needs transformers<5). Two separate calls let the second one upgrade transformers again,
+# which happened on the first run on 2026-11-24.
+pip install "vllm==0.11.2" -e "$GRASS_REPO[data,dev]"
+pip check || echo "pip check reported conflicts (see above); gen_traces.py and time_dense.py need vllm, torch, transformers and pandas only"
 python -c "import vllm, torch, transformers; print('vllm', vllm.__version__, 'torch', torch.__version__, 'transformers', transformers.__version__)"
 pip freeze > "$GRASS_SCRATCH/logs/vllm-env-freeze.txt"
 python -m pytest -q "$GRASS_REPO/tests"
