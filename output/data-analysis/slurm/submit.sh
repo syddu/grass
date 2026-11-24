@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # The only way jobs are submitted in this project.
 # Usage: slurm/submit.sh timing|sweep <sbatch file> [args...]
+# Run it from output/data-analysis: job logs go to ./logs and the sbatch files expect that directory.
 #   timing : evaluation and timing runs. mit_normal_gpu only, at most 2 queued or running,
 #            because one account gets 2 GPUs there and a preempted timing run is wasted.
 #   sweep  : trace generation and profiling. mit_preemptable with --requeue, at most 4.
@@ -16,5 +17,7 @@ if [ "$n" -ge "$limit" ]; then
   echo "refusing: $n jobs already queued or running on $part (limit $limit)" >&2
   exit 1
 fi
+# GRASS_GRES overrides the GPU request of the sbatch file, for example GRASS_GRES=h200:1.
+[ -n "${GRASS_GRES:-}" ] && extra+=(-G "$GRASS_GRES")
 mkdir -p logs
 sbatch -p "$part" "${extra[@]}" -o "logs/%x-%j.out" "$job" "$@"
