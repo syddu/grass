@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "grass"
+version = "0.1.0"
+description = "Group-aware scheduling and draft-length control for speculative GRPO rollouts"
+requires-python = ">=3.10"
+dependencies = ["numpy", "pandas", "pyarrow"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+data = ["datasets", "transformers"]
+
+[tool.setuptools.packages.find]
+where = ["output/code"]
+include = ["grass*"]
+
+[tool.setuptools.package-data]
+grass = ["schemas/examples/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

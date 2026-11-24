@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# The only way jobs are submitted in this project.
+# Usage: slurm/submit.sh timing|sweep <sbatch file> [args...]
+#   timing : evaluation and timing runs. mit_normal_gpu only, at most 2 queued or running,
+#            because one account gets 2 GPUs there and a preempted timing run is wasted.
+#   sweep  : trace generation and profiling. mit_preemptable with --requeue, at most 4.
+set -euo pipefail
+kind="${1:?timing or sweep}"; job="${2:?sbatch file}"; shift 2
+case "$kind" in
+  timing) part=mit_normal_gpu;  limit=2; extra=() ;;
+  sweep)  part=mit_preemptable; limit=4; extra=(--requeue) ;;
+  *) echo "first argument must be timing or sweep" >&2; exit 2 ;;
+esac
+n=$(squeue -u "$USER" -p "$part" -h -t pending,running | wc -l)
+if [ "$n" -ge "$limit" ]; then
+  echo "refusing: $n jobs already queued or running on $part (limit $limit)" >&2
+  exit 1
+fi
+mkdir -p logs
+sbatch -p "$part" "${extra[@]}" -o "logs/%x-%j.out" "$job" "$@"
