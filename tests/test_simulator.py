@@ -218,3 +218,74 @@ def test_make_policy_requires_its_inputs():
             P.make_policy(arm, 4)
     with pytest.raises(ValueError):
         P.make_policy("A12", 4)
+
+
+# ---- engine cost form and host store -------------------------------------------------------------
+
+def _engine_case(n=24, seed=5):
+    rng = np.random.default_rng(seed)
+    lengths = rng.integers(200, 1500, n)
+    prompts = rng.integers(80, 200, n)
+    groups = np.repeat(np.arange(n // 4), 4)
+    return prompts, lengths, groups
+
+
+def test_engine_cost_form_reproduces_the_linear_model():
+    from grass.engine_cost import IterCost
+    prompts, lengths, groups = _engine_case()
+    cost = CostModel(theta0=6e-3, theta1=24e-6, theta2=0.16e-6, provisional=True, gpu="toy", model="toy", source="test")
+    base = dict(limit=12, kv_budget=9000, cost=cost, acceptance=AcceptanceModel.geometric(0.9), token_cap=2048,
+                transfer_chunk=256, transfer_s_per_token=11e-6)
+    for arm in ("A0", "A1"):
+        old = simulate(prompts, lengths, groups, P.make_policy(arm, len(lengths)), SimConfig(**base))
+        new = simulate(prompts, lengths, groups, P.make_policy(arm, len(lengths)),
+                       SimConfig(**base, engine=IterCost.from_cost_model(cost, 0.0, 11e-6)))
+        assert old.kv_tokens_moved > 0                       # the case exercises pausing
+        assert new.makespan_s == pytest.approx(old.makespan_s, rel=1e-9)
+        assert new.iterations == old.iterations
+    # with a verify factor the two differ only by the extra query tokens of prefill chunks, which
+    # the old form does not charge: small, and never cheaper
+    old = simulate(prompts, lengths, groups, P.make_policy("A1", len(lengths)), SimConfig(**base, verify_read_factor=1.0))
+    new = simulate(prompts, lengths, groups, P.make_policy("A1", len(lengths)),
+                   SimConfig(**base, engine=IterCost.from_cost_model(cost, 1.0, 11e-6)))
+    assert old.makespan_s <= new.makespan_s <= old.makespan_s * 1.01
+
+
+def test_padding_and_per_request_cost_only_add_time():
+    from grass.engine_cost import CAPTURED_SIZES, IterCost
+    prompts, lengths, groups = _engine_case()
+    cost = CostModel(theta0=6e-3, theta1=24e-6, theta2=0.16e-6, provisional=True, gpu="toy", model="toy", source="test")
+    plain = IterCost.from_cost_model(cost)
+    padded = IterCost(coef=plain.coef, captured=CAPTURED_SIZES)
+    busy = IterCost(coef={**plain.coef, "request_iters": 5e-6}, captured=())
+    assert [padded.executed(q) for q in (0, 1, 3, 12, 65, 129, 641)] == [0, 1, 4, 16, 128, 256, 641]
+    assert plain.executed(12) == 12
+
+    def run(engine):
+        cfg = SimConfig(limit=12, kv_budget=0, cost=cost, acceptance=AcceptanceModel.geometric(0.9), token_cap=2048,
+                        engine=engine)
+        return simulate(prompts, lengths, groups, P.make_policy("A1", len(lengths)), cfg)
+
+    a, b, c = run(plain), run(padded), run(busy)
+    assert b.iterations == a.iterations == c.iterations      # cost does not change the schedule
+    assert b.makespan_s > a.makespan_s and c.makespan_s > a.makespan_s
+    with pytest.raises(ValueError):
+        IterCost(coef={"forwards": 1.0})
+
+
+def test_host_store_is_tracked_and_enforced():
+    prompts, lengths, groups = _engine_case()
+    cost = CostModel(theta0=6e-3, theta1=24e-6, theta2=0.16e-6, provisional=True, gpu="toy", model="toy", source="test")
+    base = dict(limit=12, kv_budget=9000, cost=cost, acceptance=AcceptanceModel.geometric(0.9), token_cap=2048,
+                transfer_chunk=256)
+    free = simulate(prompts, lengths, groups, P.make_policy("A1", len(lengths)), SimConfig(**base))
+    assert 0 < free.peak_host_used <= int((prompts + lengths).sum())
+    assert free.summary()["peak_host_used"] == free.peak_host_used
+    same = simulate(prompts, lengths, groups, P.make_policy("A1", len(lengths)),
+                    SimConfig(**base, host_budget=free.peak_host_used))
+    assert same.makespan_s == free.makespan_s
+    with pytest.raises(RuntimeError, match="host KV store exhausted"):
+        simulate(prompts, lengths, groups, P.make_policy("A1", len(lengths)),
+                 SimConfig(**base, host_budget=free.peak_host_used - 1))
+    dense = simulate(prompts, lengths, groups, P.make_policy("A0", len(lengths)), SimConfig(**{**base, "kv_budget": 0}))
+    assert dense.peak_host_used == 0

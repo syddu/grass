@@ -11,6 +11,11 @@ with S3R's AIMD concurrency controller on top:
   iterations out of the batch (the engine's delayed verification, 1 by default), then commits the
   accepted drafts plus one token. Draft length 0 is plain decoding, one token per iteration.
 * The time of an iteration comes from the cost model: its query tokens and the KV tokens it reads.
+  With ``SimConfig.engine`` set it comes from the engine cost form instead (``grass.engine_cost``):
+  query tokens padded to CUDA-graph sizes, separate prices for full and sparse KV reads and for the
+  extra query tokens of a verify step, a cost per active request, and the cost of moving KV.
+* Paused KV lives in the engine's host store, which has a fixed size. ``host_budget`` is that size
+  in tokens; a schedule that needs more is infeasible and raises.
 
 Simplifications, all of which the engine timings will test:
 
@@ -37,6 +42,7 @@ from typing import Optional, Protocol, Sequence
 import numpy as np
 
 from grass.cost_model import iter_time
+from grass.engine_cost import IterCost
 from grass.schemas import CostModel
 
 QUEUED, PREFILL, RUNNING, PAUSED, RESTORING, FINISHED = range(6)
@@ -131,6 +137,9 @@ class SimConfig:
     # query token costs a full pass (attention limited by compute). Which is closer is measured in
     # the engine (plan Task 7); until then both are run to bracket the answer.
     verify_read_factor: float = 0.0
+    # Engine cost form. When set it replaces cost, verify_read_factor and transfer_s_per_token.
+    engine: Optional[IterCost] = None
+    host_budget: int = 0             # KV tokens the host store holds for paused requests; 0 = no limit
     seed: int = 0
     max_iterations: int = 5_000_000
 
@@ -183,6 +192,7 @@ class SimResult:
     restores: int
     kv_tokens_moved: int
     peak_kv_used: int
+    peak_host_used: int
     admit_iteration: np.ndarray
     finish_iteration: np.ndarray
     finish_time_s: np.ndarray
@@ -198,7 +208,7 @@ class SimResult:
         return {
             "makespan_s": self.makespan_s, "iterations": self.iterations, "tokens": self.tokens,
             "offloads": self.offloads, "restores": self.restores, "kv_tokens_moved": self.kv_tokens_moved,
-            "peak_kv_used": self.peak_kv_used,
+            "peak_kv_used": self.peak_kv_used, "peak_host_used": self.peak_host_used,
             "mean_queued_iterations": float(self.queued_iterations.mean()),
             "mean_paused_iterations": float(self.paused_iterations.mean()),
             "acceptance": (float(self.accepted.sum()) / drafted) if drafted else None,
@@ -245,7 +255,7 @@ def simulate(prompt_tokens: Sequence[int], lengths: Sequence[int], groups: Seque
     restoring: Optional[int] = None
     c = cfg.aimd.start() if cfg.aimd else float(cfg.limit)
     t, it = 0.0, 0
-    offloads = restores = moved_total = peak = tokens_total = 0
+    offloads = restores = moved_total = peak = peak_host = tokens_total = 0
     iterlog: list = []
     budget = cfg.kv_budget
 
@@ -347,7 +357,24 @@ def simulate(prompt_tokens: Sequence[int], lengths: Sequence[int], groups: Seque
         query = int(chunk.sum() + dense.sum() + draft.sum() + (k_cur[verify] + 1).sum())
         kv_read = int((prefilled[pre] + chunk[pre]).sum() + ctx[dense].sum() + sparse[draft].sum()
                       + (ctx[verify] * (1.0 + cfg.verify_read_factor * k_cur[verify])).sum())
-        dt = (iter_time(cfg.cost, query, kv_read) if query else cfg.cost.theta0) + moved * cfg.transfer_s_per_token
+        if cfg.engine is not None:
+            kv_full = prefilled[pre] + chunk[pre]
+            dt = cfg.engine.seconds(
+                query=query,
+                kv_dense=float(kv_full.sum() + ctx[dense].sum() + ctx[verify].sum()),
+                kv_draft=float(sparse[draft].sum()),
+                qkv_extra=float(((chunk[pre] - 1) * kv_full).sum() + (k_cur[verify] * ctx[verify]).sum()),
+                moved=moved, n_active=int((pre | run).sum()))
+        else:
+            dt = ((iter_time(cfg.cost, query, kv_read) if query else cfg.cost.theta0)
+                  + moved * cfg.transfer_s_per_token)
+        # what paused and half-restored requests hold in host memory during this iteration
+        back = status == RESTORING
+        host_used = int(ctx[status == PAUSED].sum() + (ctx[back] - restored[back]).sum())
+        peak_host = max(peak_host, host_used)
+        if cfg.host_budget and host_used > cfg.host_budget:
+            raise RuntimeError(f"host KV store exhausted at iteration {it}: {host_used} tokens paused, "
+                               f"room for {cfg.host_budget}")
 
         committed = 0
         prefilled[pre] += chunk[pre]
@@ -397,7 +424,8 @@ def simulate(prompt_tokens: Sequence[int], lengths: Sequence[int], groups: Seque
             c = cfg.aimd.update(c, u, len(pause_stack) + (restoring is not None))
 
     return SimResult(makespan_s=t, iterations=it, tokens=tokens_total, offloads=offloads, restores=restores,
-                     kv_tokens_moved=moved_total, peak_kv_used=peak, admit_iteration=admit_it,
+                     kv_tokens_moved=moved_total, peak_kv_used=peak, peak_host_used=peak_host,
+                     admit_iteration=admit_it,
                      finish_iteration=finish_it, finish_time_s=finish_t, queued_iterations=queued_its,
                      paused_iterations=paused_its, cycles=cycles, drafted=drafted, accepted=accepted,
                      iterlog=iterlog)
