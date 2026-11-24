@@ -5,9 +5,10 @@ read ``grass.sim.View`` and never the true response lengths. The clairvoyant pre
 deliberate exception: it is constructed with the true lengths and exists to measure ceilings.
 
 Implemented here: admission orders, pause victims, the Seer-style and clairvoyant length
-predictors, and fixed draft lengths (arms A0 to A5, A8 and A14). The censored predictors (A6, A7)
-come from ``grass.predictors`` and the adaptive draft-length rules (A9 to A13) from the draft
-controller; both plug into ``ComposedPolicy`` through the same arguments.
+predictors, and fixed draft lengths (arms A0 to A5, A8 and A14). The censored predictors (A6:
+``CensoredPredictor(model, group_aware=False)``, A7: ``group_aware=True``) come from
+``grass.predictors`` and are passed to ``make_policy`` as ``predictor``; the adaptive draft-length
+rules (A9 to A13) come from the draft controller and plug into ``ComposedPolicy`` the same way.
 """
 from __future__ import annotations
 
