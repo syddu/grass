@@ -16,8 +16,9 @@ What this measures and what it does not:
     (``--kv-token-budget``); otherwise vLLM would preempt requests and the batch would no longer be
     synchronized.
 
-NOT YET RUN: written off-cluster against the vLLM 0.11.2 source (AsyncLLM.generate, SamplingParams
-with output_kind=DELTA). The first run on Engaging is the test.
+Written against the vLLM 0.11.2 source (AsyncLLM.generate, SamplingParams with output_kind=DELTA).
+First run on Engaging on 2026-11-24 (L40S, job 30370036): 396 timing rows, linear fit with 0.7%
+held-out error (results/cost_model_provisional_l40s.json).
 """
 from __future__ import annotations
 

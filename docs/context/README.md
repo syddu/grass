@@ -1,0 +1,17 @@
+# Context documents
+
+Copies of the project's planning documents, for the people and agents working from this repository. The
+master copies are kept in Sydney's project workspace and these are refreshed from them, so do not edit
+them here. Tasks come from [`../instructions.md`](../instructions.md), not from these files.
+
+| File | What |
+|---|---|
+| `grass-plan.md` | The research plan: hypotheses, regimes and arms, every task with its date, compute, who runs what. Its status section at the top says where the project stands |
+| `grass-design.md` | The design the plan was built from: why each lever should help, the alternatives considered, the losslessness protocol |
+| `literaturguide.md` | Graded reading list with one paragraph per source and the open questions |
+| `engine-notes.md` | What the public SparseSpec engine does, read from its code, and what has been run on Engaging |
+| `project-description.md` | One-page description, people and dates |
+
+Links in double square brackets (for example `[[he-2026-s3r]]`) point to pages of the workspace's wiki that
+are not copied here; the literature guide has the full citation for each. The submitted proposal
+(`TinyML_Proposal.pdf`) and the review of the plan are also only in the workspace.

@@ -1,0 +1,570 @@
+---
+title: "GRASS: group-aware scheduling and makespan-aware draft control for speculative GRPO rollouts"
+type: plan
+created: 2026-11-24
+updated: 2026-11-24
+status: draft
+author: mixed
+design: "[[grass-design]]"
+---
+
+# GRASS: Research Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use `research-superpowers:executing-research-plan` to run this plan task by task. Tasks use checkbox (`- [ ]`) syntax for TodoWrite integration.
+
+> **Status: draft.** The hypotheses are frozen on Tue Dec 1 at 12:00 Eastern, after gate G0 and before any evaluation trace exists, and only when Sydney confirms them; until then nothing here is pre-registered. The form of H1 is decided (5% threshold, section 1). Where the project stands is in the next section. The plan was reviewed adversarially (`input/notes/plan-review-2026-11-24.md`) and rests on full reads of S3R, SparseSpec and Seer and on a read of the engine code (`knowledge/synthesis/engine-notes.md`). Why it was written before the design was approved is recorded in `knowledge/_meta/gate-overrides.log`.
+
+> **Paths.** Paths that start with `output/code/`, `output/data-analysis/`, `scripts/` or `docs/` are in the repository `syddu/grass`. Paths that start with `input/` or `knowledge/` are in Sydney's project workspace; the ones a reader needs (this plan, the design, the literature guide, the engine notes, the project description) are copied into the repository under `docs/context/`. The task board for Alice and Rebecca is `docs/instructions.md`; this plan is background for it, not a list of things to start.
+
+**Research Question:** In a synchronous GRPO rollout served by a sparse self-speculative engine, how much batch completion time can group-aware scheduling, per-rollout draft-length control and their joint use remove without changing the sampled distribution, and in which regimes does each lever matter?
+
+**Hypothesis (pre-registered, immutable):** H1. On 20 frozen evaluation batches of 32 prompts x 8 responses (Qwen3-1.7B with thinking, DAPO-Math-17K, 8,192-token cap, one L40S, at most 128 active requests), with every arm replaying the same batch inside the same job on the same GPU, the mean over batches of the paired reduction `r_b = 1 - T_GRASS-J,b / T_S3R-style,b` is at least 5%, and GRASS-J passes losslessness tests T1 and T2. GRASS-J (arm A12) is the variant fixed at gate G0 on Mon Nov 30 (per-rollout or per-batch draft length, section 3); after the freeze it cannot be redefined or dropped.
+
+**Falsification Criteria:** H1 is rejected if the mean of `r_b` over the 20 batches is below 5%, or if its 95% confidence interval (paired t, 19 degrees of freedom) includes 0, or if T1 or T2 fails. The estimand is the mean of per-batch ratios, not the ratio of mean times. A lower confidence bound between 0 and 5% is reported as "at least 5% on average, not established for every batch mix"; the report states the bound. Secondary hypotheses H1b and H2 to H5 and their rejection rules are in section 2.
+
+**Stop Criterion:** Fixed sample: 20 evaluation batches in R1, each arm run once per batch inside one job per batch, no batch added or dropped after results are seen. If the noise pilot (Task 9) finds a run-to-run standard deviation of batch completion time above 2%, every arm runs twice per batch and the two times are averaged; this is decided before the freeze. A run that fails with a cluster or hardware error is rerun once, together with the baseline arm in the same job, and logged. Data collection ends on Thursday 2026-12-10 at 23:59 Eastern; arms or regimes unfinished by then are reported as incomplete. If compute or time runs short, cut in this order: tier-2 arms in R1, then R3 arms beyond A0, A1, A7 and A12. The H1 comparison is never cut below 20 batches.
+
+**Method:** Phase 0 records dense traces, fits a per-iteration cost model and a length predictor on a profiling set, and uses a trace-driven simulator to bound what each lever can gain with a clairvoyant predictor. For the Dec 3 presentation, a client-side admission controller with length-forced replay in dense mode gives first scheduling results without changing the engine. After Dec 3, an S3R-style baseline and the GRASS scheduler and draft controller are compared in the public SparseSpec engine by token-forced replay of identical batches in R1 and R3, with all arms selected by configuration from one frozen code version, and with token-level losslessness tests. A verl training run is not scheduled; it is named as future work.
+
+**Output target:** conference-talk (final presentation on Thursday 2026-12-03) and article (course final report for MIT 6.5940, due Sunday 2026-12-13)
+
+**Language:** en
+
+---
+
+## Where the project stands (Tue Nov 24, evening)
+
+- **Team.** Sydney, Alice and Rebecca each run experiments on their own Engaging account. Tasks and exact commands for Alice and Rebecca are in the repository's `docs/instructions.md`; results come back through git (section 7).
+- **Code.** Repository `syddu/grass` (private) and the engine fork `syddu/SparseSpec` (public, branch `grass`). Written and tested: schemas, prompt preparation, dense trace generation, plain-decoding timing and the cost-model fit, workload statistics, the iteration-level simulator and the policies for arms A0 to A8 and A14.
+- **Data.** Prompt sets frozen and committed (10 profiling and 20 evaluation batches of 32 prompts). Profiling traces are being generated; the first batch is done.
+- **First measurements, one L40S.** Plain decoding in stock vLLM fits the linear cost model with 0.7% held-out error (Task 7). Profiling batch 0 under the 8,192 cap: mean length 6,350 tokens, 35% of responses at the cap, intraclass correlation of log length 0.82 (95% interval 0.64 to 0.89 from one batch of 32 prompts), and the load bound exceeds the longest request by a factor of 1.55 in R1. These are one batch and are replaced by the 10-batch statistics of Task 5.
+- **Engine.** Builds and runs on an L40S, plain decoding and sparse self-speculation, in 16-request smoke tests (Task 3). That needed a small patch to the FlashInfer fork and a memory share of 0.80, which gives a KV pool of 295K tokens, the R1 budget. The 256-request check with offload (due Sat Nov 28) and the H200 build are still to run.
+- **Not started.** Predictors (Task 6), the draft-length arms A9 to A13, the headroom table for gate G0 (Task 8), and all engine changes (Task 9 onward).
+
+## How this plan answers the gaps in the proposal
+
+| Gap | Where it is answered |
+|---|---|
+| 1. Why longest-predicted-first would beat S3R, and which bottleneck | Design, "Gap 1": the critical path under a concurrency limit. Tested by premise check P0 (Task 8), H1 and H2. |
+| 2. 8 x 4 is too small for tail effects | Regimes R1 and R3 in the engine, R2 and the 16K cap in the simulator (section 3); H5 predicts what happens at 8 x 4. |
+| 3. Joint optimization is vague | Design, "Gap 4 and Gap 3": shadow-priced draft length with a stated search space and algorithm. Arms A11 to A13, Task 16, H4. |
+| 4. Per-request draft lengths in batched verification | Design, same section: no padding in a flat-batched engine, to be confirmed in code (Task 3). A9 against A10 decides; fallback F4. |
+| 5. Seer already predicts group length | Design, "Gap 5": comparison table. Seer-style arm A5 and clairvoyant arms A8, A13; H3. |
+| 6. Losslessness needs a concrete test | Tests T1 to T3 in section 3 (Task 18). T1 and T2 are part of H1. |
+| 7. Overhead target, KV restore, timeline, fallbacks | Overhead metric and 1% target in section 3; restore against re-prefill measured in Task 7; milestones in section 4; fallbacks in section 5; work allocation in section 7. |
+
+## 1. Decisions
+
+| # | Question | Status on 2026-11-24 |
+|---|---|---|
+| 1 | Presentation slot | **Answered: Thursday Dec 3.** The timeline is rebuilt around it (section 4). |
+| 2 | Starting code | **Answered: no S3R code, and `harrisonxliang/SparseSpec4RL` is not the team's.** The plan uses the public SparseSpec code and an S3R-style reimplementation. An email to the S3R authors asks for read access; nothing in the plan waits for a reply. If code arrives, it replaces the reimplementation only if it runs within two days (F9). |
+| 3 | Compute | **Answered: standard Engaging access.** Facts and consequences in section 6. |
+| 4 | Configuration | **Delegated to this plan.** Main regime: 32 prompts x 8 responses on one L40S with at most 128 active requests. Reasons in section 3. |
+| 5 | Evidence | **Accepted: engine-level replay is primary**, pending Sydney's read of how a verl run differs (section 3, "Replay and verl"). |
+| 6 | Who does what | **Answered: all three run experiments, each on their own Engaging account** (Sydney, 2026-11-24). Code is written in one repository in three worktrees; Alice and Rebecca work from exact command lists in the repository's `docs/instructions.md` (section 7). Whether they also take over worktrees is decided at gate G0. |
+| 7 | Form of H1 | **Answered: keep the 5% threshold** (Sydney, 2026-11-24). The wording is precise about pairing (same job, mean of per-batch ratios), and H1b tests against a stronger simple baseline. The freeze is set for Tue Dec 1, 12:00, after gate G0 has fixed which variant A12 is; the plan stays `draft` until Sydney confirms then. |
+
+Still needed from Sydney: on Tue Dec 1, confirmation that the hypotheses and falsification criteria can be frozen as they then stand.
+
+## 2. Secondary hypotheses (pre-registered together with H1)
+
+Each is tested at the 5% level without multiplicity correction and is labelled secondary in the report. H1b, H2 and H5 use tier-1 arms on all 20 batches; H3 and H4 use tier-2 arms on the first 10 batches (9 degrees of freedom) and are reported with that caveat. Everything else is exploratory.
+
+| ID | Statement | Rejected if |
+|---|---|---|
+| H1b, strongest simple baseline | GRASS-J (A12) is at least 2% faster than A14, which combines the two cheapest ideas: the best fixed draft length and group-stratified admission, with no predictor and no adaptation. | The mean paired reduction against A14 is below 2% or its confidence interval includes 0. |
+| H2, model validity | The cost model fitted on profiling data predicts the measured mean completion time of every tier-1 arm in R1 within 10%, and gets the sign right for every pair of arms whose measured means differ by more than 3%. | Any arm is off by more than 10%, or any such sign is wrong. |
+| H3, group information | With the GRASS-S scheduler and draft length fixed at 6, the group-aware predictor (A7) gives a mean completion time at least 2% below the same predictor without sibling features (A6), and not more than 1% above the Seer-style predictor (A5). | The gain over A6 is below 2% or its confidence interval includes 0, or A5 beats A7 by more than 1%. |
+| H4, jointness | GRASS-J (A12) is at least 2% faster than GRASS-I (A11), which runs the same scheduler and the throughput-weighted draft controller side by side. | The gain is below 2% or its confidence interval includes 0. |
+| H5, regime boundary | In R3 (8 x 4), GRASS-S (A7) differs from the S3R-style baseline (A1) by less than 2%, and the speedup of A1 over dense decoding (A0) is smaller in R3 than in R1. | Scheduling changes completion time by 2% or more in R3, or the A1-over-A0 speedup in R3 is not smaller than in R1. |
+
+Premise check P0 (not a hypothesis, decided at gate G0): in the simulator, the S3R-style baseline exceeds the trace lower bound by at least 10% in R1, and at least half of that excess disappears when critical requests are admitted first and never paused, and speculation is switched off below break-even.
+
+What the report can claim under each outcome:
+
+| Outcome | Claim |
+|---|---|
+| H1 holds | GRASS shortens S3R-style rollouts by a stated percentage with token-level evidence of losslessness, with the decomposition and regime map explaining why. |
+| H1 fails, clairvoyant ceiling at least 10% | Headroom exists and the predictor or controller does not capture it. The report gives the gap analysis: where predictions fail and what that costs. |
+| Clairvoyant ceilings under 5% | A bounded negative result for this scale, plus the regimes where the levers do or do not pay. |
+
+Contributions C1 (measured decomposition and ceilings) and C2 (regime map) are delivered under all three outcomes.
+
+## 3. Definitions
+
+### Regimes
+
+| ID | Batch | Card and limit | Token cap | Where | Batches |
+|---|---|---|---|---|---|
+| R1, main | 32 x 8 = 256 requests | one L40S (44 GB); at most 128 active; KV budget about 300K tokens, so memory binds | 8,192 | engine and simulator | 20 |
+| R3, proposal scale | 8 x 4 = 32 requests: first 8 prompts and first 4 responses of each R1 batch | one L40S; nothing binds | 8,192 | engine and simulator | 20 |
+| R2, large KV | 64 x 8 = 512 requests (two R1 batches merged) | H200-class budget of about 1M KV tokens; at most 256 active | 8,192 | simulator only | 10 |
+| R1-16K | as R1 | as R1 | 16,384 | simulator only | 10 |
+
+Why R1 is on an L40S at half of S3R's per-replica load:
+
+- Availability. Standard Engaging access gives each person 2 GPUs for 6 hours on `mit_normal_gpu`. The ORCD documentation says H200 jobs can wait a few hours and L40S cards are much more readily available, and it asks users to reserve H200s for jobs that need the memory. With a presentation on Dec 3, the main results cannot sit behind the H200 queue.
+- Same ratios as S3R. One S3R replica holds 512 requests (our inference from 2,048 requests over 4 replicas; the paper does not say how they are split) against at most 256 decoding slots with a 16K cap, and its KV memory is roughly 0.3 of the worst-case demand of 256 full-length requests (our estimate from two 80 GB cards). R1 holds 256 requests against 128 slots with an 8K cap, and 300K KV tokens against a worst case of 128 x 8,192 = 1.05M, which is 0.29. Queueing pressure and memory pressure match; absolute KV volume is about a quarter.
+- Speed of iteration. The simulator with the measured plain-decoding cost model puts a dense run of profiling batch 0 in R1 at about 19 minutes (24,700 iterations, because the 300K-token KV budget, not the 128 slots, limits how many requests are active). Speculative arms should be faster; S3R reports 1.62x. At 12 to 19 minutes per run, one job runs a warm-up and the 8 tier-1 arms of a batch in 2 to 3 hours, inside the 6-hour limit. If the noise pilot calls for double runs, tier 1 is split over two jobs per batch, each with its own A1, as tier 2 already is.
+
+R2 and R1-16K are simulator-only: the schedule to Dec 13 has no room for a second engine regime. R2 matches S3R's slot count and absolute KV volume but not its memory pressure (1M tokens against a worst case of 256 x 8,192 = 2.1M is 0.48, not 0.3), so it is a sensitivity point, not a replica of S3R. The simulator's claims for these two regimes rest on H2 holding in R1 and are labelled simulated. If the engine runs on an H200 (Task 3) and one is free after the paired wave, A0, A1 and A12 are run in R2 as an unplanned extra and reported as exploratory.
+
+The 8,192 cap is primary as in the proposal. Dense traces are generated once at 16,384 and truncated for the 8K workload.
+
+### Arms
+
+| ID | Name | Admission | Pause victim | Draft length | Predictor | Tier |
+|---|---|---|---|---|---|---|
+| A0 | Dense | group order | smallest KV | none | none | 1 |
+| A1 | S3R-style | group order | smallest KV | fixed 6 | none | 1 |
+| A2 | Tuned fixed k | group order | smallest KV | best fixed value from {2, 4, 6, 8, 10} on profiling batches | none | 1 |
+| A3 | Random order | random | smallest KV | fixed 6 | none | 2 |
+| A4 | Stratified only | group-interleaved, then first come | smallest KV | fixed 6 | none | 2 |
+| A5 | GRASS-S with Seer's estimator | stratified, then longest predicted remaining first | most slack per GB | fixed 6 | maximum of finished siblings, initialized to the cap | 2 |
+| A6 | GRASS-S, group-blind | same | same | fixed 6 | censored model without sibling features | 2 |
+| A7 | GRASS-S | same | same | fixed 6 | censored group-aware model | 1 |
+| A8 | GRASS-S, clairvoyant | same | same | fixed 6 | true lengths from the trace | 2 |
+| A9 | GRASS-B | group order | smallest KV | one value for the whole batch from {0, 2, 4, 6, 8, 10}, throughput weights | none | 2 |
+| A10 | GRASS-D | group order | smallest KV | per rollout, weights 1/B | none | 1 |
+| A11 | GRASS-I | as A7 | as A7 | as A10 | group-aware | 2 |
+| A12 | GRASS-J | as A7, priority in iterations | as A7 | per rollout, shadow-price weights | group-aware | 1 |
+| A13 | GRASS-J, clairvoyant | as A12 | as A12 | as A12 | true lengths | 1 |
+| A14 | Strong simple baseline | group-interleaved, then group order | smallest KV | as A2 | none | 1 |
+
+Tier 1 (A0, A1, A2, A7, A10, A12, A13, A14) runs on all 20 R1 batches. Tier 2 (A3, A4, A5, A6, A8, A9, A11) runs on the first 10, with A1 rerun in the same job for pairing. In R3: A0, A1, A2, A7, A10, A12.
+
+Rules that keep the baseline fair:
+
+- Submission order. "Group order" is the order a GRPO trainer submits a batch: prompt by prompt, the 8 siblings of a prompt adjacent, admitted first come, first served. Task 2 checks this against S3R's text and Task 3 against the engine; if S3R states a different order, A1 follows S3R and the difference is logged. A3 (random) and A4 (interleaved) show how much plain reordering is worth, and A14 puts the best plain reordering together with the best fixed draft length, so H1b tests whether prediction and adaptation add anything beyond that.
+- One admission path. In the final evaluation every arm, baseline included, is admitted by the same engine hook, which orders the engine's waiting queue once per iteration with a key from `policies.py` (arrival index for group order). The AIMD controller sets how many requests may run; the hook only chooses which. Nothing depends on network timing, so runs are repeatable. The client-side controller of Task 10 is used only for the Dec 3 preview and for fallback F1.
+- Equal tuning. A1's free constants (the AIMD limit range and step, halved from S3R's published 160 to 256 and 5 for the half-size batch) and each GRASS arm's constants are tuned on the same 5 profiling batches with the same budget of 8 configurations per arm, and all are fixed at the code freeze. A1 is also run once with S3R's constants scaled exactly by one half, and the better of the two is used.
+- What "fixed 6" means. SparseSpec assigns a new request's first draft length to balance its phase buckets. A1 keeps whatever the engine does by default with the draft length set to 6, which is S3R's configuration as we read it; Task 3 records the exact behaviour in `engine-notes.md`.
+- One code version. All arms are selected by a configuration file from one tagged commit (`eval-v1`, Tue Dec 8, 12:00). No evaluation batch is run before that tag exists.
+
+Which variant A12 is: per-rollout draft length if, at gate G0, the simulator shows at least 2% further gain over the per-batch choice and Task 3 found that a single request can run with draft length 0 inside a speculative batch; otherwise the per-batch choice (A9's controller with A12's weights). This is written into `g0-decision.md` on Nov 30 and is part of what is frozen on Dec 1. Gate G1 cannot change it.
+
+All arms keep S3R's AIMD concurrency controller, sparse budget 5% with a 192-token minimum, CPU offload for paused requests, and restore before admit.
+
+What S3R specifies and what is our choice (from the full read of the paper, version 2, and of the engine code):
+
+- Specified by S3R: the AIMD rule and constants (limit 160 to 256, step 5, factor 0.7, utilization band 0.8 to 0.95, and a threshold of 3 on the number of paused requests waiting to be restored); the branches are checked in order, low utilization first, so the limit can grow while requests are waiting; lowering the limit never evicts; the pause victim is the smallest-KV eligible request; restore comes before admit; draft length 6 is fixed and speculation is never switched off.
+- Not specified by S3R, taken from the public engine code: pending requests are admitted in list order, one per iteration; the most recently paused request is restored first.
+- Not specified anywhere, our choice: the starting limit (the lower end of the range), utilization measured as used over total KV pages, and the halved range for R1.
+- The engine has one global draft length and delays verification by one iteration, so a verifying request needs k + 2 iterations per cycle, not k + 1. The cost model and the simulator use the engine's count.
+
+### Evaluation modes
+
+| Mode | How | Valid for | Used for |
+|---|---|---|---|
+| Length-forced replay | Each request is submitted with end-of-sequence ignored and `max_tokens` set to its recorded length, so every arm generates the same lengths. No engine change. The run samples its own tokens, and whatever it writes after its own natural stop is not model-typical text, so speculation acceptance would be biased. | Admission order and pausing in dense mode only | Dec 3 preview; fallback F6 for dense scheduling comparisons |
+| Token-forced replay | The engine does all real work but commits the recorded token at every position; a draft position counts as accepted with probability `min(1, q(x)/p(x))` for the recorded token x, with seeded coins. | All arms, including draft-length control | Final results (Task 13 onward) |
+| Free-running | The real sampler, nothing forced. | Losslessness tests and validity checks | T2, T3, replay validity |
+
+vLLM 0.12.0 lists `max_tokens`, `min_tokens`, `ignore_eos` and `seed` among its sampling parameters (member list read on 2026-11-24). The cluster runs vLLM 0.11.2 (Engaging's glibc 2.28 cannot install the 0.12.0 wheel); its source has the same four parameters, gives each of the `n` samples of a request the seed `seed + index`, and keeps a request's random generator across preemption (read in the 0.11.2 source package on 2026-11-24). The engine has no such parameters: a request stops at end-of-sequence or at its `desired_output_length` (see `knowledge/synthesis/engine-notes.md`).
+
+### Replay and verl
+
+verl is the training framework that S3R, EfficientRollout and the proposal build on. One verl GRPO step loads the current policy into the rollout engine, generates all responses, scores them, and updates the policy. Engine-level replay isolates the generation part with fixed weights and recorded outputs. What a verl run adds: the policy changes every step, so lengths and acceptance drift; step time includes scoring and the update (in S3R's 1.7B runs the rollout falls from 10.5 to 6.5 minutes and the whole step from 13.9 to 9.9, so a 1.62x faster rollout is a 1.39x faster step); and reward curves show that training is not hurt. What it costs: the SparseSpec engine has to be wired into verl as a rollout backend, which S3R did and has not released; training needs its own GPU memory; and arms cannot be compared on identical batches because their policies diverge. Replay therefore answers "how much faster is the rollout on the same work", and verl answers "does that survive in a training loop". The plan uses replay as primary evidence and keeps 5 to 10 verl steps as a stretch after Dec 3.
+
+### Metrics
+
+- Primary: batch completion time, the wall time from submitting a batch to a warm engine until its last response finishes.
+- Mechanism: engine iterations per batch; mean iteration time; iterations that the last-finishing 5% of requests spent queued or paused; share of tokens produced in plain decoding; share of speculative cycles whose measured cost per token exceeded the model's plain-decoding cost.
+- Speculation: mean tokens per cycle; acceptance by draft position.
+- Memory: KV pages moved per 1K generated tokens; offload episodes; re-offload rate.
+- Overhead: scheduler time as a share of wall time (target at most 1%); 99th percentile decision time (target at most 1 ms).
+- Predictor: Spearman correlation between predicted and true remaining length at 10%, 25% and 50% of the rollout; cap-hit AUC.
+- Headroom closed: `(T_A1 - T_arm) / (T_A1 - T_A13)`.
+
+### Losslessness tests
+
+These definitions are part of the pre-registration, because H1 depends on T1 and T2.
+
+| Test | Data | Pass criterion |
+|---|---|---|
+| T1, verifier and KV integrity | Every token-forced replay run. For each committed token, the absolute difference between the log-probability the verifier computes and the one stored in the dense trace. The reference is the S3R-style baseline A1, which uses the same sparse-draft and full-verify kernels as GRASS; dense decoding A0 is reported for context only, because its kernels and batch shapes differ | For every GRASS arm on the same batches: the 99th percentile of the difference is at most 1.5 times A1's, the rate of differences above 0.5 nats is not above A1's by more than 1e-5 per token, and no single request has a mean difference above 10 times A1's per-request median (a request whose KV was corrupted by a pause or restore shows up this way). Before the freeze the factor 1.5 is checked by comparing A3 (random order) against A1 on 3 profiling batches; if A3 itself exceeds it, the factor is raised to A3's ratio plus 20% and that number is frozen. T1 cannot see sampler errors, because the tokens are forced; that is T2's job |
+| T2, sampler exactness | Free-running A12 with the real sampler on evaluation batches 1 to 4 (at least 2M committed tokens; counts reported separately for draft-accepted, resampled and plain-decoded tokens). Two statistics over committed tokens: the surprisal statistic `z1 = sum_t [ -log p_t(x_t) - H(p_t) ] / sqrt( sum_t Var_p[-log p] )`, and, over drafted positions only, the drafter-direction statistic `z2 = sum_t [ log(q_t(x_t)/p_t(x_t)) + KL(p_t || q_t) ] / sd`, which has mean zero exactly when tokens are distributed as the target `p_t` and moves fastest when they lean towards the drafter `q_t` | `abs(z1) < 3` and `abs(z2) < 3`. Controls, each on the same four batches: dense sampling must pass z1; an accept-all sampler must fail both; a subtly wrong sampler that resamples rejected positions from `p` instead of the residual must fail z2. If a control behaves differently, the test is declared uninformative and H1 is reported as inconclusive on losslessness. The smallest bias the test detects at 80% power, as a mixture weight towards `q`, is computed on profiling batches and frozen with the hypotheses |
+| T3, outcome distributions (not part of H1) | Free-running A12 against the dense traces of the same four batches, 1,024 responses each | No rejection at the 1% level for response length (KS), accuracy (two-proportion) and mean log-probability. Resolution is coarse: about 6 points of accuracy and about 10% of mean length |
+
+### Statistics
+
+For each batch b and arm, `r_b = 1 - T_arm,b / T_A1,b`. Report mean, standard deviation, 95% paired t interval and a 10,000-sample bootstrap interval. All tier-1 arms of one batch run in random order inside one Slurm job on the same GPU, after one discarded warm-up run; a tier-2 job reruns A1 so that every comparison is paired within a job. Run-to-run noise is measured before the freeze by running A1 three times on each of 3 profiling batches (Task 9). Acceptance coins in replay are seeded per batch, request and position, so all arms share the same random numbers. Every evaluation run uses the tagged commit `eval-v1`; a change after the tag voids all evaluation runs of the affected arms and of A1 in the same jobs, which are rerun and logged as a deviation. No outlier is removed.
+
+## Data Sources
+
+- `input/description/TinyML_Proposal.pdf`: *on disk*. The submitted proposal.
+- [[he-2026-s3r]], [[zhao-2025-sparsespec]], [[qin-2025-seer]], [[zhang-2026-arc]], [[xu-2026-tailsieve]], [[kim-2026-efficientrollout]], [[liu-2026-sparsespecl]], [[liu-2024-turbospec]]: *on disk* since 2026-11-24 at `/mnt/project-files/library/pdf/<bibkey>.pdf` (grade A in `input/bibliography/literaturguide.md`); ingest in progress for the first three.
+- The 12 grade-B sources in the literature guide: *acquire pending*, ingested on demand.
+- Model `Qwen/Qwen3-1.7B` (Hugging Face): *downloaded by the first job on each account into its scratch cache*. Config read on 2026-11-24: 28 layers, 8 KV heads, head dimension 128, bf16, so 114,688 bytes of KV per token.
+- Dataset `BytedTsinghua-SIA/DAPO-Math-17k` (Hugging Face): *downloaded and de-duplicated 2026-11-24* (1,791,700 rows, 17,398 distinct prompts); the 30 x 32 sampled prompts are committed in `output/data-analysis/prompts/` with `dataset_info.json` and a manifest hash.
+- Engine `github.com/sspec-project/SparseSpec` (Apache-2.0; its own offline batch runner under `serve/`, with a vLLM fork only for baselines; tested by its authors on H100), used through the fork `github.com/syddu/SparseSpec`: *cloned 2026-11-24*, a submodule at `output/code/SparseSpec/`; paths written `engine:<path>` below are relative to that clone.
+- Shared project code: `output/code/grass/` (*schemas, cost model, workload statistics, simulator and the first policies written; predictors, draft-length controller and client still to write*). Predictors, policies and the cost model live here once and are imported by both the simulator and the engine hooks, so the two cannot drift apart.
+- `github.com/furiosa-ai/EfficientRollout`: *clone pending, only under fallback F1*. No verl run is scheduled.
+- Dense traces, 30 batches x 256 responses: *profiling batches being generated since 2026-11-24, evaluation batches only after the freeze* (Task 4), in Engaging scratch storage, with a second copy outside scratch (home or pool storage) made as soon as each split is complete, because scratch can be purged.
+- Published reference numbers from S3R (tau, speedup, break-even table, transfer volumes): *in the literature guide*.
+- Hardware: MIT Engaging, standard access: *available* (section 6).
+
+## Tasks
+
+A (engine), B (data and scheduling) and C (cost model and control) name the three worktrees in section 7. Jobs are split over the three accounts as section 7 says. Tasks without a letter are done on `main`. Each task has a due date and a check that says when it is done.
+
+### Phase 0: measure before building (Tue Nov 24 to Mon Nov 30)
+
+### Task 1: Acquire source PDFs (grade A done 2026-11-24; grade B after Dec 3)
+**Files:** `/mnt/project-files/library/pdf/*.pdf`, `input/bibliography/acquisition-todo.md`
+
+- [x] The 8 grade-A PDFs are in the library (downloaded and title-checked on 2026-11-24)
+- [ ] Run `acquire-sources` on the B rows of `input/bibliography/literaturguide.md` (all open access on arXiv)
+- [ ] Download Graham (1969) through the MIT library only if the report cites it directly
+
+### Task 2: Ingest the grade-A sources (SparseSpec and S3R by Sun Nov 29, Seer by Mon Nov 30, the rest after Dec 3)
+**Files:** `knowledge/sources/*.md`, `output/bibtex/references.bib`
+
+- [ ] Ingest [[zhao-2025-sparsespec]] with focus "unified scheduler, phase buckets, KV offload, what the public code supports"
+- [ ] Ingest [[he-2026-s3r]] with focus "controller rules, latency model, break-even table, what the paper leaves open". Confirm from the PDF: the order of pending requests, whether speculation is ever switched off, and whether per-position acceptance is a survival rate
+- [ ] Ingest [[qin-2025-seer]] with focus "length estimate, probe requests, scheduling ablation"
+- [ ] After Dec 3: ingest [[zhang-2026-arc]], [[xu-2026-tailsieve]], [[kim-2026-efficientrollout]], [[liu-2026-sparsespecl]], [[liu-2024-turbospec]]
+- [ ] Complete author lists that end in "and others" and confirm venue notes in `output/bibtex/references.bib`
+
+### Task 3: Environment and engine reading (A, due Fri Nov 27; hard check Sat Nov 28)
+**Files:** `output/code/SparseSpec/` (clone), `knowledge/synthesis/engine-notes.md`, `output/data-analysis/results/cluster.json`
+
+- [x] Record the limits Slurm reports for `mit_normal_gpu` and `mit_preemptable`. Measured 2026-11-24: 6 hours and 2 GPUs per account on the first, 48 hours and 4 GPUs on the second (section 6 and the repository's `docs/day1-engaging.md`; no `cluster.json` was written)
+- [ ] Build the engine (Python 3.12, CUDA 12.9, PyTorch 2.8.0) once per GPU type with `slurm/engine_build.sbatch`, on an L40S (architecture 8.9) and on an H200 (9.0a, the authors' target), and run its 16-request smoke test with Qwen3-1.7B with and without speculation. Check: the log shows `BUILD OK` and both `SMOKE OK` lines. The build skips the vLLM fork: its only use is one import for multi-GPU all-reduce, which the fork's `grass` branch (commit 1e0ad7f) makes lazy. State on Tue Nov 24: on an L40S the build and both smoke tests pass (jobs 30372994 and 30374450). Two things were needed. The FlashInfer fork's attention kernel launches two thread blocks per SM cooperatively, which fits on H100 and H200 but not on an L40S; `scripts/engaging/patches/flashinfer-ctas-per-sm.patch` uses one per SM there. And at the engine's default `--mem_fraction 0.9` the speculative path ran out of GPU memory during CUDA graph capture; the jobs use 0.80 on an L40S (`GRASS_MEM_FRACTION` in `engine_env.sh`), which leaves a KV pool of 295K tokens. Smoke-test figures, 16 requests at a 2,048-token cap, not results: plain decoding 1,510 output tokens per second, speculation with draft length 6 at 1,277 with 84.6% of drafted tokens accepted; at this small KV volume speculation is not expected to pay. The captured CUDA graphs were 52% padding in the speculative run, to look at before the timing grid. The H200 job runs on `mit_preemptable`, because H200 requests on `mit_normal_gpu` wait for days; it was preempted once and is queued
+- [x] First read of `engine:serve/scheduler/scheduler.py`, `spec_scheduler.py` and `run.py` done off-cluster on 2026-11-24 (`knowledge/synthesis/engine-notes.md`): offline batch runner, list-order admission, smallest-KV pause, last-paused-first restore, one global draft length, no AIMD, per-request output caps
+- [ ] On the cluster, confirm what the read could not: flat batching of verify tokens, whether a draft length of 0 is possible for one request inside a speculative batch, and which stages use CUDA graphs. Settled by reading: a normal run never reaches the GPU table in `model_perf.py` (only the deprecated `--perf_sim` path called it), so no L40S entry is needed; requests are a list handed to an offline runner with no streaming; admission takes the head of the pending list; the offload victim is the smallest-KV active request; the draft length is one global value; output caps are per request; seeding is global (`knowledge/synthesis/engine-notes.md`)
+- [x] Search the engine and its FlashInfer fork for kernels that need an H100-class GPU. Found one limit, not a missing instruction: the cooperative launch above, fixed by the patch. An H200 job is queued so that fallback F8 is not waiting if the speculative path fails on an L40S
+- [ ] Run 256 requests with at most 128 active and KV offload enabled on an L40S. Check: the batch completes. If this is not true by Sat Nov 28, trigger fallback F1 (or F8 if it works on an H200 only)
+
+### Task 4: Prompt sets and dense traces (B, profiling traces due Fri Nov 27, evaluation traces due Fri Dec 4)
+**Files:** `output/data-analysis/prompts/profiling.jsonl`, `output/data-analysis/prompts/evaluation.jsonl`, `output/data-analysis/prompts/MANIFEST.sha256`, `$GRASS_SCRATCH/traces/<split>-batchNN-16k.parquet` (one file per batch, in each account's scratch on Engaging, not in git), `output/data-analysis/results/lengths/<split>-batchNN.csv` (per-response length tables, in git), `output/data-analysis/gen_traces.py`, `output/data-analysis/export_lengths.py`
+
+- [x] Load the dataset, de-duplicate by prompt, record the count and licence in `knowledge/synthesis/engine-notes.md`
+- [x] Sample 30 x 32 distinct prompts with seed 20261124: 10 profiling batches and 20 evaluation batches. Write the manifest hash. From this point the evaluation prompts are frozen (committed 2026-11-24, `prompts/MANIFEST.sha256`)
+- [ ] Generate 8 dense responses per prompt (temperature 1.0, no top-p or top-k, thinking enabled, cap 16,384) with stock vLLM 0.11.2, storing token ids, the log-probability of each sampled token, finish reason and seed. Profiling batches first
+- [x] Time the first batch and update the GPU-hour estimate in section 6. Done 2026-11-24: profiling batch 0 took 37 minutes on an L40S (2.02M tokens, mean length 7,895 under the 16,384 cap, 30 of 256 responses at that cap); section 6 updated
+- [ ] Export the per-response length tables with `export_lengths.py` to `results/lengths/` and commit them, so that Tasks 5, 6 and 8 run from git on any account. Evaluation tables only after the freeze
+- [ ] Reproducibility check: Alice's and Rebecca's accounts regenerate profiling batch 0 with the same seeds; compare the three length tables (`results/repro/`). Record the share of identical responses in `knowledge/synthesis/engine-notes.md`
+- [ ] Derive the 8,192-cap workload by truncating each trace. Check: 7,680 responses in total, none missing
+
+### Task 5: Workload statistics (B, due Sat Nov 28)
+**Files:** `output/data-analysis/workload_stats.py`, `output/data-analysis/results/workload.json`, `output/data-analysis/figures/length-dist.pdf`
+
+- [ ] Length distribution on profiling traces: mean, median, 90th and 99th percentile, cap-hit rate at 8,192 and 16,384
+- [ ] Within-group structure: intraclass correlation of log length, and the share of cap hits explained by the prompt
+- [ ] The two bounds for R1, R2 and R3 in iterations: longest request, and total work divided by the concurrency limit. Report their ratio per batch
+
+### Task 6: Predictors (B, due Sun Nov 29)
+**Files:** `output/code/grass/predictors.py`, `output/data-analysis/eval_predictors.py`, `output/data-analysis/results/predictor.json`
+
+- [ ] Implement the censored random-effects predictor, its group-blind variant, the Seer-style predictor and the clairvoyant predictor behind one interface
+- [ ] Fit on 8 profiling batches, evaluate on the other 2, rotate five times. Evaluate online: at 10%, 25% and 50% of the rollout, using only what a scheduler would see
+- [ ] Report Spearman correlation and cap-hit AUC for running and for still-queued requests separately. If calibration of the censored model is poor (expected against observed cap-hit rate off by more than 10 points in any decile), add the gradient-boosted quantile variant
+
+### Task 7: Cost model (C, provisional due Wed Nov 25, measured due Sun Nov 29)
+**Files:** `output/code/grass/cost_model.py`, `output/data-analysis/profile_engine.py`, `output/data-analysis/results/cost_model.json`, `output/data-analysis/results/acceptance.json`, `output/data-analysis/results/restore.json`, `output/data-analysis/figures/breakeven-map.pdf`
+
+- [ ] Provisional model (code written and tested on synthetic data 2026-11-24: `grass/cost_model.py`, `time_dense.py`, `fit_cost_model.py`; first cluster run 2026-11-24, job 30370036, L40S: `theta0` 6.22 ms, `theta1` 24.4 µs per query token, `theta2` 0.159 µs per KV token read, held-out median absolute relative error 0.7% on 198 grid cells, so the linear form holds for plain decoding; H200 run and a second L40S run for the spread are on Rebecca's and Alice's accounts): time plain decoding in stock vLLM on an L40S over batch sizes 1 to 128, with one streamed synchronized run per batch size giving iteration time against context length, take the form of the speculative stage costs from S3R's latency model (its equations 20 and 21; its numbers are for Qwen3-8B on H100 and are not used), and hand `cost_model.json` to B marked provisional
+- [ ] Measured model, once A's build works: iteration time for plain decoding, draft and verify over batch sizes {1, 2, 4, 8, 16, 32, 64, 128}, context lengths {512, 2K, 4K, 8K} and draft lengths {2, 4, 6, 8, 10}, as far as memory allows
+- [ ] Fit `theta0`, `theta1`, `theta2` on 80% of the grid points and report error on the rest. If the median absolute error exceeds 10%, replace the model with a lookup table over batch size and KV volume
+- [ ] Break-even map for Qwen3-1.7B on the L40S: the acceptance needed for speculation to match plain decoding as a function of live KV volume, in the form of S3R's Table 7. Repeat on an H200 when one is allocated
+- [ ] Acceptance by draft position up to 10, overall and by context-length bin, from free-running speculative runs at draft length 10 on profiling prompts
+- [ ] Offload, restore and re-prefill time as functions of context length
+
+### Task 8: Simulator and ceilings (B, with costs from C; due Mon Nov 30)
+**Files:** `output/code/grass/policies.py`, `output/code/grass/sim/simulator.py`, `output/data-analysis/results/headroom.json`, `knowledge/synthesis/g0-decision.md`
+
+- [ ] Iteration-level simulator: trace lengths, acceptance model, cost model, memory budget and a policy go in; completion time, iteration count, transfers and per-request waiting come out. Written and unit-tested (`grass/sim/simulator.py`); the dense arm runs on profiling batch 0. Open: the speculative arms with the AIMD limit stop on a KV-budget assertion on real lengths, to be fixed before the headroom table
+- [ ] Policies for arms A0 to A14 as pure functions of a state snapshot (A0 to A8 and A14 written in `grass/policies.py`; A9 to A13 need the draft-length controller). A5 uses Seer's estimator as its paper defines it (the cap until a first sibling finishes, then the longest finished sibling), with remaining work taken as that estimate minus the request's own progress; it does not copy Seer's probe-first scheduler, and the report says so
+- [ ] Report the gap between A5 and the clairvoyant A8 at G0: Seer's own ablation has its estimator at 96% of an oracle's throughput, so the room for a better predictor may be small
+- [ ] Headroom table on profiling batches for R1, R2 and R3: lower bound, every arm, and the premise check P0. First version with the provisional cost model by Sun Nov 29, final version with the measured model by Mon Nov 30
+- [ ] **Gate G0 (Mon Nov 30, Sydney, 30 minutes).** Write `g0-decision.md` using these rules:
+  - Excess of A1 over the lower bound in R1 at least 10%: proceed as planned. Between 5% and 10%: proceed and move effort from scheduling to draft control. Under 5%: fallback F3
+  - Clairvoyant scheduling (A8) gains under 3% in R1: keep stratified admission only and test longest-first in R2
+  - Intraclass correlation under 0.15 and sibling features add under 0.02 Spearman: fallback F2
+  - Clairvoyant draft control gains under 2% in every regime, or per-rollout choice gains under 2% over per-batch choice, or Task 3 found no per-request draft length 0: fallback F4. Either way, write down which variant A12 is
+- [ ] **Freeze (Tue Dec 1, 12:00).** Sydney confirms H1, H1b, H2 to H5, the falsification criteria, the T1 factor and the T2 detectable bias as they stand after G0; set `status: pre-registered`. The evaluation traces are generated only after this (Task 4, due Dec 4)
+
+### Phase 1: first engine results and the presentation (Sat Nov 28 to Thu Dec 3)
+
+### Task 9: S3R-style baseline and instrumentation (A, due Tue Dec 1)
+**Files:** `engine:serve/scheduler/s3r_style.py`, `engine:serve/instrument/iter_log.py`, `output/data-analysis/results/baseline-check.json`
+
+- [ ] AIMD controller with the R1 constants; smallest-KV pause with CPU offload; restore before admit; first-come admission; fixed draft length 6
+- [ ] Per-iteration log: time, active requests, query tokens, KV tokens read, stage mix, concurrency limit, memory, offloads. Scheduler decision timings
+- [ ] Tune A1's AIMD constants on 5 profiling batches (8 configurations, including S3R's constants scaled by one half) and record the choice
+- [ ] Noise pilot: A1 three times on each of 3 profiling batches; report the run-to-run standard deviation of completion time (decides single or double runs, see the stop criterion)
+- [ ] Sanity checks on 2 profiling batches: mean tokens per cycle compared with S3R's 5.59 (a mean over a whole training run at a 16K cap, with per-position survival falling from about 95% to about 60%; a gap above 0.6 is investigated), and faster than A0 in R1. S3R's rollout is 1.62x faster than dense (1.56x pooled generation speedup) on H100 at a larger KV volume, so a smaller factor is expected here; a factor below 1.1 is investigated for at most one day, then documented, and A2 becomes the reference baseline alongside A1
+
+### Task 10: Client-side admission controller and length-forced replay (B, due Tue Dec 1)
+**Files:** `output/code/grass/client/admission.py`, `output/code/grass/client/length_replay.py`, `output/data-analysis/results/admission-preview.json`
+
+- [ ] Client that keeps at most the slot limit in flight, reads streamed progress, and picks the next request with a policy from `policies.py`
+- [ ] Length-forced submission: end-of-sequence ignored and `max_tokens` set to the recorded length
+- [ ] Run the admission orders of A1, A3, A4, A5, A7 and A8 on 5 profiling batches in R1 in dense mode only (speculation acceptance is biased under length-forced replay), in the engine through the admission hook of Task 14 if it is ready, otherwise with the client-side controller against stock vLLM (the engine is an offline runner, so nothing outside its process can steer admission)
+- [ ] Check: every arm generates exactly the recorded lengths; completion times are compared with the simulator's predictions for the same batches
+
+### Task 11: Per-batch speculation switch (C and A; moved after Dec 3, done as the first step of Task 15)
+**Files:** `engine:serve/scheduler/grass_hooks.py`, `output/data-analysis/results/switch-preview.json`
+
+- [ ] A runtime switch that turns speculation off for the whole batch when live KV volume is below the measured break-even and on above it
+- [ ] Run against A0 and A1 on 3 profiling batches in R1 and R3 with length-forced replay
+
+### Task 12: Presentation (Sydney; Thu Dec 3)
+**Files:** `output/presentation/talk.qmd`, `output/data-analysis/figures/*.pdf`
+
+- [ ] Check the required length and format on the course page and record them in `input/description/project-description.md`
+- [ ] Must have (all exist by Mon Nov 30 if Phase 0 holds): the bottleneck and the makespan model; measured length distribution, cap-hit rate and within-group correlation; the measured break-even map; the headroom table per lever; the GRASS design
+- [ ] Should have: baseline sanity numbers from Task 9; admission results from Task 10
+- [ ] Results freeze Wed Dec 2 at 12:00. Rehearsal Wed Dec 2 evening, in front of a classmate or teammate if possible
+- [ ] Label every number as measured in the engine, simulated, or estimated
+
+### Phase 2: final evidence and the report (Fri Dec 4 to Sun Dec 13)
+
+### Task 13: Token-forced replay harness (A, due Sat Dec 5)
+**Files:** `engine:serve/replay/forced_replay.py`, `output/data-analysis/results/replay-check.json`, `knowledge/synthesis/g1-decision.md`
+
+- [ ] Replay mode: commit the recorded token at every position; count draft position j as accepted with probability `min(1, q_j(x) / p_j(x))` for the recorded token x, using seeded coins
+- [ ] Log the difference between the verified log-probability and the trace log-probability of every committed token (input to T1)
+- [ ] Validity check on 2 profiling batches, on the mechanism and not on makespan (free-running arms sample different responses, so their makespans differ by length noise): acceptance by draft position within 2 points of a free-running run of the same prompts; measured iteration time within 5% of a free-running iteration with the same logged batch state (active requests, query tokens, KV tokens read); steady-state committed tokens per second within 5%. If it fails, use fallback F6
+- [ ] **Gate G1 (Sat Dec 5, Sydney, 30 minutes).** Inputs: baseline checks, the replay check, the preview from Task 10, simulator against engine as a preview of H2, and feedback from the presentation. Decide between token-forced replay and fallback F6, and what is cut from tier 2. G1 cannot redefine or drop A12. Write `g1-decision.md`
+
+### Task 14: GRASS-S in full (B for the policy, A for the engine hook; due Sun Dec 6)
+**Files:** `output/code/grass/policies.py`, `engine:serve/scheduler/grass_hooks.py`
+
+- [ ] Admission as an engine hook that orders the waiting queue once per iteration with a key from `policies.py`; every arm uses it (group order for the baselines)
+- [ ] Slack-per-GB pause victim with cap-hit protection and a hysteresis window as an engine hook; constants tuned on 5 profiling batches, 8 configurations
+- [ ] Check on 5 profiling batches in R1: runs complete, scheduler overhead under 1% of wall time, completion time compared with the simulator's prediction
+
+### Task 15: GRASS-B and GRASS-D (C for the controller, A for the engine path; due Sun Dec 6)
+**Files:** `output/code/grass/policies.py`, `engine:serve/scheduler/grass_hooks.py`
+
+- [ ] Per-batch switch and per-batch choice (A9), decision every 32 iterations and at events
+- [ ] Only if G0 fixed A12 as per-rollout: plain-decoding path for a single rollout inside a speculative batch (draft length 0), then per-rollout choice with weights 1/B (A10). Otherwise A10 is the per-batch choice with a per-rollout estimate of acceptance, and is reported as such
+- [ ] Online acceptance estimate per rollout with the profiling prior
+- [ ] Check on 5 profiling batches in R1 and R3: runs complete; A9 and A10 are never slower than the better of A0 and A1 by more than 3%
+
+### Task 16: GRASS-J, pilot and code freeze (C for the weights, B for the priority key; due Tue Dec 8, 12:00)
+**Files:** `output/code/grass/policies.py`, `output/data-analysis/run_eval.py`, `output/data-analysis/configs/arms/A0.json` to `A14.json`, `output/data-analysis/results/pilot.json`
+
+- [ ] Shadow-price weights from the two-bound rule; priority key in iterations using the chosen draft length; constants tuned on 5 profiling batches, 8 configurations (due Mon Dec 7)
+- [ ] One configuration file per arm; `run_eval.py` runs a list of arms on one batch in random order after a warm-up run
+- [ ] Pilot on 3 profiling batches with all 15 arms: every arm completes, T1 logging works, simulator against engine is within 10% (preview of H2)
+- [ ] Compute and record the T1 factor check (A3 against A1) and the T2 detectable bias if not done before Dec 1
+- [ ] Tag the commit `eval-v1` on `main` and in the engine fork. From here on, no change to any arm
+
+### Task 17: Evaluation runs (due Thu Dec 10)
+**Files:** `output/data-analysis/runs/R1/<batch>/<arm>/`, `output/data-analysis/runs/R3/<batch>/<arm>/`, `output/data-analysis/results/eval-all.json`
+
+- [ ] Paired wave, Tue Dec 8 evening to Wed Dec 9: one job per evaluation batch with the 8 tier-1 arms (about 1 hour per job, 2 jobs at a time, 10 to 12 hours of wall time, our estimate)
+- [ ] Check: 8 arms x 20 batches complete, each with an iteration log and T1 differences
+- [ ] Wed Dec 9 to Thu Dec 10: R3 (6 arms x 20 batches, short runs), then tier 2 (7 arms plus A1 on the first 10 batches)
+- [ ] **Data freeze: Thu Dec 10, 23:59 Eastern**
+
+### Task 18: Losslessness (C; sampler logging lives in the engine, worktree A; due Thu Dec 10)
+**Files:** `engine:serve/replay/sampler_log.py`, `output/data-analysis/lossless_tests.py`, `output/data-analysis/results/lossless.json`
+
+- [ ] Sampler logging in the engine: for each committed token its path (draft-accepted, resampled, plain), `log p`, entropy and variance of `-log p`, and for drafted positions `log q` and `KL(p || q)`
+- [ ] T1 from all token-forced replay runs: every arm against A1, per-token and per-request criteria
+- [ ] Free-running A12 on evaluation batches 1 to 4 with the real sampler; `z1` and `z2`
+- [ ] Controls on the same four batches: dense sampling, the accept-all sampler, and the resample-from-`p` sampler
+- [ ] T3: length (KS), accuracy (two-proportion) and mean log-probability for free-running A12 against the dense traces of the same four batches
+
+### Task 19: Analysis (due Fri Dec 11)
+**Files:** `output/data-analysis/analysis/main_table.py`, `output/data-analysis/analysis/regime_map.py`, `output/data-analysis/results/hypotheses.json`, `output/data-analysis/figures/*.pdf`
+
+- [ ] Main table: every arm in R1 with mean reduction and both intervals; headroom closed
+- [ ] H1 to H5: statistic, interval, verdict (confirmed, rejected, inconclusive). For H2, a table of simulated against measured mean completion time for every tier-1 arm in R1
+- [ ] Mechanism figure: completion time split into fixed, variable and transfer parts per arm, from the iteration logs
+- [ ] Regime map: gain of each lever against the ratio of the two bounds and against live KV volume, simulator curves with engine points from R1, R2 and R3
+- [ ] Overhead and memory tables
+
+### Task 20: Synthesize (due Fri Dec 11)
+**Files:** `knowledge/synthesis/grass-results.md`, `knowledge/synthesis/regime-map.md`
+
+- [ ] Results page: what was confirmed, rejected or left open, each with its number and source file
+- [ ] Regime-map page: when to schedule, when to adapt draft length, when to switch speculation off
+- [ ] Cite at least 10 sources from `output/bibtex/references.bib`
+- [ ] Set `status: stable` after Sydney's review
+
+### Task 21: Report (draft Sat Dec 12, submit Sun Dec 13)
+**Files:** `output/article/article.qmd`
+
+- [ ] Read the final-report format on the course page and record the page limit in `input/description/project-description.md`
+- [ ] Confirm `python3 scripts/lint-wiki.py` exits 0
+- [ ] Draft via `drafting-manuscript`, 3,500 to 4,500 words of body text, citations as `[@bibkey]`. Sections: system and method; workload, prediction and scheduling results; cost model, draft control, losslessness and limits. Write the method section on Dec 10 and 11 while the last runs finish
+- [ ] One constructive and one adversarial review pass via `requesting-peer-review` if time allows on Dec 12
+
+## 4. Milestones
+
+| Date | Milestone |
+|---|---|
+| Tue Nov 24 | Done: repository and engine fork created, interfaces on `main`, prompt sets frozen, first profiling batch and the plain-decoding cost model measured, engine built on an L40S, email to the S3R authors sent |
+| Sat Nov 28 | Hard check: the engine finishes 256 requests with 128 active and offload on an L40S |
+| Mon Nov 30 | Gate G0: workload statistics, predictor quality, measured break-even map, headroom table; A12's variant fixed. The presentation's must-have content exists |
+| Tue Dec 1, 12:00 | Hypotheses frozen by Sydney (`status: pre-registered`) |
+| Tue Dec 1 | Baseline tuned and sanity-checked; dense admission results on 5 profiling batches |
+| Wed Dec 2, 12:00 | Results freeze for the presentation; rehearsal in the evening |
+| **Thu Dec 3** | **Presentation** |
+| Sat Dec 5 | Gate G1: token-forced replay validated |
+| Sun Dec 6 | Engine hooks, GRASS-S and the draft controller merged |
+| Mon Dec 7 | GRASS-J weights; pilot of all arms on 3 profiling batches |
+| Tue Dec 8, 12:00 | Code freeze, tag `eval-v1`; paired wave starts in the evening |
+| Wed Dec 9 | Paired wave complete: 8 tier-1 arms on 20 batches |
+| Thu Dec 10 | Data freeze: R3, tier 2, losslessness |
+| Sat Dec 12 | Full report draft |
+| **Sun Dec 13** | **Report submitted** |
+
+The schedule has almost no slack, and Thanksgiving falls inside Phase 0. What protects the presentation is that its must-have content needs only stock vLLM, the traces and the simulator; the engine adds the measured break-even map and the previews. Phase 2 is the part most likely to slip: four days for the replay harness, two engine hooks and the draft controller is a lot for one person. Minimum result for the report if it does: everything through G0, plus A0, A1, A2, A7 and A12 (in its per-batch form if the per-rollout path is not ready) on all 20 evaluation batches in R1, so that H1 is still tested as registered or, if A12's registered variant could not be built, reported as not tested with the per-batch result labelled exploratory.
+
+## 5. Risks and fallbacks
+
+| ID | Trigger | Fallback |
+|---|---|---|
+| F1 | By Sat Nov 28 the engine cannot finish 256 requests with 128 active and offload on any card | Results come from the simulator, calibrated on our stock-vLLM timings and the form of S3R's latency model, plus the admission controller of Task 10 against stock vLLM; or move to the EfficientRollout stack |
+| F2 | Gate G0 finds a weak group signal | GRASS arms A11 to A13 use the group-blind predictor. H3 is still tested with A5 to A7 and reported with the measured correlation |
+| F3 | Gate G0 finds under 5% excess over the lower bound in R1 | Emphasis moves to draft control, to R2 and R3, and to the regime map; H1 is still tested and reported |
+| F4 | At G0: per-rollout draft length gains under 2% in the simulator, or the engine cannot run one request with draft length 0 | A12 is registered in its per-batch form. Decided only at G0, before the freeze |
+| F5 | The registered per-rollout A12 is not working by the code freeze on Dec 8 | H1 is reported as not tested; the per-batch variant runs in its place and is labelled exploratory |
+| F6 | The token-forced replay check fails or the harness is late | Length-forced replay in dense mode for the scheduling comparison (A0 with each admission order), and unpaired free-running comparisons on all 20 batches for arms that speculate; H1 is then tested unpaired and reported with that loss of power |
+| F7 | H2 fails in R1 | Simulator-only claims for R2 and the 16K cap are dropped from the conclusions and shown as untested model output |
+| F8 | The engine runs on H200 but not on L40S | R1 moves to an H200 with the same batch and the KV budget capped at 34 GB, so the ratios are unchanged; expect queue waits |
+| F9 | The S3R authors share code | Use it as the baseline only if it runs on Engaging within two days; otherwise cite the exchange and keep the reimplementation |
+| F10 | Someone loses more than a day, or a worktree falls more than a day behind its merge point | Apply the cut order in section 7, "If time runs short"; the H1 comparison and the Dec 3 must-have content are never cut |
+
+## 6. Compute
+
+What standard Engaging access provides, from the ORCD documentation read on 2026-11-24:
+
+| Partition | Limit per person | Time limit | Cards |
+|---|---|---|---|
+| `mit_normal_gpu` | 2 GPUs, 32 cores, 515 GB memory (measured 2026-11-24) | 6 hours (measured) | L40S 44 GB, 4 per node on 53 nodes; H200, 8 per node on 13 nodes; one H100 node; B200 nodes |
+| `mit_preemptable` | 4 GPUs, 1024 cores (measured 2026-11-24) | 48 hours; jobs can be stopped at any time by the nodes' owners and should use `--requeue` | A100, L40S, H100, H200 and others |
+
+Request a card with `-G l40s:1` or `-G h200:1`; without a type the scheduler gives an L40S. The documentation says H200 jobs can wait a few hours, longer near conference deadlines, that L40S cards are much more readily available, and that heavy use lowers a person's fair-share priority. It recommends 6 to 8 cores per GPU for deep learning and about twice the GPU memory in host RAM; KV offload needs more, so request 200 GB of host RAM per L40S job.
+
+Consequences for the plan: the limits are per account. Each of the three accounts (Sydney, Alice, Rebecca) can hold at most 2 timing jobs at once on `mit_normal_gpu`, because a preempted timing run is wasted, plus up to 4 trace or profiling jobs on `mit_preemptable`; `slurm/submit.sh` (section 7) enforces the limit per account. Worktrees do not add GPUs, accounts do. On 2026-11-24 an H200 request on `mit_normal_gpu` had a start estimate four days out, so short H200 jobs go to `mit_preemptable`.
+
+Measured on 2026-11-24 (one L40S, stock vLLM 0.11.2): profiling batch 0, 256 responses under the 16,384 cap, took 37 minutes for 2.02M generated tokens (about 900 tokens per second), with 30 of 256 responses at the cap and no vLLM preemptions. Thirty trace batches are therefore about 19 L40S-hours.
+
+Planned runs, estimated at 12 to 19 minutes per R1 run (section 3, "Speed of iteration"; the upper end is the simulated dense run, the lower end assumes S3R's speed-up): paired wave 160 runs plus 20 warm-ups, 36 to 57 L40S-hours; tier 2 about 80 runs, 16 to 25; R3 about 3; tuning, noise pilot and the all-arm pilot about 75 runs, 15 to 24; traces 19 (measured rate); cost profiling about 5; losslessness runs and controls about 5. Total about 100 to 140 GPU-hours, perhaps 200 with reruns and debugging. The timing runs need `mit_normal_gpu`: with three accounts that is 6 GPUs, so the 20 paired jobs of 2 to 3 hours each take about 10 hours of wall time, and the 20 evaluation trace batches about two hours on `mit_preemptable` after the freeze. Splitting the paired wave by batch across accounts leaves the pairing unchanged, because every arm of a batch still runs inside one job on one GPU. Evaluation waves are submitted the evening before they are due. On one account the same runs would take about three times as long, which is why the experiments are split.
+
+## 7. Work allocation: three worktrees, three accounts
+
+The code is written in one repository in three git worktrees, each of which can be driven by its own coding agent, with Sydney reviewing, merging and taking the gate decisions. Worktrees split the code, not the GPUs or the decisions: G0 and G1 are Sydney's calls. The experiments are split over three Engaging accounts (decision 6).
+
+### People and accounts
+
+Alice and Rebecca run jobs on their own accounts from the task board `docs/instructions.md` in the repository, which is rewritten as results come in. Their results return through git: small files under `output/data-analysis/results/` and a status log `docs/status/<name>.md`. Trace files stay in each account's scratch; `export_lengths.py` writes the per-response length tables that are committed and that the statistics, predictors and simulator read.
+
+| When | Sydney's account | Alice's account | Rebecca's account |
+|---|---|---|---|
+| Tue Nov 24 | 10 profiling trace batches; L40S dense timing; engine build and tests on L40S and H200 | Setup; profiling batch 0 again (reproducibility check); engine builds on L40S and H200; second L40S dense timing | Setup; profiling batch 0 again (reproducibility check); H200 dense timing |
+| Wed Nov 25 to Sun Nov 29 | Engine work (Task 9), baseline sanity runs | Engine timing grid for the measured cost model on L40S and H200 (Task 7) | Tuning runs for A1 and the fixed draft lengths on 5 profiling batches; noise pilot (Task 9) |
+| Tue Dec 1, after the freeze | Evaluation trace batches 0 to 6 | Batches 7 to 13 | Batches 14 to 19 |
+| Tue Dec 8 and Wed Dec 9 | Paired evaluation wave, batches split the same way, every arm of a batch inside one job on one GPU | same | same |
+
+The reproducibility check answers whether the same seeds give the same traces on another account and node. If they do, a batch can be replayed on any account by regenerating it there; if they do not, each account replays only the batches it generated, or the trace files are copied.
+
+No evaluation trace is generated on any account before the freeze on Tue Dec 1, 12:00.
+
+Whether Alice and Rebecca also take over worktrees (code) is decided at gate G0 on Mon Nov 30; the three worktrees below map onto three people one to one.
+
+### Repository
+
+One repository on Engaging, created on Tue Nov 24, holds everything that goes into the final code release. Its tree is the same as this project's `output/code/` and `output/data-analysis/`, so every path in the tasks means the same file in both places; results and figures are copied back here for the talk and the report.
+
+| Path in the repo | What | In git? |
+|---|---|---|
+| `output/code/SparseSpec/` | The engine fork, as a git submodule on its own branch | yes (submodule) |
+| `output/code/grass/` | Shared package: predictors, policies, cost model, simulator, client-side admission controller | yes |
+| `output/code/grass/schemas/` | The five interfaces below, as Python dataclasses plus a JSON example each | yes |
+| `output/data-analysis/*.py`, `analysis/`, `slurm/` | Trace generation, profiling, evaluation and analysis scripts; Slurm job files | yes |
+| `output/data-analysis/results/`, `figures/` | Small JSON results and figures | yes |
+| `output/data-analysis/traces/`, `runs/` | Traces and run logs | no: kept in Engaging scratch storage, with `MANIFEST.sha256` and the scratch path in git |
+
+### Worktrees
+
+| Worktree | Branch | Tasks | Files it owns |
+|---|---|---|---|
+| A, engine | `wt/engine` | 3, 9, 13, engine side of 11, 14, 15 and 18 | everything under `output/code/SparseSpec/` |
+| B, data and scheduling | `wt/data` | 4, 5, 6, 8, 10, policy side of 14 | `grass/predictors.py`, `grass/policies.py`, `grass/sim/`, `grass/client/`, trace and statistics scripts |
+| C, cost model and control | `wt/cost` | 7, 11 and 15 (controller side), 17 weights, 18 | `grass/cost_model.py`, the draft-length controller, profiling and losslessness scripts |
+
+Rules that keep merges cheap: every file has exactly one owning worktree; the five interfaces change only on `main`, and every worktree rebases after such a change; each worktree merges into `main` only at the merge points below or when its check passes. Tasks 1, 2, 12, 16, 17 job submission, 19, 20 and 21 are done by Sydney on `main`.
+
+Five interfaces, written on `main` before any worktree branches off:
+
+1. Trace schema: one row per response with batch, prompt and sample ids, token ids, per-token log-probabilities, finish reason, length.
+2. Cost-model file: `theta0`, `theta1`, `theta2`, an optional lookup table, and a `provisional` flag.
+3. State snapshot passed to every policy and predictor: per request its group, status, tokens so far, context length, acceptance counts; plus slot limit, memory used and queue.
+4. Iteration-log schema written by the engine and by the simulator in the same columns.
+5. Run directory layout: `output/data-analysis/runs/<regime>/<batch>/<arm>/` with the commit hash, config and logs.
+
+### Merge points
+
+| Date | Into `main` | Who rebases on it |
+|---|---|---|
+| Tue Nov 24 | Repository skeleton and the five interfaces | all three branch off |
+| Wed Nov 25 | C: provisional cost model | B |
+| Fri Nov 27 | A: working build, engine notes | C, to run the cost grid in the engine |
+| Sun Nov 29 | C: measured cost model, acceptance, restore times | B, for the final headroom table |
+| Mon Nov 30 | B: simulator and headroom table (gate G0) | all |
+| Tue Dec 1 | A: S3R-style baseline; B: admission controller and length-forced replay | all |
+| Wed Dec 2, 12:00 | Tag `talk-v1`: results shown on Dec 3 | none |
+| Sat Dec 5 | A: token-forced replay harness (gate G1) | all |
+| Sun Dec 6 | A: engine hooks; B: GRASS-S policy; C: GRASS-B and GRASS-D controller | all |
+| Mon Dec 7 | C: joint weights for GRASS-J; all-arm pilot on profiling batches | B |
+| Tue Dec 8, 12:00 | Tag `eval-v1`: the one code version for every evaluation run | none |
+| Thu Dec 10, 23:59 | Tag `data-freeze` | none |
+
+### GPU use per account
+
+One account gives at most 2 GPUs on `mit_normal_gpu` and 4 on `mit_preemptable` (section 6), however many worktrees are open; three accounts give three times that. Timing runs go only to `mit_normal_gpu`, at most 2 at a time; trace generation and profiling sweeps go to `mit_preemptable` with `--requeue`. All jobs are submitted through one script, `output/data-analysis/slurm/submit.sh`, which refuses to queue a third `mit_normal_gpu` job, so agents in different worktrees cannot crowd each other out.
+
+### Day by day until the presentation
+
+| Day | Sydney starts or reviews | A, engine | B, data and scheduling | C, cost model and control |
+|---|---|---|---|---|
+| Tue Nov 24 | Create the repo, write the interfaces, open the worktrees | Submit the SparseSpec build on an L40S | Download model and dataset, de-duplicate, freeze prompt sets, submit profiling traces | Time plain decoding in stock vLLM |
+| Wed Nov 25 | Review and merge the provisional cost model | Example script runs; read the scheduler | Trace loader and statistics script | Provisional cost model |
+| Thu Nov 26 | Thanksgiving: nothing scheduled; trace jobs run unattended | | | |
+| Fri Nov 27 | Merge the build; start the deck skeleton | Engine notes; first 256-request run | Profiling traces complete; workload statistics | Cost grid in the engine |
+| Sat Nov 28 | Hard check on the engine | Start the S3R-style baseline | Predictors; simulator core | Measured cost model; break-even map |
+| Sun Nov 29 | Merge the measured cost model; read the S3R and SparseSpec notes | AIMD, pause rule, iteration log | Simulator policies; first headroom table | Acceptance by position; restore times |
+| Mon Nov 30 | Gate G0; deck: model, break-even map, ceilings | Baseline sanity runs | Final headroom table; admission controller | Fix whatever G0 flags in the cost model |
+| Tue Dec 1 | Merge baseline and admission controller; deck draft | Baseline sanity done | Admission arms on 5 profiling batches | Start the plain-decoding path (Task 15) |
+| Wed Dec 2 | Results freeze at 12:00; deck final; rehearsal in the evening | | Scheduling figures | |
+| Thu Dec 3 | Presentation | | | |
+
+If the worktrees are run by hand rather than by agents, the same order holds, but only one column moves at a time: A first each day, because everything else waits on the engine, then B, then C.
+
+### If time runs short
+
+Cut in this order before Dec 3: the engine version of Task 10 (run it against stock vLLM), then the measured break-even map on the engine (show the provisional one from stock vLLM and S3R's tables, labelled as such). After Dec 3, follow the cut order in the stop criterion. None of these cuts touches the H1 comparison.
+
+Sydney checks the course's rule on individual contributions and records how each person is credited in `input/description/project-description.md`.
+
+## Verification
+
+The project is complete when:
+- [ ] `python3 scripts/lint-wiki.py` exits 0
+- [ ] 8 grade-A sources are ingested with `status: review` or `stable`
+- [ ] `output/data-analysis/prompts/MANIFEST.sha256` predates the first evaluation run
+- [ ] Traces for 30 batches x 256 responses exist with token ids and log-probabilities
+- [ ] `results/cost_model.json` reports held-out error, and the 1.7B break-even map exists for the L40S
+- [ ] `results/headroom.json` covers R1, R2, R3 and the 16K cap
+- [ ] `knowledge/synthesis/g0-decision.md` and `g1-decision.md` exist
+- [ ] The presentation was given on Dec 3 with every number labelled measured, simulated or estimated
+- [ ] Baseline and replay checks are reported in `results/baseline-check.json` and `results/replay-check.json`
+- [ ] R1 tier 1 is complete: 8 arms x 20 batches, all from the tag `eval-v1`, each batch's arms in one job
+- [ ] `results/hypotheses.json` marks each of H1, H1b and H2 to H5 as confirmed, rejected, or "inconclusive, exploratory", with statistic and interval
+- [ ] `results/lossless.json` reports T1, T2 with its three controls and the detectable bias, and T3
+- [ ] Scheduler overhead is reported against the 1% target
+- [ ] `make render` in `output/article/` produces the report PDF without errors
+- [ ] Every deviation from this plan is in `knowledge/_meta/log.md`
+
+## Deviations Log
+
+Append to `knowledge/_meta/log.md` whenever scope, method, or data sources change after pre-registration. Reference the plan slug `grass-plan`.
