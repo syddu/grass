@@ -1,0 +1,23 @@
+diff --git a/include/flashinfer/attention/scheduler.cuh b/include/flashinfer/attention/scheduler.cuh
+index 7b27bb5..f6a999a 100644
+--- a/include/flashinfer/attention/scheduler.cuh
++++ b/include/flashinfer/attention/scheduler.cuh
+@@ -1100,7 +1100,17 @@ inline cudaError_t TwoStageHolisticPlan(void* float_buffer, size_t float_workspa
+   FLASHINFER_CUDA_CALL(cudaGetDevice(&dev_id));
+   FLASHINFER_CUDA_CALL(cudaDeviceGetAttribute(&num_sm, cudaDevAttrMultiProcessorCount, dev_id));
+ 
+-  if (head_dim >= 256) {
++  // GRASS patch: the persistent kernel is launched cooperatively, so every CTA of the grid must be
++  // resident at once. Two CTAs per SM only fit if the SM has twice the kernel's shared memory. The
++  // larger of the two kernels (CTA_TILE_Q 16) holds 16 query rows plus 128 key and 128 value rows
++  // of head_dim 2-byte values: 69,632 bytes at head_dim 128. That fits twice on sm_80 and sm_90
++  // (about 164 KB and 227 KB per SM) but only once on sm_89 cards such as the L40S (about 100 KB),
++  // where two per SM fail with "too many blocks in cooperative launch".
++  int max_smem_per_sm = 0;
++  FLASHINFER_CUDA_CALL(cudaDeviceGetAttribute(
++      &max_smem_per_sm, cudaDevAttrMaxSharedMemoryPerMultiprocessor, dev_id));
++  const size_t persistent_smem_per_cta = (16 + 2 * 128) * static_cast<size_t>(head_dim) * 2;
++  if (head_dim >= 256 || static_cast<size_t>(max_smem_per_sm) < 2 * persistent_smem_per_cta) {
+     // NOTE (Yilong): optimize this code path
+     // constraint gridDim due to cooperative group
+     num_sm *= 1;

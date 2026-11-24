@@ -11,7 +11,7 @@ Code is written and tested off-cluster and arrives by `git pull`. Cluster facts 
 - `mit_preemptable`: 2 days per job, 4 GPUs per user, jobs can be preempted.
 - Scratch: `~/orcd/scratch` (environments, model cache, traces and run outputs live in `~/orcd/scratch/grass`).
 - Modules used: `miniforge`, `cuda/12.9.1`, `gcc/12.2.0`. `/usr/bin/python3.12` exists but has no development headers, so the vLLM environment is a venv on a conda Python 3.12 (`envs/py312`, `envs/vllm-py312`).
-- The engine builds on an L40S (first build 2026-11-24: about 6 minutes, torch 2.8.0+cu129, FlashInfer 0.2.14.post1).
+- The engine builds on an L40S (first build 2026-11-24: about 6 minutes, torch 2.8.0+cu129, FlashInfer 0.2.14.post1). Unpatched, its attention kernel does not start there: the FlashInfer fork launches two thread blocks per SM cooperatively, which fits on H100/H200 but not on an L40S ("too many blocks in cooperative launch"). `scripts/engaging/patches/flashinfer-ctas-per-sm.patch` uses one per SM on such cards.
 
 ## Once
 
