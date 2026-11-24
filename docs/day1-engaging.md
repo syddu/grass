@@ -10,7 +10,8 @@ Code is written and tested off-cluster and arrives by `git pull`. Cluster facts 
 - `mit_normal_gpu`: 6 hours per job, 2 GPUs and 32 CPUs per user. GPU types: `l40s`, `h100`, `h200`, `b200`.
 - `mit_preemptable`: 2 days per job, 4 GPUs per user, jobs can be preempted.
 - Scratch: `~/orcd/scratch` (environments, model cache, traces and run outputs live in `~/orcd/scratch/grass`).
-- Modules used: `miniforge`, `cuda/12.9.1`, `gcc/12.2.0`. `/usr/bin/python3.12` exists.
+- Modules used: `miniforge`, `cuda/12.9.1`, `gcc/12.2.0`. `/usr/bin/python3.12` exists but has no development headers, so the vLLM environment is a venv on a conda Python 3.12 (`envs/py312`, `envs/vllm-py312`).
+- The engine builds on an L40S (first build 2026-11-24: about 6 minutes, torch 2.8.0+cu129, FlashInfer 0.2.14.post1).
 
 ## Once
 

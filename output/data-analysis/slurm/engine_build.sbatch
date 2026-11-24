@@ -18,6 +18,7 @@ source "$repo/scripts/engaging/engine_env.sh"
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
 bash "$repo/scripts/engaging/build_engine.sh"
 
+module load miniforge   # conda is not on PATH in the batch shell; build_engine.sh loads it only in its own shell
 # shellcheck disable=SC1091
 source "$(conda info --base)/etc/profile.d/conda.sh"
 set +u; conda activate "$GRASS_ENGINE_ENV"; set -u

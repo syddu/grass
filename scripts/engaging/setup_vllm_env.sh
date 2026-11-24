@@ -7,7 +7,13 @@
 # does (manylinux1), checked on PyPI on 2026-11-24. Safe to re-run: it reuses the environment.
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
-[ -x "$GRASS_ENV/bin/python" ] || python3.12 -m venv "$GRASS_ENV"
+# Python with development headers: a conda Python 3.12 from the miniforge module.
+if [ ! -x "$GRASS_PY312/bin/python" ]; then
+  module load miniforge
+  conda create -y -p "$GRASS_PY312" python=3.12
+fi
+[ -f "$GRASS_PY312/include/python3.12/Python.h" ] || { echo "no Python.h under $GRASS_PY312" >&2; exit 1; }
+[ -x "$GRASS_ENV/bin/python" ] || "$GRASS_PY312/bin/python" -m venv "$GRASS_ENV"
 source "$GRASS_ENV/bin/activate"
 pip install --upgrade pip
 # One pip call, so the resolver picks transformers and datasets versions that vLLM 0.11.2 accepts
