@@ -87,6 +87,20 @@ def test_memory_pressure_pauses_and_everything_still_finishes():
         assert r.paused_iterations.sum() > 0
 
 
+def test_speculation_under_a_tight_budget_never_exceeds_it():
+    # Regression for the first run on real lengths (profiling batch 0, 2026-11-24): a cycle whose k
+    # drafts are all accepted commits k + 1 tokens, one more than it held in flight. That token was
+    # not reserved, so a full pool went over the budget by one token per committing request.
+    rng = np.random.default_rng(4)
+    lengths = rng.integers(200, 900, 40).tolist()
+    for acc in (ALWAYS, AcceptanceModel.s3r_qwen3_1p7b(), NEVER):
+        for wait in (0, 1):
+            c = cfg(limit=24, kv_budget=6000, acceptance=acc, verify_wait=wait,
+                    aimd=AIMD(c_min=8, c_max=24, delta=1.0))
+            r = run(lengths, arm="A1", config=c, fixed_k=6)
+            assert r.peak_kv_used <= 6000 and r.tokens == sum(lengths) and r.offloads > 0
+
+
 def test_single_request_must_fit():
     with pytest.raises(ValueError):
         run([5000], prompts=[100], config=cfg(kv_budget=4000))
