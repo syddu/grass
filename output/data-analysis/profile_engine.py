@@ -1,0 +1,279 @@
+#!/usr/bin/env python
+"""Task 7, measured cost model: one run of the SparseSpec engine with its per-iteration log.
+
+Run on a GPU node inside the engine's conda environment (``slurm/engine_profile.sbatch`` does that).
+One call is one engine run; the engine cannot be started twice in one process.
+
+Two kinds of run:
+
+``grid``    ``--batch`` requests are submitted together and each decodes exactly ``--tokens``
+            tokens (the engine's stop tokens are ignored). Context length grows from the prompt
+            length to the prompt length plus ``--tokens`` during the run, so one run covers a
+            whole range of context lengths at one batch size. ``--tokens`` is limited so that all
+            contexts fit in GPU KV memory and nothing is offloaded.
+``replay``  the 256 requests of one profiling batch, in group order (prompt 0 samples 0 to 7, then
+            prompt 1, ...), at most ``--batch`` active, with the engine's own admission and
+            offloading. ``--lengths forced`` gives every request the length its dense trace had
+            under the token cap and ignores stop tokens; ``--lengths natural`` lets the engine stop
+            at its own stop tokens or at the cap.
+
+``--mode full`` is plain decoding, ``--mode pillar`` sparse self-speculation with draft length
+``--stride``. Everything else is fixed here and is the configuration of the authors' evaluation
+script (``scripts/eval_specgen.sh``: greedy phase assignment, offloading, minimum sparse budget 192,
+sparse ratio 0.05, asynchronous CPU scheduling, CUDA graphs), at temperature 1.0.
+
+What a run leaves behind:
+  <scratch dir>/<name>/iter_log.npz     one row per engine iteration (large, stays in scratch)
+  <scratch dir>/<name>/engine/          the engine's own summary and outputs
+  <results dir>/<name>.csv              the iteration log reduced to windows of 64 iterations
+  <results dir>/<name>.json             configuration, totals, per-request lengths, checks
+The last two are small and are committed. A run whose ``.json`` exists is skipped, so a requeued
+job continues where it stopped.
+
+What these runs do not give:
+  * In a forced-length run a response that reaches a stop token keeps generating. The text after
+    that point is not what the model would normally produce, so the acceptance rate of such a run
+    describes this artificial text in part. The ``first_stop`` list in the ``.json`` says where each
+    response would have stopped. Iteration times do not depend on the text.
+  * The engine samples its own tokens. A replay reproduces the lengths of the trace (when forced),
+    not its text.
+
+Only the standard library, numpy, transformers and the engine are imported: the engine environment
+has neither pandas nor this repository's package installed. ``grass.engine_log`` is loaded from the
+source tree for the same reason.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "code"))
+from grass import engine_log  # noqa: E402  (numpy only)
+
+MODEL = "Qwen/Qwen3-1.7B"
+TOKEN_CAP = 8192
+SAMPLES_PER_PROMPT = 8
+PROMPTS_PER_BATCH = 32
+WINDOW = 64
+ENGINE = dict(admit_policy="offloading", batch_policy="greedy", chunk_size=2048, temperature=1.0,
+              dtype="bfloat16", budget_ratio=0.05, num_min_budget=192, cuda_graph=True, async_cpu=True,
+              tp_ranks=1)
+STOP_TOKENS = ("<|endoftext|>", "<|im_end|>")
+
+
+def run_name(args) -> str:
+    arm = "full" if args.mode == "full" else f"k{args.stride:02d}"
+    if args.kind == "grid":
+        return f"grid-b{args.batch:03d}-{arm}" + (f"-t{args.tokens}" if args.tokens else "")
+    return f"replay-b{args.batch_id:02d}-{args.lengths}-{arm}"
+
+
+def load_prompts(path: Path, batch_id: int) -> list[dict]:
+    rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    rows = sorted((r for r in rows if r["batch_id"] == batch_id), key=lambda r: r["prompt_id"])
+    if [r["prompt_id"] for r in rows] != list(range(PROMPTS_PER_BATCH)):
+        raise ValueError(f"{path}: batch {batch_id} does not have prompts 0..{PROMPTS_PER_BATCH - 1}")
+    return rows
+
+
+def load_lengths(path: Path, batch_id: int) -> list[dict]:
+    """Rows of a length table (export_lengths.py) for one batch, in group order."""
+    with path.open() as f:
+        rows = [r for r in csv.DictReader(f) if int(r["batch_id"]) == batch_id]
+    rows.sort(key=lambda r: (int(r["prompt_id"]), int(r["sample_id"])))
+    want = [(p, s) for p in range(PROMPTS_PER_BATCH) for s in range(SAMPLES_PER_PROMPT)]
+    if [(int(r["prompt_id"]), int(r["sample_id"])) for r in rows] != want:
+        raise ValueError(f"{path}: batch {batch_id} is not a complete 32 x 8 batch")
+    return rows
+
+
+def grid_tokens(batch: int, longest_prompt: int, kv_token_budget: int, token_cap: int = TOKEN_CAP) -> int:
+    """Tokens each request decodes in a grid run: up to the cap, less if the contexts would not fit.
+
+    Each speculating request can hold a few uncommitted tokens on top of its context; the 16 tokens
+    of slack per request cover draft lengths up to 15.
+    """
+    return min(token_cap, kv_token_budget // batch - longest_prompt - 16)
+
+
+def build_requests(args, render) -> tuple[list[tuple[list[int], int]], dict]:
+    """(prompt token ids, requested output length) per request, and facts about the workload."""
+    prompts = load_prompts(args.prompts / "profiling.jsonl", args.batch_id)
+    ids = [render(p["prompt_text"]) for p in prompts]
+    if args.kind == "grid":
+        use = [ids[r % len(ids)] for r in range(args.batch)]
+        tokens = args.tokens or grid_tokens(args.batch, max(len(x) for x in use), args.kv_token_budget)
+        if tokens < 4 * WINDOW:
+            raise ValueError(f"only {tokens} tokens per request fit at batch size {args.batch}")
+        return [(x, tokens) for x in use], {"tokens_per_request": tokens}
+    rows = load_lengths(args.length_table, args.batch_id)
+    mismatch = sum(int(r["prompt_tokens"]) != len(ids[int(r["prompt_id"])]) for r in rows)
+    if mismatch:
+        raise ValueError(f"{mismatch} of {len(rows)} prompts tokenize to a different length than in the trace: "
+                         "the chat template or tokenizer differs from the one the traces were made with")
+    forced = args.lengths == "forced"
+    reqs = [(ids[int(r["prompt_id"])], min(int(r["length"]), TOKEN_CAP) if forced else TOKEN_CAP) for r in rows]
+    return reqs, {"trace_lengths_under_cap": [min(int(r["length"]), TOKEN_CAP) for r in rows]}
+
+
+def first_stop(token_ids: list[int], stop_ids: set[int]) -> int | None:
+    """Number of tokens up to and including the first stop token, or None."""
+    for i, t in enumerate(token_ids):
+        if t in stop_ids:
+            return i + 1
+    return None
+
+
+def git_head(path: Path) -> str:
+    try:
+        return subprocess.run(["git", "-C", str(path), "rev-parse", "HEAD"], capture_output=True, text=True,
+                              check=True, timeout=30).stdout.strip()
+    except Exception as e:  # a missing git must not lose a GPU run
+        return f"unknown ({type(e).__name__})"
+
+
+def reduce_log(log_path: Path, csv_path: Path, const: dict) -> dict:
+    """Write the window table and return what the summary records about the log."""
+    cols, meta = engine_log.load(log_path)
+    table = engine_log.windows(cols, meta, WINDOW)
+    engine_log.write_csv(csv_path, table, const)
+    return {
+        "iterations": int(len(cols["t_end"])),
+        "engine_seconds": float(cols["t_end"][-1]),
+        "windows": int(len(table)),
+        "kv_capacity_tokens": int(meta["kv_capacity_pages"]) * int(meta.get("page_size", 1)),
+        "captured_graph_sizes": meta.get("captured_bsz", []),
+        "padding_check": engine_log.padding_check(cols, meta),
+        "spec_proposed": float(cols["spec_proposed"][-1]),
+        "spec_accepted": float(cols["spec_accepted"][-1]),
+        "max_offloaded_requests": int(cols["n_offloaded"].max()),
+        "min_gpu_free_pages": int(cols["gpu_free_pages"].min()),
+        "min_cpu_free_pages": int(cols["cpu_free_pages"].min()),
+    }
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("kind", choices=["grid", "replay"])
+    ap.add_argument("--mode", choices=["full", "pillar"], required=True)
+    ap.add_argument("--stride", type=int, default=6, help="draft length k (pillar only)")
+    ap.add_argument("--batch", type=int, required=True, help="grid: number of requests; replay: most active at once")
+    ap.add_argument("--tokens", type=int, default=0, help="grid: tokens per request (default: as many as fit)")
+    ap.add_argument("--kv-token-budget", type=int, default=250_000,
+                    help="grid: context tokens allowed across the batch, below the engine's KV pool")
+    ap.add_argument("--batch-id", type=int, default=0, help="profiling batch whose prompts are used")
+    ap.add_argument("--lengths", choices=["forced", "natural"], default="forced", help="replay only")
+    ap.add_argument("--length-table", type=Path, default=HERE / "results" / "lengths" / "profiling-batch00.csv")
+    ap.add_argument("--prompts", type=Path, default=HERE / "prompts")
+    ap.add_argument("--mem-fraction", type=float, default=float(os.environ.get("GRASS_MEM_FRACTION", "0.9")))
+    ap.add_argument("--gpu", default=os.environ.get("GRASS_GPU_TAG", "unknown"))
+    ap.add_argument("--scratch", type=Path, required=True, help="directory for iteration logs and engine output")
+    ap.add_argument("--results", type=Path, required=True, help="directory for the committed .csv and .json")
+    ap.add_argument("--reduce-only", action="store_true",
+                    help="rebuild the .csv from an existing iteration log; no GPU needed")
+    ap.add_argument("--dry-run", action="store_true", help="build the requests, print the plan, do not start the engine")
+    args = ap.parse_args()
+    if args.mode == "full":
+        args.stride = 0
+
+    name = run_name(args)
+    run_dir = args.scratch / name
+    log_path = run_dir / "iter_log.npz"
+    csv_path, json_path = args.results / f"{name}.csv", args.results / f"{name}.json"
+    const = {"run": name, "gpu": args.gpu, "kind": args.kind, "mode": args.mode, "stride": args.stride,
+             "batch": args.batch, "async_cpu": int(ENGINE["async_cpu"])}
+
+    if args.reduce_only:
+        info = reduce_log(log_path, csv_path, const)
+        summary = json.loads(json_path.read_text()) if json_path.exists() else {"name": name}
+        summary.update(info)
+        summary.pop("reduction_error", None)
+        json_path.write_text(json.dumps(summary, indent=1) + "\n")
+        print(f"== {name}: rebuilt {csv_path} ({info['windows']} windows)")
+        return
+    if json_path.exists():
+        print(f"== {name}: {json_path} exists, skipping")
+        return
+
+    from transformers import AutoTokenizer
+    tokenizer = AutoTokenizer.from_pretrained(MODEL)
+
+    def render(text: str) -> list[int]:   # the same rendering as gen_traces.py
+        chat = tokenizer.apply_chat_template([{"role": "user", "content": text}], tokenize=False,
+                                             add_generation_prompt=True, enable_thinking=True)
+        return tokenizer(chat, add_special_tokens=False)["input_ids"]
+
+    reqs, workload = build_requests(args, render)
+    longest_prompt = max(len(ids) for ids, _ in reqs)
+    ignore_eos = args.kind == "grid" or args.lengths == "forced"
+    # max_batch_size below 16 and spec_stride in plain decoding are left at values the engine has
+    # been run with here (16, and its default): fewer requests than slots behaves the same, and
+    # plain decoding does not use the draft length.
+    config = dict(ENGINE, model_name=MODEL, kv_cache=args.mode, max_batch_size=max(args.batch, 16),
+                  mem_fraction=args.mem_fraction, clip_length=longest_prompt + TOKEN_CAP + 32,
+                  ignore_eos=ignore_eos)
+    if args.mode == "pillar":
+        config["spec_stride"] = args.stride
+    print(f"== {name}: {len(reqs)} requests, prompt tokens {min(len(i) for i, _ in reqs)} to {longest_prompt}, "
+          f"requested output tokens {min(n for _, n in reqs)} to {max(n for _, n in reqs)} "
+          f"(sum {sum(n for _, n in reqs)}), ignore_eos={ignore_eos}", flush=True)
+    print(f"== engine arguments: {config}", flush=True)
+    if args.dry_run:
+        return
+
+    run_dir.mkdir(parents=True, exist_ok=True)
+    if log_path.exists():
+        log_path.unlink()   # left by a run that was interrupted before its summary was written
+    os.environ["GRASS_ITER_LOG"] = str(log_path)
+
+    from serve.request.request import Request
+    from serve.run import run_inference
+
+    requests = [Request(token_ids=ids, desired_output_length=n) for ids, n in reqs]
+    t0 = time.time()
+    outputs = run_inference(reqs=requests, result_dir=str(run_dir / "engine"), dataset_name=name, **config)
+    wall = time.time() - t0
+
+    outputs = sorted(outputs, key=lambda o: o["id"])
+    stop_ids = {tokenizer.convert_tokens_to_ids(t) for t in STOP_TOKENS}
+    summary = {
+        "name": name, **const, "model": MODEL, "num_requests": len(reqs), "ignore_eos": ignore_eos,
+        "engine_arguments": config, "host_kv_factor": os.environ.get("GRASS_HOST_KV_FACTOR", "1.5 (engine default)"),
+        "wall_seconds_with_startup": round(wall, 2), "slurm_job": os.environ.get("SLURM_JOB_ID"),
+        "node": os.environ.get("SLURMD_NODENAME"), "grass_commit": git_head(HERE),
+        "engine_commit": git_head(Path(os.environ.get("GRASS_ENGINE_SRC", "."))),
+        "finished_requests": len(outputs),
+        "prompt_tokens": [o["len_input"] for o in outputs],
+        "requested_output_tokens": [n for _, n in reqs],
+        "output_tokens": [o["len_output"] for o in outputs],
+        "first_stop": [first_stop(o["output_token_ids"], stop_ids) for o in outputs],
+        **workload,
+    }
+    if not log_path.exists():
+        summary["reduction_error"] = "the engine wrote no iteration log; see its messages above"
+    else:
+        try:
+            summary.update(reduce_log(log_path, csv_path, const))
+        except Exception as e:   # the raw log is kept; --reduce-only rebuilds the table after a fix
+            summary["reduction_error"] = f"{type(e).__name__}: {e}"
+    args.results.mkdir(parents=True, exist_ok=True)
+    json_path.write_text(json.dumps(summary, indent=1) + "\n")
+    if "reduction_error" in summary:
+        print(f"== {name}: REDUCTION FAILED: {summary['reduction_error']}")
+        print(f"== {name}: raw log (if any) is {log_path}")
+        sys.exit(5)
+    acc = summary["spec_accepted"] / summary["spec_proposed"] if summary["spec_proposed"] else float("nan")
+    print(f"== {name}: RUN OK  {summary['engine_seconds']:.1f} s in the engine loop, {summary['iterations']} iterations, "
+          f"{sum(summary['output_tokens'])} output tokens, acceptance {acc:.3f}, "
+          f"most requests offloaded at once {summary['max_offloaded_requests']}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

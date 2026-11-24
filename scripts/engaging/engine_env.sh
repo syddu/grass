@@ -25,5 +25,24 @@ case "$GRASS_GPU_TAG" in
   l40s) export GRASS_MEM_FRACTION="${GRASS_MEM_FRACTION:-0.80}" ;;
   *)    export GRASS_MEM_FRACTION="${GRASS_MEM_FRACTION:-0.90}" ;;
 esac
+# Host memory for offloaded KV. The engine pins a host store of GRASS_HOST_KV_FACTOR times the GPU KV
+# pool when it starts (its own value is 1.5). One KV token of Qwen3-1.7B is 112 KiB, so on an H200
+# (pool about 1.12M tokens) 1.5 pools are about 180 GiB of pinned memory, more than these jobs
+# request; there the factor is 0.5 (about 60 GiB), which is enough because 128 requests of 8,192
+# tokens fit in the GPU pool. On an L40S (pool about 295K tokens) 1.5 pools are about 47 GiB.
+# A 256-request batch with 128 requests in flight can hold up to 1.06M tokens there, more than the
+# 2.5 pools the default allows, so replays use GRASS_HOST_KV_FACTOR_REPLAY = 2.75 (about 87 GiB).
+# GRASS_KV_TOKEN_BUDGET is the context kept on the GPU in synchronized timing runs, below the pool.
+case "$GRASS_GPU_TAG" in
+  l40s) export GRASS_HOST_KV_FACTOR="${GRASS_HOST_KV_FACTOR:-1.5}"
+        export GRASS_HOST_KV_FACTOR_REPLAY="${GRASS_HOST_KV_FACTOR_REPLAY:-2.75}"
+        export GRASS_KV_TOKEN_BUDGET="${GRASS_KV_TOKEN_BUDGET:-250000}" ;;
+  h100) export GRASS_HOST_KV_FACTOR="${GRASS_HOST_KV_FACTOR:-0.5}"
+        export GRASS_HOST_KV_FACTOR_REPLAY="${GRASS_HOST_KV_FACTOR_REPLAY:-1.0}"
+        export GRASS_KV_TOKEN_BUDGET="${GRASS_KV_TOKEN_BUDGET:-500000}" ;;
+  *)    export GRASS_HOST_KV_FACTOR="${GRASS_HOST_KV_FACTOR:-0.5}"
+        export GRASS_HOST_KV_FACTOR_REPLAY="${GRASS_HOST_KV_FACTOR_REPLAY:-0.5}"
+        export GRASS_KV_TOKEN_BUDGET="${GRASS_KV_TOKEN_BUDGET:-950000}" ;;
+esac
 export PYTHONOPTIMIZE=1   # as in the engine's scripts/example-single.sh
 mkdir -p "$GRASS_ENGINE_ROOT"
