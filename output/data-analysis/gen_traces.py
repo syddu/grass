@@ -120,6 +120,9 @@ def main() -> None:
     tokenizer = llm.get_tokenizer()
 
     for b in todo:
+        if (args.out / f"{args.split}-batch{b:02d}-16k.parquet").exists():
+            print(f"batch {b} was written by another job, skipping", flush=True)
+            continue
         t0 = time.time()
         rows = generate_batch(llm, tokenizer, prompts[prompts.batch_id == b], args.split, int(b))
         df = pd.DataFrame([{c: getattr(r, c) for c in TRACE_COLUMNS} for r in rows])
