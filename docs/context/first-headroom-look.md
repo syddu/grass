@@ -90,21 +90,21 @@ Three things to read off the measured replays against this table. Which verify c
 
 Before 2,048 tokens no response has finished and no predictor has rank information: the shortest response of the batch is longer than 1,024 tokens. From 2,048 on, the censored group-aware model ranks about as well as Seer's maximum of finished siblings and no better, with better probabilities and smaller length errors. The group-blind model has no rank information at any snapshot, because at equal progress every open response looks the same to it. On synthetic lengths drawn from the model itself the group-aware predictor does beat Seer's (the test suite checks this), so the tie here comes from the data: cap hits cluster less by prompt than log lengths do (intraclass correlation 0.44 against 0.82), and the fitted model over-predicts cap hits in its upper fifths. This agrees with the simulation above, where the realistic predictors gained nothing, and it weakens H3 (group information helps) as much as H1. The 10-batch scores decide.
 
-## First engine replay against the prediction
+## First engine replays against the predictions
 
-The first replay ran on an L40S on 2026-11-24 (job 30381670): profiling batch 0, recorded lengths, draft length 6, the engine as shipped.
+The first two replays ran on an L40S on 2026-11-24 (job 30381670): profiling batch 0, recorded lengths, the engine as shipped, with draft length 6 and with plain decoding.
 
-| | Predicted | Measured |
-|---|---|---|
-| Completion time | 526 s with one pass per verify (566 s with the guessed transfer cost); 1,504 s with `k + 1` passes | 585 s |
-| Iterations | 33,542 | 33,041 |
-| Drafts accepted | 0.788 (S3R's curve) | 0.791 |
-| KV tokens moved | 3.52M | 1.45M |
-| Most requests paused at once | | 50 |
+| | Draft length 6, predicted | measured | Plain decoding, predicted | measured |
+|---|---|---|---|---|
+| Completion time | 526 s with one pass per verify (566 s with the guessed transfer cost); 1,504 s with `k + 1` passes | 585 s | 1,126 s (1,169 s) | 1,105 s |
+| Iterations | 33,542 | 33,041 | 24,731 | 24,738 |
+| Drafts accepted | 0.788 (S3R's curve) | 0.791 | | |
+| KV tokens moved | 3.52M | 1.45M | 3.69M | 1.54M |
+| Most requests paused at once | | 50 | | 58 |
 
-- The iteration count is within 1.5% and the time within 3 to 11%, so the simulator's picture of the engine holds, and a verify step costs about one pass over the cache: speculation pays on this card.
-- The simulator moves 2.4 times more KV than the engine does. The likely cause is its pause step, which moves a whole request at once where the engine moves 1,024-token chunks and stops when the iteration fits. This needs fixing before transfer costs are compared between arms.
-- Time by stage, summed over iterations: 495 s in the forward section, 37 s preparing inputs, 44 s updating requests, 9 s in admission. A single request alone costs about 5.6 ms per iteration, close to stock vLLM's 6.2 ms.
+- Iteration counts are within 1.5% and 0.03%. Time is within 2% for plain decoding and 3 to 11% for speculation, so the plain-decoding cost model carries over to this engine, and the speculative path costs somewhat more than the model assumes. A verify step costs about one pass over the cache: speculation pays on this card, by a factor of 1.9 in this pair of single runs.
+- The simulator moved 2.4 times more KV than the engine. Its pause step moved a whole request at once, where the engine moves 1,024-token chunks only until the iteration fits. The simulator now does the same (commit after 12b1dfd) and moves 1.55M and 1.54M tokens on these two runs, with 33,508 and 24,732 iterations.
+- Time by stage in the speculative run, summed over iterations: 495 s in the forward section, 37 s preparing inputs, 44 s updating requests, 9 s in admission. A single request alone costs about 5.6 ms per iteration, close to stock vLLM's 6.2 ms.
 
 ## Where the baseline loses time
 
@@ -128,7 +128,7 @@ So the time a scheduler can recover in R1 is the tail, and the tail is set by wh
 
 ## Every arm on four profiling batches
 
-`headroom.py` (plan Task 8) on profiling batches 0, 1, 4 and 7, R1, AIMD limit 80 to 128, provisional cost model with one pass per verify (the case the replay supports). The share of responses at the 8,192 cap is 35%, 49%, 62% and 36% in these batches. Mean reduction of completion time against A1 over the four batches, lowest and highest batch in brackets. Batches 1, 4 and 7 were read from the cluster's output before their files reached the repository; the table is rerun on all 10 batches when they are committed.
+`headroom.py` (plan Task 8) on profiling batches 0, 1, 4 and 7, R1, AIMD limit 80 to 128, provisional cost model with one pass per verify (the case the replay supports). The share of responses at the 8,192 cap is 35%, 49%, 62% and 36% in these batches. Mean reduction of completion time against A1 over the four batches, lowest and highest batch in brackets. Batches 1, 4 and 7 were read from the cluster's output before their files reached the repository, and the runs predate the change to chunked KV movement, which matters for the transfer column; the table is rerun on all 10 batches when they are committed.
 
 | Arm | Transfers free | 11.5 µs per KV token moved |
 |---|---|---|
