@@ -130,42 +130,42 @@ So the time a scheduler can recover in R1 is the tail, and the tail is set by wh
 
 ## Every arm on four profiling batches
 
-`headroom.py` (plan Task 8) on profiling batches 0, 1, 4 and 7, R1, AIMD limit 80 to 128, provisional cost model with one pass per verify (the case the replay supports). The share of responses at the 8,192 cap is 35%, 49%, 62% and 36% in these batches. Mean reduction of completion time against A1 over the four batches, lowest and highest batch in brackets. Batches 1, 4 and 7 were read from the cluster's output before their files reached the repository, and the runs predate the change to chunked KV movement, which matters for the transfer column; the table is rerun on all 10 batches when they are committed.
+`headroom.py` (plan Task 8) on profiling batches 0, 1, 4 and 7, R1, AIMD limit 80 to 128, provisional cost model with one pass per verify (the case the replays support), KV moved in 1,024-token chunks as in the engine. The share of responses at the 8,192 cap is 35%, 49%, 62% and 36% in these batches. Mean reduction of completion time against A1 over the four batches, lowest and highest batch in brackets. Batches 1, 4 and 7 were read from the cluster's output before their files reached the repository; the table is rerun on all 10 batches when they are committed.
 
 | Arm | Transfers free | 11.5 µs per KV token moved |
 |---|---|---|
-| A2, tuned fixed draft length (8) | +0.1% | +0.1% |
-| A4, stratified admission | +0.7% | +0.8% |
-| A5, Seer's estimator | -1.3% | -3.7% |
-| A7, group-aware predictor | -0.7% (-1.6 to -0.1) | -2.4% |
-| A8, true lengths | +3.5% (2.2 to 5.4) | -0.6% |
-| A9, one draft length per batch | +1.7% | +1.4% |
-| A10, draft length per rollout | +1.9% (1.2 to 2.4) | +1.5% |
-| A12, GRASS-J as planned | +0.6% (0.1 to 0.9) | -1.8% |
-| A13, GRASS-J with true lengths | +5.0% (3.6 to 7.0) | +1.0% |
-| A14, strong simple baseline | -0.1% | -0.2% |
-| F1, admit before restore, no predictor | +1.3% (-0.1 to 1.9) | +3.2% (1.3 to 4.4) |
-| F2, one waiting order, group-blind model | +3.2% (2.4 to 3.9) | +2.6% (1.7 to 4.2) |
-| F2a, same with the group-aware model | 0.0% (-0.7 to 0.7) | +0.3% |
-| F2c, same with true lengths | +5.0% (4.2 to 6.3) | +4.0% |
-| F2d, F2 with A10's draft control | +4.3% (3.6 to 5.1) | +3.5% (3.0 to 4.9) |
-| F2cd, F2c with A10's draft control | +6.7% (5.9 to 8.0) | +5.5% |
+| A2, tuned fixed draft length (8) | 0.0% | +0.1% |
+| A4, stratified admission | +0.7% | +0.7% |
+| A5, Seer's estimator | -1.3% | -1.4% |
+| A7, group-aware predictor | -0.8% (-1.6 to -0.5) | -0.9% |
+| A8, true lengths | +3.5% (2.2 to 5.4) | +2.4% |
+| A9, one draft length per batch | +1.6% | +1.4% |
+| A10, draft length per rollout | +1.9% (1.1 to 2.4) | +1.7% |
+| A12, GRASS-J as planned | +0.5% (0.0 to 0.9) | +0.2% |
+| A13, GRASS-J with true lengths | +4.9% (3.6 to 6.9) | +3.8% |
+| A14, strong simple baseline | -0.1% | -0.1% |
+| F1, admit before restore, no predictor | +0.9% (0.3 to 1.7) | +0.9% (0.1 to 1.8) |
+| F2, one waiting order, group-blind model | +2.5% (1.2 to 4.4) | +1.8% (0.2 to 3.9) |
+| F2a, same with the group-aware model | -0.1% (-1.1 to 1.0) | -0.7% |
+| F2c, same with true lengths | +4.7% (3.8 to 6.1) | +3.7% |
+| F2d, F2 with A10's draft control | +3.9% (3.6 to 4.1) | +3.1% (2.8 to 3.5) |
+| F2cd, F2c with A10's draft control | +6.6% (5.9 to 7.7) | +5.5% |
 
 The F arms are not in the plan's list. They change the one rule the plan kept from S3R for every arm, restore before admit. F1 admits queued requests before it restores paused ones. F2 keeps one order for everything that waits, queued or paused, longest predicted remaining work first; with the group-blind model that means: a queued request first, then paused requests by what their own progress implies.
 
 What the table says, with the caveat that it is 4 batches and a provisional cost model:
 
 - A1 exceeds the lower bound by 9.6%. Premise P0 asked for 10%.
-- The planned GRASS-J (A12) gains 0.6%. Its scheduler loses what its draft control gains.
+- The planned GRASS-J (A12) gains 0.5%. Its scheduler loses what its draft control gains.
 - Group information does not help in any arm. The group-aware model does worse than the group-blind one inside the same scheduler (F2a against F2, A7 against A6), for the reason above: it holds predicted-short requests back, and the ones it gets wrong become the tail.
-- Shadow prices add nothing to independent draft control even with true lengths (A13 against the same scheduler with A10's controller: -0.2%), and per-rollout draft length adds 0.2% over per-batch (A10 against A9). By the gate's rules that is fallback F4 and no support for H4.
+- Shadow prices add nothing to independent draft control even with true lengths (A13 against the same scheduler with A10's controller: -0.3%), and per-rollout draft length adds 0.3% over per-batch (A10 against A9). By the gate's rules that is fallback F4 and no support for H4.
 - Draft control is worth 1.5 to 2% and is the most stable gain. It decodes plainly at short contexts and when few requests are active, and uses draft lengths of 6 to 8 otherwise; 7% of tokens come from plain decoding.
-- The best realistic arm is F2d at 4.3% (3.5% if transfers cost what was guessed), every batch between 3.0 and 5.1%. With true lengths the same design reaches 6.7%.
+- The best realistic arm is F2d at 3.9% (3.1% if transfers cost what was guessed), every batch between 2.8 and 4.1%. With true lengths the same design reaches 6.6%, so perfect length information is worth at most about 2.5 points over none.
 - F2 keeps more requests paused than the baseline: its host store peaks at 1.6 GPU pools in one batch, above the engine's 1.5. It needs a cap on paused KV or a larger store.
 
 ## What it means for the plan
 
 - The simulator can be trusted for iteration counts and for the shape of a run; the measured cost model (Task 7, the timing grid) is still needed for its coefficients and for transfers.
-- In R1 the whole recoverable loss is about 10% of the baseline's time, and it sits in the tail. H1's 5% is not reached by the planned GRASS-J (0.6% on four batches) and is just missed by the best variant found so far (4.3%).
+- In R1 the whole recoverable loss is about 10% of the baseline's time, and it sits in the tail. H1's 5% is not reached by the planned GRASS-J (0.5% on four batches) and is missed by the best variant found so far (3.9%).
 - Gate G0 on Mon Nov 30 has to decide what A12 is. The evidence so far points to: one waiting order with early admission as the scheduler, a risk-aware use of group information or none, per-batch draft control (fallback F4), and no claim for jointness (H4). Whether 5% stays the threshold of H1 is Sydney's call at the gate.
 - The decomposition is a result in its own right: where a rollout's time goes in this engine, why order matters only through the tail, and why a good average predictor does not shorten it.
