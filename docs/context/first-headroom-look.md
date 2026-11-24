@@ -90,8 +90,80 @@ Three things to read off the measured replays against this table. Which verify c
 
 Before 2,048 tokens no response has finished and no predictor has rank information: the shortest response of the batch is longer than 1,024 tokens. From 2,048 on, the censored group-aware model ranks about as well as Seer's maximum of finished siblings and no better, with better probabilities and smaller length errors. The group-blind model has no rank information at any snapshot, because at equal progress every open response looks the same to it. On synthetic lengths drawn from the model itself the group-aware predictor does beat Seer's (the test suite checks this), so the tie here comes from the data: cap hits cluster less by prompt than log lengths do (intraclass correlation 0.44 against 0.82), and the fitted model over-predicts cap hits in its upper fifths. This agrees with the simulation above, where the realistic predictors gained nothing, and it weakens H3 (group information helps) as much as H1. The 10-batch scores decide.
 
+## First engine replay against the prediction
+
+The first replay ran on an L40S on 2026-11-24 (job 30381670): profiling batch 0, recorded lengths, draft length 6, the engine as shipped.
+
+| | Predicted | Measured |
+|---|---|---|
+| Completion time | 526 s with one pass per verify (566 s with the guessed transfer cost); 1,504 s with `k + 1` passes | 585 s |
+| Iterations | 33,542 | 33,041 |
+| Drafts accepted | 0.788 (S3R's curve) | 0.791 |
+| KV tokens moved | 3.52M | 1.45M |
+| Most requests paused at once | | 50 |
+
+- The iteration count is within 1.5% and the time within 3 to 11%, so the simulator's picture of the engine holds, and a verify step costs about one pass over the cache: speculation pays on this card.
+- The simulator moves 2.4 times more KV than the engine does. The likely cause is its pause step, which moves a whole request at once where the engine moves 1,024-token chunks and stops when the iteration fits. This needs fixing before transfer costs are compared between arms.
+- Time by stage, summed over iterations: 495 s in the forward section, 37 s preparing inputs, 44 s updating requests, 9 s in admission. A single request alone costs about 5.6 ms per iteration, close to stock vLLM's 6.2 ms.
+
+## Where the baseline loses time
+
+The measured replay, in blocks of 1,024 iterations (active requests, requests still queued, share of the KV pool in use):
+
+| Iterations | Active | Queued | Pool in use | Seconds |
+|---|---|---|---|---|
+| 0 to 3,072 | 120 to 128 | 128 to 125 | 0.21 rising to 0.86 | 55 |
+| 3,072 to 10,240 | 110 falling to 42 | 125 | 1.00 | 138 |
+| 10,240 to 12,288 | 54 to 128 | 54 falling to 35 | 0.79 to 0.99 | 41 |
+| 12,288 to 19,456 | 125 falling to 52 | 35 | 0.95 to 1.00 | 142 |
+| 19,456 to 22,528 | 83 | 0 | 0.94 to 1.00 | 62 |
+| 22,528 to 28,672 | 73 falling to 33 | 0 | 0.86 falling to 0.63 | 99 |
+| 28,672 to 33,040 | 26 falling to 1 | 0 | 0.56 falling to 0.03 | 48 |
+
+- The engine admits nothing while any request is paused, and S3R specifies the same (restore before admit). With the pool full, something is paused nearly all the time, so 125 requests wait from iteration 3,000 to 10,000 and the rest of the queue goes in as two bursts.
+- The last burst starts near iteration 20,000. A response that runs to the cap needs about 11,400 iterations at draft length 6, so the run cannot end before 31,400 whatever else happens. The last quarter of the run (147 s of 585) is those late starters in a pool that empties: about 3,800 iterations' worth of pool capacity goes unused there, 11.5% of the run.
+- The simulator shows the same waves and the same tail (admissions at iterations 5,800, 11,500 and 20,800 to 22,900 for this batch with the AIMD controller).
+
+So the time a scheduler can recover in R1 is the tail, and the tail is set by when the last long response starts. Longest-first admission with true lengths removes it. A predictor that ranks well on average does not: completion time is a maximum, and one long response among the last starters keeps the whole tail. Starting every request early does not need a predictor at all.
+
+## Every arm on four profiling batches
+
+`headroom.py` (plan Task 8) on profiling batches 0, 1, 4 and 7, R1, AIMD limit 80 to 128, provisional cost model with one pass per verify (the case the replay supports). The share of responses at the 8,192 cap is 35%, 49%, 62% and 36% in these batches. Mean reduction of completion time against A1 over the four batches, lowest and highest batch in brackets. Batches 1, 4 and 7 were read from the cluster's output before their files reached the repository; the table is rerun on all 10 batches when they are committed.
+
+| Arm | Transfers free | 11.5 µs per KV token moved |
+|---|---|---|
+| A2, tuned fixed draft length (8) | +0.1% | +0.1% |
+| A4, stratified admission | +0.7% | +0.8% |
+| A5, Seer's estimator | -1.3% | -3.7% |
+| A7, group-aware predictor | -0.7% (-1.6 to -0.1) | -2.4% |
+| A8, true lengths | +3.5% (2.2 to 5.4) | -0.6% |
+| A9, one draft length per batch | +1.7% | +1.4% |
+| A10, draft length per rollout | +1.9% (1.2 to 2.4) | +1.5% |
+| A12, GRASS-J as planned | +0.6% (0.1 to 0.9) | -1.8% |
+| A13, GRASS-J with true lengths | +5.0% (3.6 to 7.0) | +1.0% |
+| A14, strong simple baseline | -0.1% | -0.2% |
+| F1, admit before restore, no predictor | +1.3% (-0.1 to 1.9) | +3.2% (1.3 to 4.4) |
+| F2, one waiting order, group-blind model | +3.2% (2.4 to 3.9) | +2.6% (1.7 to 4.2) |
+| F2a, same with the group-aware model | 0.0% (-0.7 to 0.7) | +0.3% |
+| F2c, same with true lengths | +5.0% (4.2 to 6.3) | +4.0% |
+| F2d, F2 with A10's draft control | +4.3% (3.6 to 5.1) | +3.5% (3.0 to 4.9) |
+| F2cd, F2c with A10's draft control | +6.7% (5.9 to 8.0) | +5.5% |
+
+The F arms are not in the plan's list. They change the one rule the plan kept from S3R for every arm, restore before admit. F1 admits queued requests before it restores paused ones. F2 keeps one order for everything that waits, queued or paused, longest predicted remaining work first; with the group-blind model that means: a queued request first, then paused requests by what their own progress implies.
+
+What the table says, with the caveat that it is 4 batches and a provisional cost model:
+
+- A1 exceeds the lower bound by 9.6%. Premise P0 asked for 10%.
+- The planned GRASS-J (A12) gains 0.6%. Its scheduler loses what its draft control gains.
+- Group information does not help in any arm. The group-aware model does worse than the group-blind one inside the same scheduler (F2a against F2, A7 against A6), for the reason above: it holds predicted-short requests back, and the ones it gets wrong become the tail.
+- Shadow prices add nothing to independent draft control even with true lengths (A13 against the same scheduler with A10's controller: -0.2%), and per-rollout draft length adds 0.2% over per-batch (A10 against A9). By the gate's rules that is fallback F4 and no support for H4.
+- Draft control is worth 1.5 to 2% and is the most stable gain. It decodes plainly at short contexts and when few requests are active, and uses draft lengths of 6 to 8 otherwise; 7% of tokens come from plain decoding.
+- The best realistic arm is F2d at 4.3% (3.5% if transfers cost what was guessed), every batch between 3.0 and 5.1%. With true lengths the same design reaches 6.7%.
+- F2 keeps more requests paused than the baseline: its host store peaks at 1.6 GPU pools in one batch, above the engine's 1.5. It needs a cap on paused KV or a larger store.
+
 ## What it means for the plan
 
-- The measured cost model (Task 7) decides the gate: the engine's per-iteration overhead, how verify cost scales with draft length, and the transfer rate. It moves ahead of everything else that needs a GPU.
-- In R1 the scheduling lever looks worth 0 to 3%, and draft-length control another 1 to 2% by a shadow-price estimate (plain decoding below about 500 tokens of context, longer drafts at long contexts). H1's 5% would then not be reached in R1. Gate G0 has rules for this outcome (fallback F3): the emphasis moves to draft control, to the regime map, and to explaining where the time goes.
-- The decomposition above is itself a result worth reporting: it says in which regimes group-aware scheduling can matter (large per-iteration overhead relative to attention cost, slots binding before memory) and in which it cannot.
+- The simulator can be trusted for iteration counts and for the shape of a run; the measured cost model (Task 7, the timing grid) is still needed for its coefficients and for transfers.
+- In R1 the whole recoverable loss is about 10% of the baseline's time, and it sits in the tail. H1's 5% is not reached by the planned GRASS-J (0.6% on four batches) and is just missed by the best variant found so far (4.3%).
+- Gate G0 on Mon Nov 30 has to decide what A12 is. The evidence so far points to: one waiting order with early admission as the scheduler, a risk-aware use of group information or none, per-batch draft control (fallback F4), and no claim for jointness (H4). Whether 5% stays the threshold of H1 is Sydney's call at the gate.
+- The decomposition is a result in its own right: where a rollout's time goes in this engine, why order matters only through the tail, and why a good average predictor does not shorten it.

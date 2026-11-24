@@ -324,7 +324,20 @@ def simulate(prompt_tokens: Sequence[int], lengths: Sequence[int], groups: Seque
                 # running, that can never become true, so fail now and not after max_iterations
                 raise RuntimeError("paused requests can never be restored: the free KV budget is not "
                                    "above one transfer chunk even with nothing running")
-            if (restoring is not None or pause_stack) and n_active < slots and avail > cfg.transfer_chunk:
+            # The engine restores paused requests before it admits anything. A policy may ask for
+            # the opposite while requests are still queued (``admit_first``): paused requests then
+            # stay in host memory until the queue is empty or the policy says otherwise.
+            queued = np.flatnonzero(status == QUEUED)
+            admit_first = (restoring is None and bool(pause_stack) and len(queued) > 0 and n_active < slots
+                           and not np.any(status == PREFILL)
+                           and bool(getattr(policy, "admit_first", lambda v: False)(view())))
+            if admit_first:
+                q = int(policy.admit(view(), queued))
+                if status[q] != QUEUED:
+                    raise ValueError("policy admitted a request that is not queued")
+                if prompt[q] < avail:
+                    status[q] = PREFILL; admit_it[q] = it
+            elif (restoring is not None or pause_stack) and n_active < slots and avail > cfg.transfer_chunk:
                 if restoring is None:
                     r = int(policy.restore(view(), tuple(pause_stack)))
                     pause_stack.remove(r)
@@ -336,7 +349,6 @@ def simulate(prompt_tokens: Sequence[int], lengths: Sequence[int], groups: Seque
                 if restored[r] == total:
                     status[r] = RUNNING; restoring = None; last_restored[r] = it; n_res += 1; n_active += 1
             if restoring is None and not pause_stack and not np.any(status == PREFILL) and n_active < slots:
-                queued = np.flatnonzero(status == QUEUED)
                 if len(queued):
                     q = int(policy.admit(view(), queued))
                     if status[q] != QUEUED:
