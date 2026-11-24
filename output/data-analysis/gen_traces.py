@@ -9,10 +9,10 @@ and the seed, in the trace schema of ``grass.schemas.TraceRow``.
 One parquet file per batch is written to ``--out`` so an interrupted or
 preempted job resumes where it stopped.
 
-NOT YET RUN: written off-cluster against the vLLM 0.11 offline API
-(``LLM.generate`` with ``SamplingParams``). The first run on Engaging is the
-test; the checks at the bottom of ``generate_batch`` fail loudly if the API
-returns something else.
+Written against the vLLM 0.11.2 offline API (``LLM.generate`` with
+``SamplingParams``) and first run on Engaging on 2026-11-24: profiling batch 0
+took 37 minutes on an L40S (2.0M tokens). The checks at the bottom of
+``generate_batch`` fail loudly if the API returns something else.
 """
 
 from __future__ import annotations
