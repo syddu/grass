@@ -14,7 +14,7 @@ bibliography: ../../output/bibtex/references.bib
 
 # SparseSpec engine notes
 
-Read on 2026-11-24 from the fork `syddu/SparseSpec` at commit `5c9616c` (identical to upstream `sspec-project/SparseSpec` `main` at fork time). Most of this was read in the code; what has been run on Engaging since is under "Hardware". Items marked "to check on the cluster" are open. Related pages: [[sparsespec]], [[unified-batch-scheduler]], [[kv-cache-offload]], [[kv-aware-aimd-scheduler]].
+Read on 2026-11-24 from the fork `syddu/SparseSpec` at commit `5c9616c` (identical to upstream `sspec-project/SparseSpec` `main` at fork time). Most of this was read in the code; what has been run on Engaging since is under "Hardware". Items marked "to check on the cluster" are open. Related pages: [[first-headroom-look]], [[sparsespec]], [[unified-batch-scheduler]], [[kv-cache-offload]], [[kv-aware-aimd-scheduler]].
 
 ## Shape of the engine
 

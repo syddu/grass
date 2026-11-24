@@ -126,6 +126,11 @@ class SimConfig:
     transfer_chunk: int = 1024
     transfer_s_per_token: float = 0.0
     verify_wait: int = 1
+    # KV tokens a verify step reads, as context * (1 + verify_read_factor * k). 0: the k + 1 query
+    # tokens of a request share one pass over its KV (attention limited by memory bandwidth). 1: each
+    # query token costs a full pass (attention limited by compute). Which is closer is measured in
+    # the engine (plan Task 7); until then both are run to bracket the answer.
+    verify_read_factor: float = 0.0
     seed: int = 0
     max_iterations: int = 5_000_000
 
@@ -340,7 +345,8 @@ def simulate(prompt_tokens: Sequence[int], lengths: Sequence[int], groups: Seque
         chunk = np.where(pre, np.minimum(cfg.prefill_chunk, prompt - prefilled), 0)
         sparse = np.minimum(ctx, np.maximum(cfg.min_budget, (ctx * cfg.sparse_ratio).astype(np.int64)))
         query = int(chunk.sum() + dense.sum() + draft.sum() + (k_cur[verify] + 1).sum())
-        kv_read = int((prefilled[pre] + chunk[pre]).sum() + ctx[dense].sum() + sparse[draft].sum() + ctx[verify].sum())
+        kv_read = int((prefilled[pre] + chunk[pre]).sum() + ctx[dense].sum() + sparse[draft].sum()
+                      + (ctx[verify] * (1.0 + cfg.verify_read_factor * k_cur[verify])).sum())
         dt = (iter_time(cfg.cost, query, kv_read) if query else cfg.cost.theta0) + moved * cfg.transfer_s_per_token
 
         committed = 0
