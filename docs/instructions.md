@@ -1,6 +1,6 @@
 # GRASS: instructions for Alice, Rebecca and their agents
 
-Last updated: Tue 2026-11-24, 6:30 PM Eastern.
+Last updated: Tue 2026-11-24, 3:20 PM Eastern.
 
 This file says what Alice and Rebecca run on their own Engaging accounts, with exact commands. It is the
 only place tasks come from, and it is rewritten as results come in, so run `git pull` and read it again
