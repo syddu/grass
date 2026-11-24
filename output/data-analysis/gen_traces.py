@@ -1,0 +1,115 @@
+#!/usr/bin/env python
+"""Task 4, step 2: dense traces with stock vLLM (run on a GPU node).
+
+For every prompt in ``prompts/<split>.jsonl`` this samples 8 responses at
+temperature 1.0 (no top-p, no top-k), thinking enabled, token cap 16,384, and
+stores token ids, the log-probability of every sampled token, the finish reason
+and the seed, in the trace schema of ``grass.schemas.TraceRow``.
+
+One parquet file per batch is written to ``--out`` so an interrupted or
+preempted job resumes where it stopped.
+
+NOT YET RUN: written off-cluster against the vLLM 0.12 offline API
+(``LLM.generate`` with ``SamplingParams``). The first run on Engaging is the
+test; the checks at the bottom of ``generate_batch`` fail loudly if the API
+returns something else.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import time
+from pathlib import Path
+
+import pandas as pd
+
+from grass.schemas import TRACE_COLUMNS, TraceRow
+
+MODEL = "Qwen/Qwen3-1.7B"
+SAMPLES_PER_PROMPT = 8
+TOKEN_CAP = 16384
+BASE_SEED = 20261124
+
+
+def response_seed(split: str, batch_id: int, prompt_id: int) -> int:
+    """One seed per prompt; vLLM derives the 8 samples of a request from it."""
+    return BASE_SEED * 100000 + (0 if split == "profiling" else 50000) + batch_id * 100 + prompt_id
+
+
+def load_prompts(path: Path) -> pd.DataFrame:
+    return pd.DataFrame([json.loads(line) for line in path.read_text().splitlines() if line.strip()])
+
+
+def generate_batch(llm, tokenizer, prompts: pd.DataFrame, split: str, batch_id: int) -> list[TraceRow]:
+    from vllm import SamplingParams
+
+    texts, params = [], []
+    for rec in prompts.itertuples():
+        messages = [{"role": "user", "content": rec.prompt_text}]
+        texts.append(tokenizer.apply_chat_template(
+            messages, tokenize=False, add_generation_prompt=True, enable_thinking=True))
+        params.append(SamplingParams(
+            n=SAMPLES_PER_PROMPT, temperature=1.0, top_p=1.0, top_k=-1,
+            max_tokens=TOKEN_CAP, logprobs=1,
+            seed=response_seed(split, batch_id, rec.prompt_id),
+            skip_special_tokens=False))
+    outputs = llm.generate(texts, params)
+
+    rows = []
+    for rec, par, out in zip(prompts.itertuples(), params, outputs):
+        assert len(out.outputs) == SAMPLES_PER_PROMPT, "vLLM returned a different number of samples"
+        for s, comp in enumerate(out.outputs):
+            ids = list(comp.token_ids)
+            assert comp.logprobs is not None and len(comp.logprobs) == len(ids), "missing per-token logprobs"
+            lps = [float(step[tok].logprob) for tok, step in zip(ids, comp.logprobs)]
+            assert comp.finish_reason in ("stop", "length"), f"unexpected finish_reason {comp.finish_reason}"
+            rows.append(TraceRow(
+                split=split, batch_id=batch_id, prompt_id=int(rec.prompt_id), sample_id=s,
+                dataset_index=int(rec.dataset_index), seed=int(par.seed),
+                prompt_tokens=len(out.prompt_token_ids), token_ids=ids, logprobs=lps,
+                finish_reason=comp.finish_reason, token_cap=TOKEN_CAP))
+    return rows
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--split", choices=["profiling", "evaluation"], required=True)
+    ap.add_argument("--prompts", type=Path, default=Path("output/data-analysis/prompts"))
+    ap.add_argument("--out", type=Path, required=True, help="directory in scratch storage")
+    ap.add_argument("--batches", type=int, nargs="*", help="batch ids to run (default: all missing)")
+    ap.add_argument("--gpu-memory-utilization", type=float, default=0.90)
+    args = ap.parse_args()
+
+    prompts = load_prompts(args.prompts / f"{args.split}.jsonl")
+    todo = args.batches if args.batches else sorted(prompts.batch_id.unique())
+    args.out.mkdir(parents=True, exist_ok=True)
+    todo = [b for b in todo if not (args.out / f"{args.split}-batch{b:02d}-16k.parquet").exists()]
+    if not todo:
+        print("nothing to do")
+        return
+
+    from vllm import LLM
+
+    llm = LLM(model=MODEL, dtype="bfloat16", seed=BASE_SEED,
+              gpu_memory_utilization=args.gpu_memory_utilization, max_model_len=TOKEN_CAP + 2048)
+    tokenizer = llm.get_tokenizer()
+
+    for b in todo:
+        t0 = time.time()
+        rows = generate_batch(llm, tokenizer, prompts[prompts.batch_id == b], args.split, int(b))
+        df = pd.DataFrame([{c: getattr(r, c) for c in TRACE_COLUMNS} for r in rows])
+        tmp = args.out / f".{args.split}-batch{b:02d}-16k.parquet.tmp"
+        df.to_parquet(tmp, index=False)
+        tmp.rename(args.out / f"{args.split}-batch{b:02d}-16k.parquet")
+        n_tok = int(df.token_ids.map(len).sum())
+        timing = {"split": args.split, "batch_id": int(b), "responses": len(df), "tokens": n_tok,
+                  "seconds": round(time.time() - t0, 1),
+                  "cap_hits_16k": int((df.finish_reason == "length").sum())}
+        with (args.out / "timing.jsonl").open("a") as f:
+            f.write(json.dumps(timing) + "\n")
+        print(timing, flush=True)
+
+
+if __name__ == "__main__":
+    main()
