@@ -17,7 +17,7 @@ literature guide (`docs/context/`).
 | `output/code/grass/schemas/` | The five shared interfaces (trace row, cost-model file, state snapshot, iteration log, run directory) |
 | `output/code/SparseSpec/` | Engine, as a git submodule pinned to the fork's `grass` branch. Cluster builds clone it per GPU type into scratch |
 | `output/data-analysis/` | Trace generation, profiling, evaluation and analysis scripts; `slurm/` job files |
-| `output/data-analysis/results/`, `figures/` | Small JSON results and figures |
+| `output/data-analysis/results/`, `figures/` | Small results and figures: cost-model fits, timing tables, length tables, engine timing runs reduced to window tables |
 | `scripts/engaging/` | Environment setup on MIT Engaging |
 | `tests/` | Unit tests (`pytest`) |
 | `docs/instructions.md` | What Alice and Rebecca run on their Engaging accounts, with exact commands; the task board |
