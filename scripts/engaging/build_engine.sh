@@ -36,7 +36,8 @@ set +u; conda activate "$GRASS_ENGINE_ENV"; set -u   # conda's activation script
 python -m pip install --upgrade pip
 python -m pip install "torch==2.8.0" --index-url https://download.pytorch.org/whl/cu129 \
   || python -m pip install "torch==2.8.0"
-python -m pip install transformers accelerate numpy setuptools wheel
+# transformers 5 moves rope_theta out of the config dict that the engine reads (first smoke test, 2026-11-24)
+python -m pip install "transformers>=4.56,<5" accelerate numpy setuptools wheel
 
 cd "$GRASS_ENGINE_SRC/eval/benchmarks/latex2sympy" && python -m pip install -e .
 cd "$GRASS_ENGINE_SRC" && python -m pip install -e .
