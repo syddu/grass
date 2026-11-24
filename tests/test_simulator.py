@@ -289,3 +289,48 @@ def test_host_store_is_tracked_and_enforced():
                  SimConfig(**base, host_budget=free.peak_host_used - 1))
     dense = simulate(prompts, lengths, groups, P.make_policy("A0", len(lengths)), SimConfig(**{**base, "kv_budget": 0}))
     assert dense.peak_host_used == 0
+
+
+def test_admit_first_lets_queued_requests_in_while_others_are_paused():
+    # Memory pressure with a queue. The engine restores paused requests before it admits anything,
+    # so the last queued request waits for every restore; with admit_first it starts earlier.
+    rng = np.random.default_rng(0)
+    lengths = rng.integers(200, 2000, size=48)
+    groups = np.repeat(np.arange(6), 8)
+    conf = cfg(limit=32, kv_budget=12000, acceptance=AcceptanceModel.s3r_qwen3_1p7b(), seed=1)
+    engine = P.ComposedPolicy("engine", P.admit_group_order, P.pause_smallest_kv, P.make_fixed_k(6))
+    first = P.ComposedPolicy("first", P.admit_group_order, P.pause_smallest_kv, P.make_fixed_k(6),
+                             P.restore_last_paused, P.admit_first_always)
+    a = simulate([100] * 48, lengths, groups, engine, conf)
+    b = simulate([100] * 48, lengths, groups, first, conf)
+    for r in (a, b):
+        assert r.tokens == lengths.sum() and r.peak_kv_used <= 12000 and r.restores == r.offloads
+    assert a.offloads > 0 and b.offloads > 0
+    assert b.admit_iteration.max() < a.admit_iteration.max()
+    # the default hook is the engine's order
+    assert engine.admit_first(None) is False and first.admit_first(None) is True
+
+
+def test_restore_and_pause_helpers():
+    v = make_view([0, 0, 1, 1], [QUEUED] * 4, [50, 10, 30, 20])
+    assert P.restore_last_paused(v, (2, 0, 3)) == 3
+    assert P.restore_first_paused(v, (2, 0, 3)) == 2
+    assert P.restore_least_progress(v, (2, 0, 3)) == 3
+    assert P.pause_largest_kv(v, np.array([1, 2, 3])) == 2 and P.pause_smallest_kv(v, np.array([1, 2, 3])) == 1
+    rem = P.remaining_tokens(P.Clairvoyant(np.array([60, 90, 35, 100])))      # remaining: 10, 80, 5, 80
+    assert P.make_restore_longest(rem)(v, (2, 0, 3)) == 3
+    assert P.make_restore_longest(rem)(v, (1, 3)) == 1                        # tie: the one paused first
+
+
+def test_admit_first_by_longest_remaining():
+    from grass.sim.simulator import PAUSED, RUNNING
+    rem = P.remaining_tokens(P.Clairvoyant(np.array([60, 90, 35, 100])))      # remaining: 10, 80, 5, 80
+    rule = P.make_admit_first_longest(rem)
+    v = make_view([0, 0, 1, 1], [PAUSED, QUEUED, QUEUED, RUNNING], [50, 10, 30, 20])
+    assert rule(v) is True                       # a queued request has 80 left, the paused one 10
+    v.status = np.array([QUEUED, PAUSED, QUEUED, RUNNING])
+    assert rule(v) is False                      # the paused request has more left than anything queued
+    v.status = np.array([RUNNING, PAUSED, RUNNING, RUNNING])
+    assert rule(v) is False                      # nothing queued
+    v.status = np.array([QUEUED, RUNNING, RUNNING, RUNNING])
+    assert rule(v) is True                       # nothing paused
