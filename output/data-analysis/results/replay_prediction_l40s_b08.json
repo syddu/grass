@@ -1,0 +1,37 @@
+{
+ "lengths": "results/lengths/profiling-batch08.csv",
+ "batch_id": 8,
+ "cost_model": "fit_engine_cost.py on 4 runs from results/engine_timing/l40s (replays only, no grid)",
+ "acceptance": "S3R v2 Figure 9, Qwen3-1.7B step 20; positions 7-10 extrapolated",
+ "limit": 128,
+ "kv_budget": 302858,
+ "output_tokens": 1733320,
+ "predictions": [
+  {
+   "run": "replay-b08-forced-full",
+   "stride": 0,
+   "verify": "measured",
+   "transfer_s_per_token": null,
+   "seconds": 1250.6,
+   "iterations": 26915,
+   "kv_tokens_moved": 1879070,
+   "offloads": 426,
+   "peak_host_tokens": 232810,
+   "peak_host_in_pools": 0.77,
+   "acceptance": null
+  },
+  {
+   "run": "replay-b08-forced-k06",
+   "stride": 6,
+   "verify": "measured",
+   "transfer_s_per_token": null,
+   "seconds": 655.8,
+   "iterations": 37608,
+   "kv_tokens_moved": 1925280,
+   "offloads": 478,
+   "peak_host_tokens": 190219,
+   "peak_host_in_pools": 0.63,
+   "acceptance": 0.7875347138521892
+  }
+ ]
+}

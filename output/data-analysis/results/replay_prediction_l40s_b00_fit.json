@@ -1,0 +1,89 @@
+{
+ "lengths": "results/lengths/profiling-batch00.csv",
+ "batch_id": 0,
+ "cost_model": "fit_engine_cost.py on 4 runs from results/engine_timing/l40s (replays only, no grid)",
+ "acceptance": "S3R v2 Figure 9, Qwen3-1.7B step 20; positions 7-10 extrapolated",
+ "limit": 128,
+ "kv_budget": 302858,
+ "output_tokens": 1625529,
+ "predictions": [
+  {
+   "run": "replay-b00-forced-full",
+   "stride": 0,
+   "verify": "measured",
+   "transfer_s_per_token": null,
+   "seconds": 1106.0,
+   "iterations": 24732,
+   "kv_tokens_moved": 1541386,
+   "offloads": 276,
+   "peak_host_tokens": 146663,
+   "peak_host_in_pools": 0.48,
+   "acceptance": null
+  },
+  {
+   "run": "replay-b00-forced-k02",
+   "stride": 2,
+   "verify": "measured",
+   "transfer_s_per_token": null,
+   "seconds": 695.7,
+   "iterations": 34364,
+   "kv_tokens_moved": 1589230,
+   "offloads": 360,
+   "peak_host_tokens": 169400,
+   "peak_host_in_pools": 0.56,
+   "acceptance": 0.9179998813627925
+  },
+  {
+   "run": "replay-b00-forced-k04",
+   "stride": 4,
+   "verify": "measured",
+   "transfer_s_per_token": null,
+   "seconds": 603.9,
+   "iterations": 32839,
+   "kv_tokens_moved": 1568678,
+   "offloads": 386,
+   "peak_host_tokens": 161791,
+   "peak_host_in_pools": 0.53,
+   "acceptance": 0.8518444217323765
+  },
+  {
+   "run": "replay-b00-forced-k06",
+   "stride": 6,
+   "verify": "measured",
+   "transfer_s_per_token": null,
+   "seconds": 585.5,
+   "iterations": 33508,
+   "kv_tokens_moved": 1549298,
+   "offloads": 356,
+   "peak_host_tokens": 149237,
+   "peak_host_in_pools": 0.49,
+   "acceptance": 0.787598730892073
+  },
+  {
+   "run": "replay-b00-forced-k08",
+   "stride": 8,
+   "verify": "measured",
+   "transfer_s_per_token": null,
+   "seconds": 595.3,
+   "iterations": 35488,
+   "kv_tokens_moved": 1520470,
+   "offloads": 318,
+   "peak_host_tokens": 137025,
+   "peak_host_in_pools": 0.45,
+   "acceptance": 0.7275647478242634
+  },
+  {
+   "run": "replay-b00-forced-k10",
+   "stride": 10,
+   "verify": "measured",
+   "transfer_s_per_token": null,
+   "seconds": 612.0,
+   "iterations": 37027,
+   "kv_tokens_moved": 1504240,
+   "offloads": 353,
+   "peak_host_tokens": 169383,
+   "peak_host_in_pools": 0.56,
+   "acceptance": 0.6730336330969446
+  }
+ ]
+}

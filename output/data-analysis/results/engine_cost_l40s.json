@@ -1,0 +1,61 @@
+{
+ "gpu": "l40s",
+ "runs": [
+  "replay-b00-forced-full",
+  "replay-b00-forced-k06",
+  "replay-b00-natural-full",
+  "replay-b00-natural-k06"
+ ],
+ "all": {
+  "coef": {
+   "forwards": 0.005882977031831133,
+   "idle": 0.0010074930776144966,
+   "q_exec": 1.3910657717977657e-05,
+   "kv_dense": 1.5771625196554505e-07,
+   "kv_draft": 1.9738178519902167e-07,
+   "qkv_extra": 1.153808499529035e-08,
+   "moved": 1.2587146608060422e-06,
+   "request_iters": 1.5571069439655091e-06
+  },
+  "time_column": "seconds_next",
+  "n_windows": 1836,
+  "heldout_median_abs_rel_error": 0.0036792254122268754,
+  "heldout_p90_abs_rel_error": 0.016258266443448886,
+  "verify_read_factor": 0.07315723555116552,
+  "source": "fit_engine_cost.py on 4 runs from results/engine_timing/l40s (replays only, no grid)",
+  "per_run": [
+   {
+    "run": "replay-b00-forced-full",
+    "kind": "replay",
+    "measured_s": 1105.1701276,
+    "predicted_s": 1106.561280345884,
+    "rel_error": 0.0012587679590154721,
+    "moved_tokens": 1542452.0
+   },
+   {
+    "run": "replay-b00-forced-k06",
+    "kind": "replay",
+    "measured_s": 585.25002944,
+    "predicted_s": 584.9511741852967,
+    "rel_error": -0.0005106454330113808,
+    "moved_tokens": 1452708.0
+   },
+   {
+    "run": "replay-b00-natural-full",
+    "kind": "replay",
+    "measured_s": 1122.5830019,
+    "predicted_s": 1123.061211015835,
+    "rel_error": 0.00042598998472764826,
+    "moved_tokens": 1536196.0
+   },
+   {
+    "run": "replay-b00-natural-k06",
+    "kind": "replay",
+    "measured_s": 605.9944259,
+    "predicted_s": 604.9167142254691,
+    "rel_error": -0.0017784184614079157,
+    "moved_tokens": 1522702.0
+   }
+  ]
+ }
+}
