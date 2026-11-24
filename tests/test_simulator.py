@@ -334,3 +334,17 @@ def test_admit_first_by_longest_remaining():
     assert rule(v) is False                      # nothing queued
     v.status = np.array([QUEUED, RUNNING, RUNNING, RUNNING])
     assert rule(v) is True                       # nothing paused
+
+
+def test_kv_moves_out_in_chunks_only_until_the_iteration_fits():
+    # Two plain-decoding requests outgrow a pool of 300 tokens. The engine does not move a whole
+    # victim out: it moves chunks (here 16 tokens) until the next iteration fits, so the victim keeps
+    # most of its KV on the GPU and is pushed further out, a chunk at a time, as the other one grows.
+    conf = cfg(limit=4, kv_budget=300, transfer_chunk=16)
+    r = simulate([10, 10], [200, 200], [0, 1], P.make_policy("A0", 2), conf, log=True)
+    assert r.tokens == 400 and r.peak_kv_used <= 300
+    moved = np.array([x["kv_tokens_moved"] for x in r.iterlog])
+    assert moved.max() <= 16                      # never a whole request in one step
+    assert r.offloads == 1 and r.restores == 1    # one victim, moved out gradually and brought back once
+    assert r.kv_tokens_moved == moved.sum() and r.kv_tokens_moved % 2 == 0     # all that went out came back
+    assert r.peak_host_used == r.kv_tokens_moved // 2 < 200

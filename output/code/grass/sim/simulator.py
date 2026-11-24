@@ -22,9 +22,11 @@ Simplifications, all of which the engine timings will test:
 * KV read per request and iteration: the full context for plain decoding, verify and prefill, the
   sparse budget ``max(min_budget, ratio * context)`` for a draft step. A verify step reads its
   context once, not once per verified token.
-* A paused request is moved out in one iteration (the engine moves it in 1,024-token chunks inside
-  one scheduling call until the iteration fits, which can leave a request half out). The cost is
-  ``transfer_s_per_token`` per token moved, in either direction.
+* KV moves between GPU and host in chunks of ``transfer_chunk`` tokens, as in the engine. Under
+  memory pressure the victim is moved out chunk by chunk, within one scheduling step, only until the
+  iteration fits, so a request can be paused with part of its KV still on the GPU; that request is
+  the next to be moved further out, and the first to be brought back. Restoring moves one chunk
+  per iteration. The cost is ``transfer_s_per_token`` per token moved, in either direction.
 * Acceptance is a draw from a position-wise survival curve. The uniform number behind the draw is
   indexed by (request, tokens generated so far), so two policies that reach the same point of the
   same response see the same draw: comparisons between arms use common random numbers.
@@ -239,7 +241,7 @@ def simulate(prompt_tokens: Sequence[int], lengths: Sequence[int], groups: Seque
     gen = np.zeros(n, dtype=np.int64)
     k_cur = np.zeros(n, dtype=np.int64)
     phase = np.zeros(n, dtype=np.int64)       # iterations done in the current cycle
-    restored = np.zeros(n, dtype=np.int64)    # tokens back on the GPU while restoring
+    restored = np.zeros(n, dtype=np.int64)    # KV tokens a paused or restoring request has on the GPU
     cycles = np.zeros(n, dtype=np.int64)
     drafted = np.zeros(n, dtype=np.int64)
     accepted = np.zeros(n, dtype=np.int64)
@@ -252,7 +254,7 @@ def simulate(prompt_tokens: Sequence[int], lengths: Sequence[int], groups: Seque
     arrival = np.arange(n)
 
     pause_stack: list[int] = []
-    restoring: Optional[int] = None
+    partial: Optional[int] = None             # the one request that is partly on the GPU, if any
     c = cfg.aimd.start() if cfg.aimd else float(cfg.limit)
     t, it = 0.0, 0
     offloads = restores = moved_total = peak = peak_host = tokens_total = 0
@@ -264,7 +266,7 @@ def simulate(prompt_tokens: Sequence[int], lengths: Sequence[int], groups: Seque
         inflight = np.where(k_cur > 0, np.minimum(phase, k_cur), 0)
         occ = np.where((status == RUNNING), prefilled + gen + inflight, 0)
         occ = np.where(status == PREFILL, prefilled, occ)
-        return np.where(status == RESTORING, restored, occ)
+        return np.where((status == RESTORING) | (status == PAUSED), restored, occ)
 
     def view() -> View:
         return View(iteration=it, time_s=t, slot_limit=int(c), kv_budget=budget, kv_used=int(occupancy().sum()),
@@ -304,22 +306,25 @@ def simulate(prompt_tokens: Sequence[int], lengths: Sequence[int], groups: Seque
         avail = (budget - used - int(growth.sum())) if budget else np.iinfo(np.int64).max
 
         if avail < 0:
-            if restoring is not None:      # a half-restored request goes back out first
-                r = restoring
-                moved += int(restored[r]); avail += int(restored[r])
-                restored[r] = 0; status[r] = PAUSED; pause_stack.append(r); restoring = None
             while avail < 0:
-                cands = np.flatnonzero(status == RUNNING)
-                if len(cands) == 0:
-                    raise RuntimeError("memory pressure with nothing to pause")
-                v = int(policy.pause(view(), cands))
-                if status[v] != RUNNING:
-                    raise ValueError("policy paused a request that is not running")
-                moved += int(occ[v]); avail += int(occ[v]) + int(growth[v])
-                status[v] = PAUSED; pause_stack.append(v); n_off += 1
+                if partial is None:
+                    cands = np.flatnonzero(status == RUNNING)
+                    if len(cands) == 0:
+                        raise RuntimeError("memory pressure with nothing to pause")
+                    v = int(policy.pause(view(), cands))
+                    if status[v] != RUNNING:
+                        raise ValueError("policy paused a request that is not running")
+                    restored[v] = occ[v]; avail += int(growth[v])     # it no longer grows this iteration
+                    status[v] = PAUSED; pause_stack.append(v); n_off += 1; partial = v
+                elif status[partial] == RESTORING:      # a half-restored request goes back out first
+                    status[partial] = PAUSED; pause_stack.append(partial)
+                chunk = min(cfg.transfer_chunk, int(restored[partial]))
+                restored[partial] -= chunk; moved += chunk; avail += chunk
+                if restored[partial] == 0:
+                    partial = None
         else:
             n_active = int(active.sum())
-            if n_active == 0 and restoring is None and pause_stack and avail <= cfg.transfer_chunk:
+            if n_active == 0 and pause_stack and avail <= cfg.transfer_chunk:
                 # the engine restores only when more than one transfer chunk is free; with nothing
                 # running, that can never become true, so fail now and not after max_iterations
                 raise RuntimeError("paused requests can never be restored: the free KV budget is not "
@@ -328,7 +333,7 @@ def simulate(prompt_tokens: Sequence[int], lengths: Sequence[int], groups: Seque
             # the opposite while requests are still queued (``admit_first``): paused requests then
             # stay in host memory until the queue is empty or the policy says otherwise.
             queued = np.flatnonzero(status == QUEUED)
-            admit_first = (restoring is None and bool(pause_stack) and len(queued) > 0 and n_active < slots
+            admit_first = (partial is None and bool(pause_stack) and len(queued) > 0 and n_active < slots
                            and not np.any(status == PREFILL)
                            and bool(getattr(policy, "admit_first", lambda v: False)(view())))
             if admit_first:
@@ -337,18 +342,20 @@ def simulate(prompt_tokens: Sequence[int], lengths: Sequence[int], groups: Seque
                     raise ValueError("policy admitted a request that is not queued")
                 if prompt[q] < avail:
                     status[q] = PREFILL; admit_it[q] = it
-            elif (restoring is not None or pause_stack) and n_active < slots and avail > cfg.transfer_chunk:
-                if restoring is None:
+            elif (partial is not None or pause_stack) and n_active < slots and avail > cfg.transfer_chunk:
+                if partial is None:
                     r = int(policy.restore(view(), tuple(pause_stack)))
                     pause_stack.remove(r)
-                    status[r] = RESTORING; restored[r] = 0; restoring = r
-                r = restoring
+                    status[r] = RESTORING; partial = r             # restored[r] is 0: it was fully out
+                elif status[partial] == PAUSED:                    # partly out when the pressure ended
+                    pause_stack.remove(partial); status[partial] = RESTORING
+                r = partial
                 total = int(prefilled[r] + gen[r] + (min(phase[r], k_cur[r]) if k_cur[r] > 0 else 0))
                 chunk = min(cfg.transfer_chunk, total - int(restored[r]))
                 restored[r] += chunk; moved += chunk; avail -= chunk
                 if restored[r] == total:
-                    status[r] = RUNNING; restoring = None; last_restored[r] = it; n_res += 1; n_active += 1
-            if restoring is None and not pause_stack and not np.any(status == PREFILL) and n_active < slots:
+                    status[r] = RUNNING; partial = None; last_restored[r] = it; n_res += 1; n_active += 1
+            if partial is None and not pause_stack and not np.any(status == PREFILL) and n_active < slots:
                 if len(queued):
                     q = int(policy.admit(view(), queued))
                     if status[q] != QUEUED:
@@ -381,8 +388,8 @@ def simulate(prompt_tokens: Sequence[int], lengths: Sequence[int], groups: Seque
             dt = ((iter_time(cfg.cost, query, kv_read) if query else cfg.cost.theta0)
                   + moved * cfg.transfer_s_per_token)
         # what paused and half-restored requests hold in host memory during this iteration
-        back = status == RESTORING
-        host_used = int(ctx[status == PAUSED].sum() + (ctx[back] - restored[back]).sum())
+        out = (status == PAUSED) | (status == RESTORING)
+        host_used = int((ctx[out] - restored[out]).sum())
         peak_host = max(peak_host, host_used)
         if cfg.host_budget and host_used > cfg.host_budget:
             raise RuntimeError(f"host KV store exhausted at iteration {it}: {host_used} tokens paused, "
@@ -433,7 +440,7 @@ def simulate(prompt_tokens: Sequence[int], lengths: Sequence[int], groups: Seque
         start_cycles(starting)
         if cfg.aimd:
             u = used_after / budget if budget else 0.0
-            c = cfg.aimd.update(c, u, len(pause_stack) + (restoring is not None))
+            c = cfg.aimd.update(c, u, len(pause_stack) + int(partial is not None and status[partial] == RESTORING))
 
     return SimResult(makespan_s=t, iterations=it, tokens=tokens_total, offloads=offloads, restores=restores,
                      kv_tokens_moved=moved_total, peak_kv_used=peak, peak_host_used=peak_host,

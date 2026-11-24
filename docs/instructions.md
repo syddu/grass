@@ -111,7 +111,7 @@ source scripts/engaging/env.sh             # scratch goes to ~/orcd/scratch/gras
 bash scripts/engaging/setup_vllm_env.sh    # stock vLLM 0.11.2 on a conda Python 3.12, then the tests
 ```
 
-Expected: a line `vllm 0.11.2 torch 2.9.0+cu128 transformers 4.57.x` and `108 passed, 1 skipped`. More tests
+Expected: a line `vllm 0.11.2 torch 2.9.0+cu128 transformers 4.57.x` and `109 passed, 1 skipped`. More tests
 is fine if the repository has grown; a failure is not. If you set up before the repository needed scipy,
 a test fails on `import scipy`: run `pip install scipy` in the environment once. Cluster facts and the reasons behind the version pins are
 in [`day1-engaging.md`](day1-engaging.md); read it once.
