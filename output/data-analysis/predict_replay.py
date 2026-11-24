@@ -29,6 +29,7 @@ from pathlib import Path
 import pandas as pd
 
 from grass import policies as P
+from grass.engine_cost import IterCost
 from grass.schemas import CostModel
 from grass.sim import AcceptanceModel, SimConfig, simulate
 
@@ -46,6 +47,9 @@ def main() -> None:
     ap.add_argument("--limit", type=int, default=128)
     ap.add_argument("--kv-budget", type=int, default=KV_POOL_L40S)
     ap.add_argument("--strides", type=int, nargs="+", default=[0, 2, 4, 6, 8, 10])
+    ap.add_argument("--engine-fit", type=Path,
+                    help="output of fit_engine_cost.py: one prediction per draft length with the measured "
+                         "engine costs, in place of the four provisional ones")
     args = ap.parse_args()
 
     df = pd.read_csv(args.lengths)
@@ -57,25 +61,31 @@ def main() -> None:
     cost = CostModel.from_json(args.cost)
     acceptance = AcceptanceModel.s3r_qwen3_1p7b()
 
+    engine = IterCost.from_fit_json(args.engine_fit) if args.engine_fit else None
+    if engine:
+        cases = [("measured", None, None)]
+    else:
+        cases = [(v, f, t) for v, f in (("shared", 0.0), ("per_token", 1.0)) for t in (0.0, TRANSFER_GUESS)]
     rows = []
     for k in args.strides:
-        for verify, factor in (("shared", 0.0), ("per_token", 1.0)):
-            for transfer in (0.0, TRANSFER_GUESS):
-                if k == 0 and verify == "per_token":
-                    continue   # plain decoding has no verify step
-                cfg = SimConfig(limit=args.limit, kv_budget=args.kv_budget, cost=cost, acceptance=acceptance,
-                                token_cap=TOKEN_CAP, verify_read_factor=factor, transfer_s_per_token=transfer)
-                policy = P.ComposedPolicy(f"engine-k{k}", P.admit_group_order, P.pause_smallest_kv, P.make_fixed_k(k))
-                r = simulate(prompts, lengths, groups, policy, cfg)
-                rows.append({"run": f"replay-b{args.batch_id:02d}-forced-" + ("full" if k == 0 else f"k{k:02d}"),
-                             "stride": k, "verify": verify, "transfer_s_per_token": transfer,
-                             "seconds": round(r.makespan_s, 1), "iterations": r.iterations,
-                             "kv_tokens_moved": r.kv_tokens_moved, "offloads": r.offloads,
-                             "peak_host_tokens": r.peak_host_used,
-                             "peak_host_in_pools": round(r.peak_host_used / args.kv_budget, 2),
-                             "acceptance": r.summary()["acceptance"]})
-                print(rows[-1], flush=True)
-    out = {"lengths": str(args.lengths), "batch_id": args.batch_id, "cost_model": cost.source,
+        for verify, factor, transfer in cases:
+            if k == 0 and verify == "per_token":
+                continue   # plain decoding has no verify step
+            how = {"engine": engine} if engine else {"verify_read_factor": factor, "transfer_s_per_token": transfer}
+            cfg = SimConfig(limit=args.limit, kv_budget=args.kv_budget, cost=cost, acceptance=acceptance,
+                            token_cap=TOKEN_CAP, **how)
+            policy = P.ComposedPolicy(f"engine-k{k}", P.admit_group_order, P.pause_smallest_kv, P.make_fixed_k(k))
+            r = simulate(prompts, lengths, groups, policy, cfg)
+            rows.append({"run": f"replay-b{args.batch_id:02d}-forced-" + ("full" if k == 0 else f"k{k:02d}"),
+                         "stride": k, "verify": verify, "transfer_s_per_token": transfer,
+                         "seconds": round(r.makespan_s, 1), "iterations": r.iterations,
+                         "kv_tokens_moved": r.kv_tokens_moved, "offloads": r.offloads,
+                         "peak_host_tokens": r.peak_host_used,
+                         "peak_host_in_pools": round(r.peak_host_used / args.kv_budget, 2),
+                         "acceptance": r.summary()["acceptance"]})
+            print(rows[-1], flush=True)
+    out = {"lengths": str(args.lengths), "batch_id": args.batch_id,
+           "cost_model": engine.source if engine else cost.source,
            "acceptance": acceptance.source, "limit": args.limit, "kv_budget": args.kv_budget,
            "output_tokens": int(lengths.sum()), "predictions": rows}
     args.out.write_text(json.dumps(out, indent=1) + "\n")
