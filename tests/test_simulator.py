@@ -1,0 +1,198 @@
+import numpy as np
+import pytest
+
+from grass import policies as P
+from grass.schemas import CostModel
+from grass.sim import AIMD, AcceptanceModel, SimConfig, simulate
+from grass.sim.simulator import FINISHED, QUEUED, View
+
+UNIT = CostModel(1.0, 0.0, 0.0, True, "test", "test", "one second per iteration")
+ALWAYS = AcceptanceModel(tuple([1.0] * 10), "always accept")
+NEVER = AcceptanceModel(tuple([0.0] * 10), "never accept")
+
+
+def cfg(**kw):
+    base = dict(limit=1000, kv_budget=0, cost=UNIT, acceptance=ALWAYS, token_cap=8192)
+    base.update(kw)
+    return SimConfig(**base)
+
+
+def run(lengths, arm="A0", groups=None, prompts=None, config=None, **policy_kw):
+    n = len(lengths)
+    groups = list(range(n)) if groups is None else groups
+    prompts = [10] * n if prompts is None else prompts
+    pol = P.make_policy(arm, n, **policy_kw)
+    return simulate(prompts, lengths, groups, pol, config or cfg())
+
+
+def test_dense_timeline_is_exact():
+    # one admission per iteration; request i is admitted at iteration i, its prefill step yields the
+    # first token, then one token per iteration: it finishes at iteration i + L_i - 1
+    r = run([5, 3, 4])
+    assert r.admit_iteration.tolist() == [0, 1, 2]
+    assert r.finish_iteration.tolist() == [4, 3, 5]
+    assert r.iterations == 6 and r.makespan_s == 6.0 and r.tokens == 12
+    assert r.queued_iterations.tolist() == [0, 1, 2]
+
+
+def test_speculation_cycle_length_and_gain():
+    # k = 2 with delayed verification: 2 drafts + verify + 1 iteration out of the batch = 4 iterations
+    full = run([10], arm="A1", fixed_k=2)                       # every draft accepted: +3 per cycle
+    assert full.finish_iteration.tolist() == [12] and full.cycles.tolist() == [3]
+    assert full.drafted.tolist() == [6] and full.accepted.tolist() == [6]
+    none = run([10], arm="A1", fixed_k=2, config=cfg(acceptance=NEVER))   # +1 per cycle
+    assert none.finish_iteration.tolist() == [36] and none.accepted.tolist() == [0]
+    no_delay = run([10], arm="A1", fixed_k=2, config=cfg(verify_wait=0))
+    assert no_delay.finish_iteration.tolist() == [9]
+
+
+def test_last_cycle_does_not_overshoot_the_length():
+    r = run([3], arm="A1", fixed_k=6)
+    assert r.tokens == 3 and r.cycles.tolist() == [1]
+
+
+def test_slot_limit_respects_the_load_bound():
+    r = run([10] * 4, config=cfg(limit=2))
+    assert r.iterations >= 20 and r.tokens == 40
+    assert max(r.admit_iteration) >= 10       # the third request waits for a free slot
+
+
+def test_iteration_time_comes_from_the_cost_model():
+    cost = CostModel(0.5, 0.01, 0.001, True, "test", "test", "test")
+    r = simulate([10], [3], [0], P.make_policy("A0", 1), cfg(cost=cost), log=True)
+    rows = r.iterlog
+    assert [row["query_tokens"] for row in rows] == [10, 1, 1]          # prefill, then two decode steps
+    assert [row["kv_tokens_read"] for row in rows] == [10, 11, 12]
+    assert r.makespan_s == pytest.approx(sum(0.5 + 0.01 * q + 0.001 * kv for q, kv in [(10, 10), (1, 11), (1, 12)]))
+    assert rows[0]["n_prefill"] == 1 and rows[1]["n_dense"] == 1 and sum(x["tokens_committed"] for x in rows) == 3
+
+
+def test_draft_steps_read_the_sparse_budget_and_verify_reads_the_context():
+    r = simulate([1000], [8], [0], P.make_policy("A1", 1, fixed_k=2), cfg(min_budget=192, sparse_ratio=0.05), log=True)
+    kinds = [(x["n_draft"], x["n_verify"], x["query_tokens"], x["kv_tokens_read"]) for x in r.iterlog[1:5]]
+    assert kinds == [(1, 0, 1, 192), (1, 0, 1, 192), (0, 1, 3, 1003), (0, 0, 0, 0)]
+
+
+def test_memory_pressure_pauses_and_everything_still_finishes():
+    rng = np.random.default_rng(0)
+    lengths = rng.integers(200, 2000, size=48).tolist()
+    groups = np.repeat(np.arange(6), 8).tolist()
+    aimd = AIMD(c_min=8, c_max=32, delta=2)
+    for arm, kw in [("A0", {}), ("A1", {}), ("A8", {"true_lengths": np.array(lengths)})]:
+        r = run(lengths, arm=arm, groups=groups, prompts=[100] * 48,
+                config=cfg(kv_budget=12000, aimd=aimd, acceptance=AcceptanceModel.s3r_qwen3_1p7b(), seed=1), **kw)
+        assert r.tokens == sum(lengths) and np.all(r.finish_iteration >= 0)
+        assert r.peak_kv_used <= 12000
+        assert r.offloads > 0 and r.restores == r.offloads and r.kv_tokens_moved > 0
+        assert r.paused_iterations.sum() > 0
+
+
+def test_single_request_must_fit():
+    with pytest.raises(ValueError):
+        run([5000], prompts=[100], config=cfg(kv_budget=4000))
+
+
+def test_reproducible_and_common_random_numbers_across_orders():
+    rng = np.random.default_rng(3)
+    lengths = rng.integers(50, 400, size=16).tolist()
+    groups = np.repeat(np.arange(4), 4).tolist()
+    c = cfg(acceptance=AcceptanceModel.s3r_qwen3_1p7b(), seed=7)
+    a = run(lengths, arm="A1", groups=groups, config=c)
+    b = run(lengths, arm="A1", groups=groups, config=c)
+    assert a.makespan_s == b.makespan_s and a.accepted.tolist() == b.accepted.tolist()
+    shuffled = run(lengths, arm="A3", groups=groups, config=c, seed=5)
+    # without memory pressure a request sees the same acceptance draws whatever the admission order
+    assert shuffled.accepted.tolist() == a.accepted.tolist() and shuffled.cycles.tolist() == a.cycles.tolist()
+    assert shuffled.admit_iteration.tolist() != a.admit_iteration.tolist()
+    other_seed = run(lengths, arm="A1", groups=groups, config=cfg(acceptance=AcceptanceModel.s3r_qwen3_1p7b(), seed=8))
+    assert other_seed.accepted.tolist() != a.accepted.tolist()
+
+
+def test_longest_first_beats_submission_order_when_slots_bind():
+    lengths = [50, 50, 50, 50, 100]
+    fcfs = run(lengths, config=cfg(limit=2))
+    lpt = simulate([10] * 5, lengths, list(range(5)),
+                   P.ComposedPolicy("lpt", P.make_admit_stratified(0, P.Clairvoyant(np.array(lengths))),
+                                    P.pause_smallest_kv, P.make_fixed_k(0)), cfg(limit=2))
+    assert fcfs.iterations == pytest.approx(200, abs=5)
+    assert lpt.iterations == pytest.approx(150, abs=5)
+
+
+def test_aimd_rule():
+    a = AIMD(c_min=80, c_max=128, delta=5)
+    assert a.start() == 80
+    assert a.update(100, 0.5, 0) == 105          # low utilisation: grow
+    assert a.update(100, 0.5, 10) == 105         # low utilisation is checked first, even with a backlog
+    assert a.update(100, 0.97, 0) == 80          # floor(0.7 * 100) = 70, clipped to c_min
+    assert a.update(120, 0.90, 4) == 84          # backlog above the threshold: floor(0.7 * 120)
+    assert a.update(120, 0.90, 3) == 120         # inside the band, backlog not above the threshold
+    assert a.update(127, 0.1, 0) == 128          # clipped to c_max
+    with pytest.raises(ValueError):
+        AIMD(c_min=10, c_max=5)
+
+
+def test_acceptance_model():
+    m = AcceptanceModel.s3r_qwen3_1p7b()
+    assert len(m.survival) == 10 and m.tau(6) == pytest.approx(1 + 0.950 + 0.887 + 0.820 + 0.753 + 0.689 + 0.629)
+    u = np.random.default_rng(0).random(200000)
+    for k in (2, 6, 10):
+        acc = m.accepted(u, np.full(len(u), k))
+        assert acc.max() <= k and acc.mean() + 1 == pytest.approx(m.tau(k), abs=0.02)
+    # one draw gives nested outcomes: a longer draft never accepts fewer tokens
+    assert np.all(m.accepted(u, np.full(len(u), 6)) >= m.accepted(u, np.full(len(u), 4)))
+    assert AcceptanceModel.geometric(0.9).tau(2) == pytest.approx(1 + 0.9 + 0.81)
+    with pytest.raises(ValueError):
+        AcceptanceModel((0.5, 0.6), "increasing")
+    with pytest.raises(ValueError):
+        m.accepted(u[:3], np.array([11, 1, 1]))
+
+
+def make_view(group, status, generated, cap=100):
+    n = len(group)
+    z = np.zeros(n, dtype=np.int64)
+    return View(iteration=0, time_s=0.0, slot_limit=8, kv_budget=0, kv_used=0, token_cap=cap,
+                group=np.array(group), arrival=np.arange(n), status=np.array(status), prompt_tokens=z + 10,
+                generated=np.array(generated), draft_len=z, cycles=z, drafted=z, accepted=z, last_restored=z - 1)
+
+
+def test_sibling_rank_and_stratified_admission_order():
+    v = make_view([0, 0, 0, 0, 1, 1, 1, 1], [QUEUED] * 8, [0] * 8)
+    assert P.sibling_rank(v).tolist() == [0, 1, 2, 3, 0, 1, 2, 3]
+    admit = P.make_admit_stratified(2)
+    order, status = [], v.status.copy()
+    for _ in range(8):
+        v.status = status
+        q = admit(v, np.flatnonzero(status == QUEUED))
+        order.append(q); status[q] = FINISHED
+    assert order == [0, 4, 1, 5, 2, 3, 6, 7]     # two per group round-robin, then submission order
+
+
+def test_seer_estimate_and_remaining():
+    v = make_view([0, 0, 0, 1, 1], [FINISHED, FINISHED, QUEUED, QUEUED, QUEUED], [30, 70, 0, 0, 0])
+    total, p_cap = P.SeerMax().predict(v)
+    assert total.tolist() == [70, 70, 70, 100, 100]      # group 1 has no finished sibling: the cap
+    assert p_cap.tolist() == [0, 0, 0, 1, 1]
+    v2 = make_view([0, 0], [FINISHED, QUEUED], [30, 0])
+    v2.generated = np.array([30, 45])                    # own progress beyond the estimate
+    assert P.predicted_remaining(v2, P.SeerMax()).tolist() == [0.0, 1.0]
+
+
+def test_pause_victims():
+    v = make_view([0, 1, 2], [2, 2, 2], [50, 10, 90])
+    run_idx = np.array([0, 1, 2])
+    assert P.pause_smallest_kv(v, run_idx) == 1
+    clair = P.Clairvoyant(np.array([60, 100, 95]))       # remaining 10, 90, 5; request 1 will hit the cap
+    pause = P.make_pause_slack(clair, hysteresis=10)
+    assert pause(v, run_idx) == 0                        # slack 80 over context 60 beats slack 85 over 100
+    v.last_restored = np.array([-1, -1, -1]); v.iteration = 5
+    v.last_restored = np.array([0, -1, -1])              # request 0 just came back: skip it
+    assert pause(v, run_idx) == 2
+    assert pause(v, np.array([1])) == 1                  # the protected request is paused only as a last resort
+
+
+def test_make_policy_requires_its_inputs():
+    for arm in ("A2", "A14", "A8", "A7"):
+        with pytest.raises(ValueError):
+            P.make_policy(arm, 4)
+    with pytest.raises(ValueError):
+        P.make_policy("A12", 4)
