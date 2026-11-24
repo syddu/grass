@@ -304,6 +304,11 @@ def simulate(prompt_tokens: Sequence[int], lengths: Sequence[int], groups: Seque
                 status[v] = PAUSED; pause_stack.append(v); n_off += 1
         else:
             n_active = int(active.sum())
+            if n_active == 0 and restoring is None and pause_stack and avail <= cfg.transfer_chunk:
+                # the engine restores only when more than one transfer chunk is free; with nothing
+                # running, that can never become true, so fail now and not after max_iterations
+                raise RuntimeError("paused requests can never be restored: the free KV budget is not "
+                                   "above one transfer chunk even with nothing running")
             if (restoring is not None or pause_stack) and n_active < slots and avail > cfg.transfer_chunk:
                 if restoring is None:
                     r = int(policy.restore(view(), tuple(pause_stack)))
