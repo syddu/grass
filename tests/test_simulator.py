@@ -87,18 +87,26 @@ def test_memory_pressure_pauses_and_everything_still_finishes():
         assert r.paused_iterations.sum() > 0
 
 
-def test_speculation_under_a_tight_budget_never_exceeds_it():
-    # Regression for the first run on real lengths (profiling batch 0, 2026-11-24): a cycle whose k
-    # drafts are all accepted commits k + 1 tokens, one more than it held in flight. That token was
-    # not reserved, so a full pool went over the budget by one token per committing request.
-    rng = np.random.default_rng(4)
-    lengths = rng.integers(200, 900, 40).tolist()
-    for acc in (ALWAYS, AcceptanceModel.s3r_qwen3_1p7b(), NEVER):
-        for wait in (0, 1):
-            c = cfg(limit=24, kv_budget=6000, acceptance=acc, verify_wait=wait,
-                    aimd=AIMD(c_min=8, c_max=24, delta=1.0))
-            r = run(lengths, arm="A1", config=c, fixed_k=6)
-            assert r.peak_kv_used <= 6000 and r.tokens == sum(lengths) and r.offloads > 0
+def test_a_committing_cycle_reserves_its_extra_token():
+    # Regression for the first run on real lengths (profiling batch 0, 2026-11-24). A cycle whose k
+    # drafts are all accepted commits k + 1 tokens, one more than it held in flight. That token used
+    # to be reserved in the verify iteration, not in the iteration where the commit lands, so a pool
+    # that was exactly full at a commit went over the budget by one token. One speculating request
+    # (k = 2) next to one dense request fills the pool one token at a time; over 8 consecutive
+    # budgets the pool is exactly full at a commit at least once (budget 104 failed before the fix).
+    mixed = P.ComposedPolicy("mixed", P.admit_group_order, P.pause_smallest_kv,
+                             lambda view, starting: np.where(starting == 0, 2, 0))
+    for budget in range(100, 108):
+        c = cfg(limit=4, kv_budget=budget, verify_wait=1, transfer_chunk=4, max_iterations=5000)
+        r = simulate([10, 10], [60, 60], [0, 1], mixed, c)
+        assert r.peak_kv_used <= budget and r.tokens == 120 and r.offloads == 1
+
+
+def test_unrestorable_pause_fails_fast():
+    # with the engine's rule "restore only when more than one transfer chunk is free", a budget below
+    # the chunk size leaves a paused request stranded; that must be an error, not a 5M-iteration loop
+    with pytest.raises(RuntimeError, match="never be restored"):
+        simulate([10, 10], [60, 60], [0, 1], P.make_policy("A0", 2), cfg(limit=4, kv_budget=100))
 
 
 def test_single_request_must_fit():
