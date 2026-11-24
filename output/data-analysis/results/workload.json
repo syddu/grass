@@ -1,0 +1,333 @@
+{
+  "split": "profiling",
+  "trace_batches": 10,
+  "responses": 2560,
+  "prompt_tokens": {
+    "mean": 153.1375,
+    "max": 1104
+  },
+  "length": {
+    "8192": {
+      "cap": 8192,
+      "responses": 2560,
+      "mean": 6434.774609375,
+      "median": 7743.5,
+      "p90": 8192.0,
+      "p99": 8192.0,
+      "cap_hit_rate": 0.46796875
+    },
+    "16384": {
+      "cap": 16384,
+      "responses": 2560,
+      "mean": 8816.49609375,
+      "median": 7743.5,
+      "p90": 16384.0,
+      "p99": 16384.0,
+      "cap_hit_rate": 0.17421875
+    }
+  },
+  "within_group": {
+    "8192": {
+      "cap": 8192,
+      "log_length": {
+        "icc": 0.8267271135890419,
+        "ci95": [
+          0.7904277665081949,
+          0.857800698980187
+        ],
+        "groups": 320,
+        "samples_per_group": 8,
+        "bootstrap_resamples": 2000,
+        "seed": 20261124
+      },
+      "cap_hit": {
+        "icc": 0.6049885313562449,
+        "ci95": [
+          0.556356552025531,
+          0.6513003292767822
+        ],
+        "groups": 320,
+        "samples_per_group": 8,
+        "bootstrap_resamples": 2000,
+        "seed": 20261125
+      },
+      "prompts_with_any_cap_hit": 0.7375,
+      "prompts_with_all_cap_hits": 0.228125
+    },
+    "16384": {
+      "cap": 16384,
+      "log_length": {
+        "icc": 0.8125055795341497,
+        "ci95": [
+          0.7790722577313495,
+          0.8416884546201729
+        ],
+        "groups": 320,
+        "samples_per_group": 8,
+        "bootstrap_resamples": 2000,
+        "seed": 20261124
+      },
+      "cap_hit": {
+        "icc": 0.5152428774124795,
+        "ci95": [
+          0.4427329086479085,
+          0.5779910708704401
+        ],
+        "groups": 320,
+        "samples_per_group": 8,
+        "bootstrap_resamples": 2000,
+        "seed": 20261125
+      },
+      "prompts_with_any_cap_hit": 0.390625,
+      "prompts_with_all_cap_hits": 0.0375
+    }
+  },
+  "bounds": {
+    "R1": {
+      "limit": 128,
+      "per_batch": [
+        {
+          "regime": "R1",
+          "batch": 0,
+          "critical_path": 8192,
+          "load": 12700,
+          "lower_bound": 12700,
+          "load_over_critical": 1.55029296875,
+          "binding": "load"
+        },
+        {
+          "regime": "R1",
+          "batch": 1,
+          "critical_path": 8192,
+          "load": 13211,
+          "lower_bound": 13211,
+          "load_over_critical": 1.6126708984375,
+          "binding": "load"
+        },
+        {
+          "regime": "R1",
+          "batch": 2,
+          "critical_path": 8192,
+          "load": 13292,
+          "lower_bound": 13292,
+          "load_over_critical": 1.62255859375,
+          "binding": "load"
+        },
+        {
+          "regime": "R1",
+          "batch": 3,
+          "critical_path": 8192,
+          "load": 11866,
+          "lower_bound": 11866,
+          "load_over_critical": 1.448486328125,
+          "binding": "load"
+        },
+        {
+          "regime": "R1",
+          "batch": 4,
+          "critical_path": 8192,
+          "load": 13798,
+          "lower_bound": 13798,
+          "load_over_critical": 1.684326171875,
+          "binding": "load"
+        },
+        {
+          "regime": "R1",
+          "batch": 5,
+          "critical_path": 8192,
+          "load": 12576,
+          "lower_bound": 12576,
+          "load_over_critical": 1.53515625,
+          "binding": "load"
+        },
+        {
+          "regime": "R1",
+          "batch": 6,
+          "critical_path": 8192,
+          "load": 12825,
+          "lower_bound": 12825,
+          "load_over_critical": 1.5655517578125,
+          "binding": "load"
+        },
+        {
+          "regime": "R1",
+          "batch": 7,
+          "critical_path": 8192,
+          "load": 12300,
+          "lower_bound": 12300,
+          "load_over_critical": 1.50146484375,
+          "binding": "load"
+        },
+        {
+          "regime": "R1",
+          "batch": 8,
+          "critical_path": 8192,
+          "load": 13542,
+          "lower_bound": 13542,
+          "load_over_critical": 1.653076171875,
+          "binding": "load"
+        },
+        {
+          "regime": "R1",
+          "batch": 9,
+          "critical_path": 8192,
+          "load": 12591,
+          "lower_bound": 12591,
+          "load_over_critical": 1.5369873046875,
+          "binding": "load"
+        }
+      ],
+      "load_over_critical_median": 1.55792236328125,
+      "batches_where_load_binds": 10
+    },
+    "R2": {
+      "limit": 256,
+      "per_batch": [
+        {
+          "regime": "R2",
+          "batch": 0,
+          "critical_path": 8192,
+          "load": 12955,
+          "lower_bound": 12955,
+          "load_over_critical": 1.5814208984375,
+          "binding": "load"
+        },
+        {
+          "regime": "R2",
+          "batch": 1,
+          "critical_path": 8192,
+          "load": 12579,
+          "lower_bound": 12579,
+          "load_over_critical": 1.5355224609375,
+          "binding": "load"
+        },
+        {
+          "regime": "R2",
+          "batch": 2,
+          "critical_path": 8192,
+          "load": 13187,
+          "lower_bound": 13187,
+          "load_over_critical": 1.6097412109375,
+          "binding": "load"
+        },
+        {
+          "regime": "R2",
+          "batch": 3,
+          "critical_path": 8192,
+          "load": 12562,
+          "lower_bound": 12562,
+          "load_over_critical": 1.533447265625,
+          "binding": "load"
+        },
+        {
+          "regime": "R2",
+          "batch": 4,
+          "critical_path": 8192,
+          "load": 13067,
+          "lower_bound": 13067,
+          "load_over_critical": 1.5950927734375,
+          "binding": "load"
+        }
+      ],
+      "load_over_critical_median": 1.5814208984375,
+      "batches_where_load_binds": 5
+    },
+    "R3": {
+      "limit": 32,
+      "per_batch": [
+        {
+          "regime": "R3",
+          "batch": 0,
+          "critical_path": 8192,
+          "load": 6438,
+          "lower_bound": 8192,
+          "load_over_critical": 0.785888671875,
+          "binding": "critical_path"
+        },
+        {
+          "regime": "R3",
+          "batch": 1,
+          "critical_path": 8192,
+          "load": 6139,
+          "lower_bound": 8192,
+          "load_over_critical": 0.7493896484375,
+          "binding": "critical_path"
+        },
+        {
+          "regime": "R3",
+          "batch": 2,
+          "critical_path": 8192,
+          "load": 7832,
+          "lower_bound": 8192,
+          "load_over_critical": 0.9560546875,
+          "binding": "critical_path"
+        },
+        {
+          "regime": "R3",
+          "batch": 3,
+          "critical_path": 8192,
+          "load": 5018,
+          "lower_bound": 8192,
+          "load_over_critical": 0.612548828125,
+          "binding": "critical_path"
+        },
+        {
+          "regime": "R3",
+          "batch": 4,
+          "critical_path": 8192,
+          "load": 7380,
+          "lower_bound": 8192,
+          "load_over_critical": 0.90087890625,
+          "binding": "critical_path"
+        },
+        {
+          "regime": "R3",
+          "batch": 5,
+          "critical_path": 8192,
+          "load": 6320,
+          "lower_bound": 8192,
+          "load_over_critical": 0.771484375,
+          "binding": "critical_path"
+        },
+        {
+          "regime": "R3",
+          "batch": 6,
+          "critical_path": 8192,
+          "load": 5236,
+          "lower_bound": 8192,
+          "load_over_critical": 0.63916015625,
+          "binding": "critical_path"
+        },
+        {
+          "regime": "R3",
+          "batch": 7,
+          "critical_path": 8192,
+          "load": 6993,
+          "lower_bound": 8192,
+          "load_over_critical": 0.8536376953125,
+          "binding": "critical_path"
+        },
+        {
+          "regime": "R3",
+          "batch": 8,
+          "critical_path": 8192,
+          "load": 5647,
+          "lower_bound": 8192,
+          "load_over_critical": 0.6893310546875,
+          "binding": "critical_path"
+        },
+        {
+          "regime": "R3",
+          "batch": 9,
+          "critical_path": 8192,
+          "load": 6938,
+          "lower_bound": 8192,
+          "load_over_critical": 0.846923828125,
+          "binding": "critical_path"
+        }
+      ],
+      "load_over_critical_median": 0.7786865234375,
+      "batches_where_load_binds": 0
+    }
+  }
+}
