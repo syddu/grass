@@ -27,15 +27,18 @@ case "$GRASS_GPU_TAG" in
 esac
 # Host memory for offloaded KV. The engine pins a host store of GRASS_HOST_KV_FACTOR times the GPU KV
 # pool when it starts (its own value is 1.5). One KV token of Qwen3-1.7B is 112 KiB, so on an H200
-# (pool about 1.12M tokens) 1.5 pools are about 180 GiB of pinned memory, more than these jobs
+# (pool about 1.15M tokens) 1.5 pools are about 180 GiB of pinned memory, more than these jobs
 # request; there the factor is 0.5 (about 60 GiB), which is enough because 128 requests of 8,192
-# tokens fit in the GPU pool. On an L40S (pool about 295K tokens) 1.5 pools are about 47 GiB.
-# A 256-request batch with 128 requests in flight can hold up to 1.06M tokens there, more than the
-# 2.5 pools the default allows, so replays use GRASS_HOST_KV_FACTOR_REPLAY = 2.75 (about 87 GiB).
+# tokens fit in the GPU pool. On an L40S (pool about 302K tokens) 1.5 pools are about 47 GiB.
+# Replays there keep 1.5: 128 requests in flight could in the worst case hold 3.5 pools, but the
+# engine stops admitting while anything is paused, and the simulator's peak for profiling batch 0 is
+# 0.5 pools (results/replay_prediction_l40s.json). Each replay's .json records the smallest number
+# of free host pages it saw. If a replay dies with an IndexError in alloc_page_cpu, the store was
+# too small: raise GRASS_HOST_KV_FACTOR_REPLAY and the job's --mem with it.
 # GRASS_KV_TOKEN_BUDGET is the context kept on the GPU in synchronized timing runs, below the pool.
 case "$GRASS_GPU_TAG" in
   l40s) export GRASS_HOST_KV_FACTOR="${GRASS_HOST_KV_FACTOR:-1.5}"
-        export GRASS_HOST_KV_FACTOR_REPLAY="${GRASS_HOST_KV_FACTOR_REPLAY:-2.75}"
+        export GRASS_HOST_KV_FACTOR_REPLAY="${GRASS_HOST_KV_FACTOR_REPLAY:-1.5}"
         export GRASS_KV_TOKEN_BUDGET="${GRASS_KV_TOKEN_BUDGET:-250000}" ;;
   h100) export GRASS_HOST_KV_FACTOR="${GRASS_HOST_KV_FACTOR:-0.5}"
         export GRASS_HOST_KV_FACTOR_REPLAY="${GRASS_HOST_KV_FACTOR_REPLAY:-1.0}"

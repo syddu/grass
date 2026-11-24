@@ -63,6 +63,33 @@ The pool is full for most of the rollout in R1 (memory pressure 0.29 by design, 
 | Acceptance from S3R's figure | Lower acceptance moves the best draft length down and widens the room for adapting it. |
 | One batch | The 10-batch table replaces this. |
 
+## Predictions for the engine replays, written before they run
+
+The engine replays of profiling batch 0 (`profile_engine.py replay`, plan Task 7) run the engine as shipped: at most 128 active requests, no AIMD controller, group order, smallest-KV pause. `predict_replay.py` runs the simulator with that policy and the same response lengths (`results/replay_prediction_l40s.json`). The two unknowns are bracketed: whether the `k + 1` tokens of a verify step cost one pass over the cache or `k + 1` passes, and whether moving a KV token costs nothing or 11.5 µs (a guess: 112 KiB at about 10 GB/s).
+
+| Draft length | Seconds, one pass per verify | same, with transfer cost | Seconds, `k + 1` passes per verify | Iterations | KV tokens moved | Peak host store, in GPU pools |
+|---|---|---|---|---|---|---|
+| plain | 1,126 | 1,169 |  | 24,731 | 3.69M | 0.49 |
+| 2 | 656 | 699 | 1,314 | 34,462 | 3.71M | 0.54 |
+| 4 | 553 | 594 | 1,401 | 32,964 | 3.54M | 0.55 |
+| 6 | 526 | 566 | 1,504 | 33,542 | 3.52M | 0.50 |
+| 8 | 528 | 569 | 1,623 | 35,471 | 3.55M | 0.47 |
+| 10 | 539 | 580 | 1,748 | 37,273 | 3.56M | 0.57 |
+
+Three things to read off the measured replays against this table. Which verify column the engine is near decides whether speculation pays at all on this card. Where the best fixed draft length lies: the simulator has it flat between 6 and 8 under one pass per verify, and at plain decoding under `k + 1` passes. And how much KV the engine really moves and holds in host memory: the simulated peak is about half a GPU pool, far below the store's 1.5 pools, although 128 requests in flight could in the worst case hold 3.5 pools. The reason is that the engine admits nothing new while a request is paused.
+
+## Predictor scores on batch 0
+
+`eval_predictors.py` scores the predictors at snapshots of equal progress (every response has generated the same number of tokens, finished ones visible to their siblings), with the model fitted on other prompts in 4 folds (`results/predictor_eval.json`). Rank scores are computed inside each fold and averaged, since pooling them over folds puts a knowledge-free predictor below chance. One batch, 8 prompts per fold, so these are rough.
+
+| Progress | Open responses | Spearman, group-aware / Seer | Cap-hit AUC, group-aware / Seer | Brier, group-aware / group-blind / Seer | Mean absolute error in tokens, same order |
+|---|---|---|---|---|---|
+| 2,048 | 254 | 0.51 / 0.51 | 0.51 / 0.51 | 0.243 / 0.246 / 0.626 | 1,580 / 1,677 / 1,680 |
+| 4,096 | 215 | 0.47 / 0.48 | 0.60 / 0.60 | 0.242 / 0.263 / 0.433 | 1,000 / 1,248 / 1,013 |
+| 6,144 | 147 | 0.32 / 0.46 | 0.64 / 0.65 | 0.223 / 0.253 / 0.306 | 423 / 502 / 1,052 |
+
+Before 2,048 tokens no response has finished and no predictor has rank information: the shortest response of the batch is longer than 1,024 tokens. From 2,048 on, the censored group-aware model ranks about as well as Seer's maximum of finished siblings and no better, with better probabilities and smaller length errors. The group-blind model has no rank information at any snapshot, because at equal progress every open response looks the same to it. On synthetic lengths drawn from the model itself the group-aware predictor does beat Seer's (the test suite checks this), so the tie here comes from the data: cap hits cluster less by prompt than log lengths do (intraclass correlation 0.44 against 0.82), and the fitted model over-predicts cap hits in its upper fifths. This agrees with the simulation above, where the realistic predictors gained nothing, and it weakens H3 (group information helps) as much as H1. The 10-batch scores decide.
+
 ## What it means for the plan
 
 - The measured cost model (Task 7) decides the gate: the engine's per-iteration overhead, how verify cost scales with draft length, and the transfer rate. It moves ahead of everything else that needs a GPU.

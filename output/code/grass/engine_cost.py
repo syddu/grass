@@ -29,6 +29,7 @@ and the held-out error is the median absolute relative error on a random fifth o
 """
 from __future__ import annotations
 
+import bisect
 import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -37,8 +38,65 @@ from typing import Mapping
 import numpy as np
 
 from grass.cost_model import nnls_small
+from grass.schemas import CostModel
 
 FEATURES = ("forwards", "idle", "q_exec", "kv_dense", "kv_draft", "qkv_extra", "moved", "request_iters")
+CAPTURED_SIZES = (1, 2, 4, 8, 16, 32, 64, 128, 256, 384, 512, 640)   # serve/model/graph_model.py of the fork
+
+
+@dataclass(frozen=True)
+class IterCost:
+    """Seconds of one engine iteration from what it does. This is what the simulator evaluates.
+
+    ``captured`` are the CUDA-graph sizes query tokens are padded to (the engine's rule, see
+    ``grass.engine_log.padded_size``); an empty tuple means no padding.
+    """
+
+    coef: dict[str, float]
+    captured: tuple[int, ...] = CAPTURED_SIZES
+    source: str = ""
+
+    def __post_init__(self) -> None:
+        if set(self.coef) != set(FEATURES) or any(v < 0 for v in self.coef.values()):
+            raise ValueError(f"coef needs exactly the non-negative entries {FEATURES}")
+        if list(self.captured) != sorted(set(self.captured)):
+            raise ValueError("captured sizes must be increasing")
+
+    def executed(self, query: float) -> float:
+        """Query tokens as executed: padded to the next captured size when that is less than double."""
+        if query <= 0 or not self.captured:
+            return float(max(query, 0))
+        i = bisect.bisect_left(self.captured, query)
+        if i < len(self.captured) and self.captured[i] - query < query:
+            return float(self.captured[i])
+        return float(query)
+
+    def seconds(self, query: float, kv_dense: float, kv_draft: float, qkv_extra: float, moved: float,
+                n_active: float) -> float:
+        c = self.coef
+        base = c["forwards"] if query > 0 else c["idle"]
+        return (base + c["q_exec"] * self.executed(query) + c["kv_dense"] * kv_dense + c["kv_draft"] * kv_draft
+                + c["qkv_extra"] * qkv_extra + c["moved"] * moved + c["request_iters"] * n_active)
+
+    @classmethod
+    def from_cost_model(cls, cost: CostModel, verify_read_factor: float = 0.0,
+                        transfer_s_per_token: float = 0.0) -> "IterCost":
+        """The provisional linear model in this form: no padding, no per-request cost, one KV price."""
+        if cost.lookup is not None:
+            raise ValueError("a lookup-table cost model has no linear form")
+        return cls(coef={"forwards": cost.theta0, "idle": cost.theta0, "q_exec": cost.theta1,
+                         "kv_dense": cost.theta2, "kv_draft": cost.theta2,
+                         "qkv_extra": cost.theta2 * verify_read_factor, "moved": transfer_s_per_token,
+                         "request_iters": 0.0},
+                   captured=(), source=f"linear form of: {cost.source}")
+
+    @classmethod
+    def from_fit_json(cls, path: str | Path, which: str = "all") -> "IterCost":
+        """One of the fits written by ``fit_engine_cost.py`` (``"grid"`` or ``"all"``)."""
+        d = json.loads(Path(path).read_text())
+        if which not in d:
+            raise ValueError(f"{path} has no fit named {which!r}")
+        return cls(coef={f: float(d[which]["coef"][f]) for f in FEATURES}, source=d[which]["source"])
 
 
 def design(t: Mapping[str, np.ndarray]) -> np.ndarray:

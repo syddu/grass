@@ -2,7 +2,7 @@
 #SBATCH -J grass-engine-prof
 #SBATCH -G l40s:1
 #SBATCH -c 16
-#SBATCH --mem=128G
+#SBATCH --mem=96G
 #SBATCH -t 06:00:00
 # Measured cost model (Task 7): engine runs with the per-iteration log, on this job's GPU type.
 # The engine must have been built for that GPU type on this account (slurm/engine_build.sbatch).
@@ -78,8 +78,7 @@ case "${GRASS_SET:-grid}" in
       done
     done ;;
   replay)
-    # With at most 128 requests in flight and 8,192 tokens each, more KV can be in flight than the
-    # GPU pool plus the engine's default host store hold on an L40S (2.5 pools); see engine_env.sh.
+    # Size of the host store for paused KV in a replay; see engine_env.sh for the reasoning.
     export GRASS_HOST_KV_FACTOR="$GRASS_HOST_KV_FACTOR_REPLAY"
     echo "== host KV store factor for the replay: $GRASS_HOST_KV_FACTOR"
     bid="${GRASS_BATCH_ID:-0}"
