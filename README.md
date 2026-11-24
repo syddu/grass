@@ -37,4 +37,5 @@ pip install -e ".[dev]"
 pytest
 ```
 
-Cluster steps are in [docs/day1-engaging.md](docs/day1-engaging.md).
+Cluster steps are in [docs/day1-engaging.md](docs/day1-engaging.md). Tasks for teammates and their agents are in
+[docs/collaborators.md](docs/collaborators.md).

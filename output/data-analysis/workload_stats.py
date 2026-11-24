@@ -1,7 +1,9 @@
 #!/usr/bin/env python
 """Task 5: workload statistics on the dense profiling traces.
 
-Reads the per-batch parquet files written by gen_traces.py and writes results/workload.json:
+Reads the per-batch parquet files written by gen_traces.py (``--traces``) or the per-batch length
+tables written by export_lengths.py (``--lengths``, what is shared through git) and writes
+results/workload.json:
 length distribution at both caps, how much of the length and of the cap hits is a property of the
 prompt (intraclass correlation with a bootstrap interval over prompts), and the two makespan lower
 bounds per batch for R1, R2 and R3.
@@ -35,13 +37,25 @@ def load_lengths(trace_dir: Path, split: str) -> pd.DataFrame:
     return pd.concat(frames, ignore_index=True)
 
 
+def load_length_tables(length_dir: Path, split: str) -> pd.DataFrame:
+    files = sorted(length_dir.glob(f"{split}-batch*.csv"))
+    if not files:
+        raise SystemExit(f"no {split} length tables in {length_dir}")
+    return pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--traces", type=Path, required=True, help="directory with the parquet trace files")
+    src = ap.add_mutually_exclusive_group()
+    src.add_argument("--traces", type=Path, help="directory with the parquet trace files")
+    src.add_argument("--lengths", type=Path, help="directory with length tables (default: results/lengths)")
     ap.add_argument("--out", type=Path, default=HERE / "results" / "workload.json")
     args = ap.parse_args()
 
-    df = load_lengths(args.traces, "profiling")
+    if args.traces:
+        df = load_lengths(args.traces, "profiling")
+    else:
+        df = load_length_tables(args.lengths or HERE / "results" / "lengths", "profiling")
     result = {
         "split": "profiling", "trace_batches": int(df["batch_id"].nunique()), "responses": int(len(df)),
         "prompt_tokens": {"mean": float(df["prompt_tokens"].mean()), "max": int(df["prompt_tokens"].max())},

@@ -16,5 +16,14 @@ export GRASS_ENGINE_ENV="$GRASS_ENGINE_ROOT/conda"
 # FlashInfer writes generated sources and compiled kernels under $FLASHINFER_WORKSPACE_BASE/.cache/flashinfer
 # (default: the home directory). Keep them in scratch and apart per GPU type.
 export FLASHINFER_WORKSPACE_BASE="$GRASS_ENGINE_ROOT"
+# Share of the card's memory the engine may use for weights plus the KV pool (run.py --mem_fraction).
+# On the 44 GB L40S the engine's default 0.9 leaves too little for the CUDA graphs of the speculative
+# path: the first speculative smoke test there ran out of memory during graph capture with 135 MB
+# free (job 30372994, 2026-11-24). 0.8 leaves about 9 GB outside the pool and still holds roughly
+# 290K KV tokens for Qwen3-1.7B. Every arm on a card must use the same value.
+case "$GRASS_GPU_TAG" in
+  l40s) export GRASS_MEM_FRACTION="${GRASS_MEM_FRACTION:-0.80}" ;;
+  *)    export GRASS_MEM_FRACTION="${GRASS_MEM_FRACTION:-0.90}" ;;
+esac
 export PYTHONOPTIMIZE=1   # as in the engine's scripts/example-single.sh
 mkdir -p "$GRASS_ENGINE_ROOT"
