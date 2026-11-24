@@ -27,10 +27,12 @@ out="$GRASS_SCRATCH/runs/smoke/$GRASS_GPU_TAG-$SLURM_JOB_ID"
 mkdir -p "$out"
 cd "$GRASS_ENGINE_SRC/serve"
 common=(--model_name Qwen/Qwen3-1.7B --tp_ranks 1 --num_requests 16 --max_batch_size 16
-        --admit_policy offloading --clip_length 2048 --mem_fraction 0.9 --chunk_size 2048
+        --admit_policy offloading --clip_length 2048 --mem_fraction "$GRASS_MEM_FRACTION" --chunk_size 2048
         --temperature 1.0 --dtype bfloat16 --dataset_name aime --cuda_graph --async_cpu)
 status=0
-for mode in full pillar; do
+echo "== mem_fraction $GRASS_MEM_FRACTION"
+# GRASS_SMOKE_MODES="pillar" reruns one mode only.
+for mode in ${GRASS_SMOKE_MODES:-full pillar}; do
   extra=()
   [ "$mode" = pillar ] && extra=(--spec_stride 6 --budget_ratio 0.05 --num_min_budget 192)
   echo "== smoke test: kv_cache=$mode"

@@ -11,7 +11,7 @@ Code is written and tested off-cluster and arrives by `git pull`. Cluster facts 
 - `mit_preemptable`: 2 days per job, 4 GPUs per user, jobs can be preempted.
 - Scratch: `~/orcd/scratch` (environments, model cache, traces and run outputs live in `~/orcd/scratch/grass`).
 - Modules used: `miniforge`, `cuda/12.9.1`, `gcc/12.2.0`. `/usr/bin/python3.12` exists but has no development headers, so the vLLM environment is a venv on a conda Python 3.12 (`envs/py312`, `envs/vllm-py312`).
-- The engine builds on an L40S (first build 2026-11-24: about 6 minutes, torch 2.8.0+cu129, FlashInfer 0.2.14.post1). Unpatched, its attention kernel does not start there: the FlashInfer fork launches two thread blocks per SM cooperatively, which fits on H100/H200 but not on an L40S ("too many blocks in cooperative launch"). `scripts/engaging/patches/flashinfer-ctas-per-sm.patch` uses one per SM on such cards.
+- The engine builds on an L40S (first build 2026-11-24: about 6 minutes, torch 2.8.0+cu129, FlashInfer 0.2.14.post1). Unpatched, its attention kernel does not start there: the FlashInfer fork launches two thread blocks per SM cooperatively, which fits on H100/H200 but not on an L40S ("too many blocks in cooperative launch"). `scripts/engaging/patches/flashinfer-ctas-per-sm.patch` uses one per SM on such cards; with it plain decoding runs on an L40S (16 requests, 2,048-token cap, job 30372994). The speculative path then ran out of GPU memory during CUDA graph capture at the engine's default `--mem_fraction 0.9`, so `engine_env.sh` sets `GRASS_MEM_FRACTION` to 0.80 on an L40S (about 290K KV tokens for Qwen3-1.7B).
 
 ## Once
 
@@ -33,7 +33,10 @@ slurm/submit.sh sweep slurm/gen_traces.sbatch profiling
 
 The frozen prompt files in `output/data-analysis/prompts/` are part of the repository; `prepare_prompts.py`
 refuses to overwrite them without `--force`. `gen_traces.py` writes one parquet file per batch to
-`$GRASS_SCRATCH/traces` and a `timing.jsonl`; a preempted job resumes at the first missing batch.
+`$GRASS_SCRATCH/traces` and a `timing.jsonl`; a preempted job resumes at the first missing batch. One batch of 256 responses took 37 minutes
+on an L40S (2.0M tokens, 30 responses at the 16,384 cap). `python export_lengths.py --traces $GRASS_SCRATCH/traces
+--split profiling` writes the small per-response length tables to `results/lengths/`, which are committed;
+the trace files themselves stay in scratch.
 
 ## Engine track (worktree A)
 
