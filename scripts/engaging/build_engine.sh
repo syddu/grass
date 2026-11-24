@@ -2,13 +2,14 @@
 # Build the SparseSpec engine for the GPU of the current job (Task 3). Run inside a GPU job only
 # (slurm/engine_build.sbatch does that); never on a login node.
 #
-# Follows the engine README as read at commit 5c9616c, with three deliberate differences:
+# Follows the engine README as read at commit 5c9616c, with four deliberate differences:
 #   1. The vLLM fork is not installed. Its only use is one import for multi-GPU all-reduce, and the
 #      `grass` branch of the fork imports that lazily, so single-GPU runs do not need it.
 #   2. PyTorch is installed explicitly (the README gets it through the vLLM fork): 2.8.0, the version
 #      the authors report.
 #   3. The accuracy suite's requirements (flash_attn and others) are not installed; timing runs do
 #      not use them.
+#   4. One patch to the FlashInfer fork (scripts/engaging/patches), needed to run on an L40S.
 # FIRST RUN ON ENGAGING IS THE TEST. Every step logs what it did; send the log back on failure.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -27,6 +28,24 @@ git -C "$GRASS_ENGINE_SRC" fetch origin
 git -C "$GRASS_ENGINE_SRC" checkout --detach "$sha"
 git -C "$GRASS_ENGINE_SRC" submodule update --init --recursive 3rdparty/flashinfer 3rdparty/raft
 echo "== engine source at $(git -C "$GRASS_ENGINE_SRC" rev-parse HEAD)"
+
+# --- patches to third-party code that we cannot push to ----------------------------------------------
+# flashinfer-ctas-per-sm: one CTA per SM for the cooperative attention kernel on cards whose SMs
+# cannot hold two (L40S). It changes nothing on H100/H200. Applied on every card so that all cards
+# run the same source. When it is applied for the first time, kernels compiled from the unpatched
+# headers are moved aside (not deleted) so that they are rebuilt.
+fi_dir="$GRASS_ENGINE_SRC/3rdparty/flashinfer"
+patch="$here/patches/flashinfer-ctas-per-sm.patch"
+if git -C "$fi_dir" apply --reverse --check "$patch" 2>/dev/null; then
+  echo "== flashinfer patch already applied"
+else
+  git -C "$fi_dir" apply --check "$patch"
+  git -C "$fi_dir" apply "$patch"
+  echo "== flashinfer patch applied"
+  cache="$FLASHINFER_WORKSPACE_BASE/.cache/flashinfer"
+  if [ -d "$cache" ]; then mv "$cache" "$cache.prepatch-$(date +%Y%m%d-%H%M%S)"; fi
+fi
+git -C "$fi_dir" diff --stat
 
 # --- conda environment ------------------------------------------------------------------------------
 # shellcheck disable=SC1091
