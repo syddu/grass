@@ -73,5 +73,6 @@ def test_run_dir():
     assert str(S.run_dir("runs", "R1", 3, "A12")) == "runs/R1/batch03/A12"
     with pytest.raises(ValueError):
         S.run_dir("runs", "R9", 0, "A1")
+    assert str(S.run_dir("runs", "R1", 0, "A14")) == "runs/R1/batch00/A14"
     with pytest.raises(ValueError):
-        S.run_dir("runs", "R1", 0, "A14")
+        S.run_dir("runs", "R1", 0, "A15")

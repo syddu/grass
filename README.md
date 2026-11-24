@@ -4,7 +4,8 @@ Group-aware scheduling and makespan-aware draft-length control for sparse self-s
 decoding in synchronous GRPO rollouts. Final project for MIT 6.5940 (Fall 2026).
 
 The baseline is an S3R-style scheduler reimplemented on the public
-[SparseSpec](https://github.com/sspec-project/SparseSpec) engine. The research plan, design and
+[SparseSpec](https://github.com/sspec-project/SparseSpec) engine (used through the `grass` branch of the fork
+[syddu/SparseSpec](https://github.com/syddu/SparseSpec), the submodule `output/code/SparseSpec`). The research plan, design and
 literature notes live outside this repository; this repository holds the code and small results.
 
 ## Layout

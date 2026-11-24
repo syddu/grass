@@ -1,16 +1,24 @@
-# Day 1 on Engaging
+# Running on Engaging
 
-Everything here is run by Sydney on Engaging. Code is written and tested off-cluster and arrives by `git pull`.
-None of these scripts has run on Engaging yet; the first run is the test. Paste any error back and it gets fixed in the repo.
+Code is written and tested off-cluster and arrives by `git pull`. Cluster facts below were measured on
+2026-11-24 from `login010`.
+
+## Cluster facts
+
+- Rocky Linux 8.10, glibc 2.28. This is why stock vLLM is pinned to 0.11.2: wheels of 0.12.0 and later
+  need glibc 2.31.
+- `mit_normal_gpu`: 6 hours per job, 2 GPUs and 32 CPUs per user. GPU types: `l40s`, `h100`, `h200`, `b200`.
+- `mit_preemptable`: 2 days per job, 4 GPUs per user, jobs can be preempted.
+- Scratch: `~/orcd/scratch` (environments, model cache, traces and run outputs live in `~/orcd/scratch/grass`).
+- Modules used: `miniforge`, `cuda/12.9.1`, `gcc/12.2.0`. `/usr/bin/python3.12` exists.
 
 ## Once
 
 ```bash
 ssh <kerberos>@orcd-login.mit.edu   # MIT password and Duo
 git clone https://github.com/syddu/grass.git && cd grass
-# set GRASS_SCRATCH in scripts/engaging/env.sh to your scratch directory, then:
 source scripts/engaging/env.sh
-bash scripts/engaging/setup_vllm_env.sh        # stock vLLM 0.12.0 + this package, runs the tests
+bash scripts/engaging/setup_vllm_env.sh        # stock vLLM 0.11.2 + this package, runs the tests
 ```
 
 ## Data track (worktree B)
@@ -18,26 +26,33 @@ bash scripts/engaging/setup_vllm_env.sh        # stock vLLM 0.12.0 + this packag
 ```bash
 source scripts/engaging/env.sh && source $GRASS_ENV/bin/activate
 cd output/data-analysis
-python prepare_prompts.py                      # de-duplicate, sample 30 x 32 prompts, write MANIFEST.sha256
-git add prompts && git commit -m "Freeze prompt sets" && git push
+python prepare_prompts.py                      # de-duplicate, sample 30 x 32 prompts, write prompts/MANIFEST.sha256
 slurm/submit.sh sweep slurm/gen_traces.sbatch profiling
 ```
 
-`gen_traces.py` writes one parquet file per batch to `$GRASS_SCRATCH/traces` and a `timing.jsonl`;
-a preempted job resumes at the first missing batch when it is requeued.
-Send back `timing.jsonl` after the first batch: it replaces the GPU-hour estimates in the plan.
+The frozen prompt files in `output/data-analysis/prompts/` are part of the repository; `prepare_prompts.py`
+refuses to overwrite them without `--force`. `gen_traces.py` writes one parquet file per batch to
+`$GRASS_SCRATCH/traces` and a `timing.jsonl`; a preempted job resumes at the first missing batch.
 
 ## Engine track (worktree A)
 
+The engine is the submodule `output/code/SparseSpec`, which points at the `grass` branch of the fork
+`syddu/SparseSpec` (upstream: `sspec-project/SparseSpec`). It compiles CUDA kernels for the card it runs on,
+so there is one build per GPU type, each in its own job:
+
 ```bash
-salloc -p mit_normal_gpu -G l40s:1 -c 8 --mem=64G -t 02:00:00
-bash scripts/engaging/setup_engine.sh
+cd output/data-analysis
+slurm/submit.sh timing slurm/engine_build.sbatch                     # L40S
+GRASS_GRES=h200:1 slurm/submit.sh timing slurm/engine_build.sbatch   # H200
 ```
 
-Engine changes will need a fork of `sspec-project/SparseSpec` that the submodule points to. Create it on GitHub
-before the first engine change (Task 9); reading and building work from the upstream repository.
+Each job builds into `$GRASS_SCRATCH/engine/<gpu>/` and then runs a 16-request smoke test with and without
+speculation. Look for `BUILD OK` and `SMOKE OK` in `logs/grass-engine-<jobid>.out`. The authors tested on
+H100 only, so the L40S job is the open question; if it fails, timing runs move to H200 with the KV memory
+capped (fallback F8 in the plan).
 
 ## Job rules
 
-All jobs go through `output/data-analysis/slurm/submit.sh`:
+All jobs go through `output/data-analysis/slurm/submit.sh`, run from `output/data-analysis`:
 `timing` jobs run on `mit_normal_gpu` (at most 2), `sweep` jobs on `mit_preemptable` with `--requeue` (at most 4).
+Nothing heavy runs on a login node.

@@ -21,6 +21,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+# Defaults are relative to this file, so the script behaves the same from any directory.
+HERE = Path(__file__).resolve().parent
 SEED = 20261124
 PROMPTS_PER_BATCH = 32
 N_PROFILING_BATCHES = 10
@@ -76,7 +78,7 @@ def sha256(path: Path) -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--out", type=Path, default=Path("output/data-analysis/prompts"))
+    ap.add_argument("--out", type=Path, default=HERE / "prompts")
     ap.add_argument("--dataset", default=DATASET_ID)
     ap.add_argument("--split", default="train")
     ap.add_argument("--force", action="store_true")

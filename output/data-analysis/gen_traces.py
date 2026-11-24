@@ -9,7 +9,7 @@ and the seed, in the trace schema of ``grass.schemas.TraceRow``.
 One parquet file per batch is written to ``--out`` so an interrupted or
 preempted job resumes where it stopped.
 
-NOT YET RUN: written off-cluster against the vLLM 0.12 offline API
+NOT YET RUN: written off-cluster against the vLLM 0.11 offline API
 (``LLM.generate`` with ``SamplingParams``). The first run on Engaging is the
 test; the checks at the bottom of ``generate_batch`` fail loudly if the API
 returns something else.
@@ -25,6 +25,9 @@ from pathlib import Path
 import pandas as pd
 
 from grass.schemas import TRACE_COLUMNS, TraceRow
+
+# Defaults are relative to this file, so the script behaves the same from any directory.
+HERE = Path(__file__).resolve().parent
 
 MODEL = "Qwen/Qwen3-1.7B"
 SAMPLES_PER_PROMPT = 8
@@ -59,6 +62,8 @@ def generate_batch(llm, tokenizer, prompts: pd.DataFrame, split: str, batch_id: 
     rows = []
     for rec, par, out in zip(prompts.itertuples(), params, outputs):
         assert len(out.outputs) == SAMPLES_PER_PROMPT, "vLLM returned a different number of samples"
+        assert len({tuple(c.token_ids) for c in out.outputs}) > 1, \
+            "all samples of a prompt are identical: the per-sample seeds are not being varied"
         for s, comp in enumerate(out.outputs):
             ids = list(comp.token_ids)
             assert comp.logprobs is not None and len(comp.logprobs) == len(ids), "missing per-token logprobs"
@@ -75,7 +80,7 @@ def generate_batch(llm, tokenizer, prompts: pd.DataFrame, split: str, batch_id: 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--split", choices=["profiling", "evaluation"], required=True)
-    ap.add_argument("--prompts", type=Path, default=Path("output/data-analysis/prompts"))
+    ap.add_argument("--prompts", type=Path, default=HERE / "prompts")
     ap.add_argument("--out", type=Path, required=True, help="directory in scratch storage")
     ap.add_argument("--batches", type=int, nargs="*", help="batch ids to run (default: all missing)")
     ap.add_argument("--gpu-memory-utilization", type=float, default=0.90)
@@ -89,8 +94,12 @@ def main() -> None:
         print("nothing to do")
         return
 
+    import torch
+    import vllm
     from vllm import LLM
 
+    env = {"vllm": vllm.__version__, "torch": torch.__version__, "gpu": torch.cuda.get_device_name(0)}
+    print(env, flush=True)
     llm = LLM(model=MODEL, dtype="bfloat16", seed=BASE_SEED,
               gpu_memory_utilization=args.gpu_memory_utilization, max_model_len=TOKEN_CAP + 2048)
     tokenizer = llm.get_tokenizer()
@@ -105,7 +114,7 @@ def main() -> None:
         n_tok = int(df.token_ids.map(len).sum())
         timing = {"split": args.split, "batch_id": int(b), "responses": len(df), "tokens": n_tok,
                   "seconds": round(time.time() - t0, 1),
-                  "cap_hits_16k": int((df.finish_reason == "length").sum())}
+                  "cap_hits_16k": int((df.finish_reason == "length").sum()), **env}
         with (args.out / "timing.jsonl").open("a") as f:
             f.write(json.dumps(timing) + "\n")
         print(timing, flush=True)

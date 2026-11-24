@@ -25,7 +25,7 @@ FINISH_REASONS = ("stop", "length")
 REQUEST_STATUSES = ("queued", "running", "paused", "finished")
 STAGES = ("dense", "draft", "verify", "prefill")
 REGIMES = ("R1", "R2", "R3", "R1-16K")
-ARMS = tuple(f"A{i}" for i in range(14))
+ARMS = tuple(f"A{i}" for i in range(15))  # A0..A14; A14 = tuned fixed k + group-interleaved admission
 
 
 def _check(cond: bool, msg: str) -> None:
