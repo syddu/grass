@@ -32,7 +32,7 @@ design: "[[grass-design]]"
 
 ---
 
-## Where the project stands (Tue Nov 24, evening)
+## Where the project stands (Tue Nov 24, afternoon)
 
 - **Team.** Sydney, Alice and Rebecca each run experiments on their own Engaging account. Tasks and exact commands for Alice and Rebecca are in the repository's `docs/instructions.md`; results come back through git (section 7).
 - **Code.** Repository `syddu/grass` (private) and the engine fork `syddu/SparseSpec` (public, branch `grass`). Written and tested off-cluster: schemas, prompt preparation, dense trace generation, plain-decoding timing and the cost-model fit, workload statistics, the iteration-level simulator, the policies for arms A0 to A8 and A14, the censored length predictors of A6 and A7, and the engine timing run with its per-iteration log, log reduction and cost fit (Task 7).
