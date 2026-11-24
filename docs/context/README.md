@@ -10,6 +10,7 @@ them here. Tasks come from [`../instructions.md`](../instructions.md), not from 
 | `grass-design.md` | The design the plan was built from: why each lever should help, the alternatives considered, the losslessness protocol |
 | `literaturguide.md` | Graded reading list with one paragraph per source and the open questions |
 | `engine-notes.md` | What the public SparseSpec engine does, read from its code, and what has been run on Engaging |
+| `first-headroom-look.md` | First simulator look at what scheduling and draft length can gain, and what that depends on |
 | `project-description.md` | One-page description, people and dates |
 
 Links in double square brackets (for example `[[he-2026-s3r]]`) point to pages of the workspace's wiki that
