@@ -1,0 +1,143 @@
+"""The parts of profile_engine.py and fit_engine_cost.py that run without a GPU or the engine."""
+import importlib.util
+import json
+import subprocess
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+
+from grass import engine_log as EL
+from test_engine_log import synthetic_log
+
+DA = Path(__file__).resolve().parents[1] / "output" / "data-analysis"
+
+
+def load(name: str):
+    spec = importlib.util.spec_from_file_location(name, DA / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+PE = load("profile_engine")
+
+
+def args(**kw):
+    base = dict(kind="grid", mode="pillar", stride=6, batch=32, tokens=0, batch_id=0, lengths="forced",
+                kv_token_budget=250_000, prompts=DA / "prompts",
+                length_table=DA / "results" / "lengths" / "profiling-batch00.csv")
+    return SimpleNamespace(**{**base, **kw})
+
+
+def fake_render(text: str) -> list[int]:
+    return list(range(100 + len(text) % 7))
+
+
+def test_run_names_are_distinct_and_sortable():
+    assert PE.run_name(args()) == "grid-b032-k06"
+    assert PE.run_name(args(mode="full", stride=0, batch=1)) == "grid-b001-full"
+    assert PE.run_name(args(tokens=512, batch=16)) == "grid-b016-k06-t512"
+    assert PE.run_name(args(kind="replay", batch=128)) == "replay-b00-forced-k06"
+    assert PE.run_name(args(kind="replay", mode="full", lengths="natural")) == "replay-b00-natural-full"
+
+
+def test_grid_tokens_keep_all_contexts_inside_the_budget():
+    assert PE.grid_tokens(1, 300, 250_000) == 8192
+    for b in (32, 48, 64, 96, 128):
+        n = PE.grid_tokens(b, 300, 250_000)
+        assert 0 < n <= 8192 and b * (300 + n + 16) <= 250_000 < b * (300 + n + 16) + b
+    assert PE.grid_tokens(128, 300, 950_000) == 950_000 // 128 - 316
+
+
+def test_grid_requests_cycle_through_the_batch_prompts():
+    reqs, info = PE.build_requests(args(batch=48), fake_render)
+    assert len(reqs) == 48 and reqs[32][0] == reqs[0][0]
+    assert {n for _, n in reqs} == {info["tokens_per_request"]}
+    assert 48 * (max(len(i) for i, _ in reqs) + info["tokens_per_request"] + 16) <= 250_000
+    reqs, info = PE.build_requests(args(batch=16, tokens=512), fake_render)
+    assert info["tokens_per_request"] == 512
+    with pytest.raises(ValueError, match="fit at batch size"):
+        PE.build_requests(args(batch=128, kv_token_budget=40_000), fake_render)
+
+
+def test_replay_requests_follow_the_length_table():
+    rows = PE.load_lengths(args().length_table, 0)
+    assert len(rows) == 256 and (rows[9]["prompt_id"], rows[9]["sample_id"]) == ("1", "1")
+    by_prompt = {int(r["prompt_id"]): int(r["prompt_tokens"]) for r in rows}
+
+    prompts = PE.load_prompts(DA / "prompts" / "profiling.jsonl", 0)
+    text_to_pid = {p["prompt_text"]: p["prompt_id"] for p in prompts}
+
+    def render(text):   # a renderer that agrees with the prompt lengths recorded in the trace
+        return [0] * by_prompt[text_to_pid[text]]
+
+    forced, info = PE.build_requests(args(kind="replay", batch=128), render)
+    lengths = [min(int(r["length"]), 8192) for r in rows]
+    assert [n for _, n in forced] == lengths == info["trace_lengths_under_cap"]
+    assert max(lengths) == 8192 and [len(i) for i, _ in forced] == [by_prompt[int(r["prompt_id"])] for r in rows]
+    natural, _ = PE.build_requests(args(kind="replay", batch=128, lengths="natural"), render)
+    assert {n for _, n in natural} == {8192}
+    with pytest.raises(ValueError, match="different length"):
+        PE.build_requests(args(kind="replay", batch=128), fake_render)
+    with pytest.raises(ValueError):
+        PE.load_lengths(args().length_table, 3)   # only batch 0 is in this table
+
+
+def test_first_stop():
+    assert PE.first_stop([5, 6, 9, 7, 9], {9}) == 3
+    assert PE.first_stop([5, 6], {9}) is None
+
+
+def write_log(path: Path, cols: dict, meta: dict) -> None:
+    names = list(cols)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(path, rows=np.column_stack([cols[n] for n in names]), columns=np.array(names),
+                        meta=np.array(json.dumps(meta)))
+
+
+def test_reduce_only_rebuilds_the_table(tmp_path):
+    cols, meta = synthetic_log(n_req=16, iters=400, k=6, move_every=60)
+    write_log(tmp_path / "scratch" / "grid-b016-k06" / "iter_log.npz", cols, meta)
+    cmd = [sys.executable, str(DA / "profile_engine.py"), "grid", "--mode", "pillar", "--stride", "6", "--batch", "16",
+           "--scratch", str(tmp_path / "scratch"), "--results", str(tmp_path / "res"), "--gpu", "toy", "--reduce-only"]
+    out = subprocess.run(cmd, capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr
+    summary = json.loads((tmp_path / "res" / "grid-b016-k06.json").read_text())
+    assert summary["iterations"] == 400 and summary["windows"] == 7
+    assert summary["padding_check"]["iterations_differing"] == 0 and summary["kv_capacity_tokens"] == 1_000_000
+    head = (tmp_path / "res" / "grid-b016-k06.csv").read_text().splitlines()[0].split(",")
+    assert head[:7] == ["run", "gpu", "kind", "mode", "stride", "batch", "async_cpu"] and head[7:] == EL.WINDOW_COLUMNS
+
+
+def test_fit_script_end_to_end(tmp_path):
+    res = tmp_path / "res"
+    for b in (1, 4, 16, 32, 48, 96, 128):
+        for k in (0, 2, 6, 10):
+            cols, meta = synthetic_log(n_req=b, iters=700, k=k, seed=b + k)
+            name = f"grid-b{b:03d}-" + ("full" if k == 0 else f"k{k:02d}")
+            EL.write_csv(res / f"{name}.csv", EL.windows(cols, meta), {
+                "run": name, "gpu": "toy", "kind": "grid", "mode": "full" if k == 0 else "pillar", "stride": k,
+                "batch": b, "async_cpu": 1})
+    cols, meta = synthetic_log(n_req=100, iters=900, k=6, move_every=30, seed=3)
+    EL.write_csv(res / "replay-b00-forced-k06.csv", EL.windows(cols, meta), {
+        "run": "replay-b00-forced-k06", "gpu": "toy", "kind": "replay", "mode": "pillar", "stride": 6, "batch": 128,
+        "async_cpu": 1})
+    cols, meta = synthetic_log(n_req=16, iters=300, k=6)    # a shakedown run: must be ignored
+    EL.write_csv(res / "grid-b016-k06-t512.csv", EL.windows(cols, meta), {
+        "run": "grid-b016-k06-t512", "gpu": "toy", "kind": "grid", "mode": "pillar", "stride": 6, "batch": 16,
+        "async_cpu": 1})
+    out = subprocess.run([sys.executable, str(DA / "fit_engine_cost.py"), str(res), "--gpu", "toy",
+                          "--out", str(tmp_path / "cost.json")], capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr
+    d = json.loads((tmp_path / "cost.json").read_text())
+    assert len(d["runs"]) == 29 and "grid-b016-k06-t512" not in d["runs"]
+    assert d["grid"]["coef"]["moved"] == 0                       # nothing is moved in the grid runs
+    assert d["all"]["coef"]["moved"] == pytest.approx(9e-6, rel=0.02)
+    replay = [r for r in d["grid"]["per_run"] if r["kind"] == "replay"][0]
+    assert replay["rel_error"] < -0.001                          # the grid fit misses the cost of moving KV
+    replay_all = [r for r in d["all"]["per_run"] if r["kind"] == "replay"][0]
+    assert abs(replay_all["rel_error"]) < 1e-3
+    assert "not in this fit" in out.stdout and "held-out median error on grid runs" in out.stdout

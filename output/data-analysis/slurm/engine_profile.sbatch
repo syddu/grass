@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+#SBATCH -J grass-engine-prof
+#SBATCH -G l40s:1
+#SBATCH -c 16
+#SBATCH --mem=128G
+#SBATCH -t 06:00:00
+# Measured cost model (Task 7): engine runs with the per-iteration log, on this job's GPU type.
+# The engine must have been built for that GPU type on this account (slurm/engine_build.sbatch).
+# Usage, from output/data-analysis:
+#   GRASS_SET=grid GRASS_STRIDES="0 6" slurm/submit.sh sweep slurm/engine_profile.sbatch
+#   GRASS_SET=replay                   slurm/submit.sh sweep slurm/engine_profile.sbatch
+#   GRASS_GRES=h200:1 GRASS_SET=grid   slurm/submit.sh sweep slurm/engine_profile.sbatch
+# GRASS_SET=grid    synchronized batches: every batch size in GRASS_BATCHES for every draft length
+#                   in GRASS_STRIDES (0 = plain decoding). Defaults: 8 batch sizes x 6 draft lengths.
+# GRASS_SET=replay  one profiling batch (256 requests, at most 128 active) once per entry of
+#                   GRASS_REPLAY_ARMS, each "<lengths>:<draft length>" with lengths "forced" (the
+#                   lengths recorded in the dense trace) or "natural" (the engine stops by itself)
+#                   and draft length 0 for plain decoding. Default: "forced:6 forced:0 natural:6
+#                   natural:0". GRASS_BATCH_ID picks the profiling batch (default 0); its length
+#                   table results/lengths/profiling-batch<NN>.csv must exist.
+# Each run writes results/engine_timing/<gpu>/<run>.csv and .json (small, committed). A run whose
+# .json exists is skipped, so a requeued or resubmitted job continues where it stopped. Jobs that
+# run at the same time must not contain the same run: give them different GRASS_STRIDES or
+# different GRASS_REPLAY_ARMS. GRASS_TAG=<word> writes to <gpu>-<word> instead.
+# What each run measures is described at the top of profile_engine.py.
+set -euo pipefail
+repo="$(cd "$SLURM_SUBMIT_DIR/../.." && pwd)"
+source "$repo/scripts/engaging/engine_env.sh"
+nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
+
+# --- engine source at the commit this repository pins (Python only; no rebuild needed) --------------
+[ -d "$GRASS_ENGINE_SRC/.git" ] || { echo "== no engine build for $GRASS_GPU_TAG on this account: run slurm/engine_build.sbatch first"; exit 2; }
+sha="$(git -C "$repo" rev-parse HEAD:output/code/SparseSpec)"
+for attempt in 1 2 3; do
+  [ "$(git -C "$GRASS_ENGINE_SRC" rev-parse HEAD)" = "$sha" ] && break
+  # another job of this account may be doing the same checkout at this moment: wait and look again
+  { git -C "$GRASS_ENGINE_SRC" fetch origin && git -C "$GRASS_ENGINE_SRC" checkout --detach "$sha"; } || sleep 30
+done
+[ "$(git -C "$GRASS_ENGINE_SRC" rev-parse HEAD)" = "$sha" ] || { echo "== engine source is not at $sha"; exit 2; }
+echo "== engine source at $sha"
+
+module load miniforge
+# shellcheck disable=SC1091
+source "$(conda info --base)/etc/profile.d/conda.sh"
+set +u; conda activate "$GRASS_ENGINE_ENV"; set -u
+module load cuda/12.9.1 gcc/12.2.0 2>&1 || true
+
+tag="$GRASS_GPU_TAG${GRASS_TAG:+-$GRASS_TAG}"
+results="$SLURM_SUBMIT_DIR/results/engine_timing/$tag"
+scratch="$GRASS_SCRATCH/runs/engine_timing/$tag"
+mkdir -p "$results" "$scratch"
+cd "$GRASS_ENGINE_SRC/serve"   # the directory the engine's own scripts run from
+run() {
+  torchrun --standalone --nproc_per_node=1 "$SLURM_SUBMIT_DIR/profile_engine.py" "$@" \
+    --scratch "$scratch" --results "$results" --kv-token-budget "$GRASS_KV_TOKEN_BUDGET"
+}
+echo "== set ${GRASS_SET:-grid}  mem_fraction $GRASS_MEM_FRACTION  kv token budget $GRASS_KV_TOKEN_BUDGET"
+
+# --- two short runs first, so that a broken setup shows within minutes ------------------------------
+# They write to a directory of this job only (nothing to commit), so that jobs started together do
+# not touch each other's files.
+shake="$scratch/shakedown-$SLURM_JOB_ID"
+shakedown() {
+  torchrun --standalone --nproc_per_node=1 "$SLURM_SUBMIT_DIR/profile_engine.py" grid "$@" --batch 16 --tokens 512 \
+    --scratch "$shake" --results "$shake"
+}
+shakedown --mode full || { echo "== SHAKEDOWN FAILED: plain decoding"; exit 4; }
+shakedown --mode pillar --stride 6 || { echo "== SHAKEDOWN FAILED: speculation"; exit 4; }
+echo "== SHAKEDOWN OK"
+
+status=0
+case "${GRASS_SET:-grid}" in
+  grid)
+    for k in ${GRASS_STRIDES:-0 2 4 6 8 10}; do
+      for b in ${GRASS_BATCHES:-1 4 16 32 48 64 96 128}; do
+        if [ "$k" = 0 ]; then mode=(--mode full); else mode=(--mode pillar --stride "$k"); fi
+        run grid "${mode[@]}" --batch "$b" || { echo "== RUN FAILED: grid batch $b draft length $k"; status=4; }
+      done
+    done ;;
+  replay)
+    # With at most 128 requests in flight and 8,192 tokens each, more KV can be in flight than the
+    # GPU pool plus the engine's default host store hold on an L40S (2.5 pools); see engine_env.sh.
+    export GRASS_HOST_KV_FACTOR="$GRASS_HOST_KV_FACTOR_REPLAY"
+    echo "== host KV store factor for the replay: $GRASS_HOST_KV_FACTOR"
+    bid="${GRASS_BATCH_ID:-0}"
+    table="$SLURM_SUBMIT_DIR/results/lengths/profiling-batch$(printf %02d "$bid").csv"
+    [ -f "$table" ] || { echo "== no length table $table: export_lengths.py makes it from the traces"; exit 2; }
+    for arm in ${GRASS_REPLAY_ARMS:-forced:6 forced:0 natural:6 natural:0}; do
+      lengths="${arm%%:*}"; k="${arm##*:}"
+      if [ "$k" = 0 ]; then mode=(--mode full); else mode=(--mode pillar --stride "$k"); fi
+      run replay "${mode[@]}" --batch 128 --lengths "$lengths" --batch-id "$bid" --length-table "$table" \
+        || { echo "== RUN FAILED: replay $arm"; status=4; }
+    done ;;
+  *) echo "GRASS_SET must be grid or replay" >&2; exit 2 ;;
+esac
+
+# --- first look at the fit, printed only (the committed fit is made from the same files later) -------
+python "$SLURM_SUBMIT_DIR/fit_engine_cost.py" "$results" --gpu "$GRASS_GPU_TAG" \
+  --out "$scratch/engine_cost-$SLURM_JOB_ID.json" || echo "== no fit yet (it needs grid runs)"
+ls "$results" | head -80
+exit $status
