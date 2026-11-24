@@ -275,8 +275,13 @@ def simulate(prompt_tokens: Sequence[int], lengths: Sequence[int], groups: Seque
         active = (status == RUNNING) | (status == PREFILL)
         is_dense = (status == RUNNING) & (k_cur == 0)
         is_draft = (status == RUNNING) & (k_cur > 0) & (phase < k_cur)
-        is_verify = (status == RUNNING) & (k_cur > 0) & (phase == k_cur)
-        growth = np.where(is_dense | is_draft | is_verify, 1, 0)
+        # A drafting request adds one in-flight token per iteration. A verify or wait iteration adds
+        # nothing by itself, but the iteration in which a cycle commits can add one token: with all k
+        # drafts accepted the request goes from k in-flight tokens to k + 1 committed ones. That
+        # token has to be reserved in the iteration where the commit lands, or the budget can be
+        # exceeded by one token per committing request.
+        commits_now = (status == RUNNING) & (k_cur > 0) & (phase == k_cur + cfg.verify_wait)
+        growth = np.where(is_dense | is_draft | commits_now, 1, 0)
         # a prefill step writes its chunk, and the last one also the first generated token
         growth = np.where(status == PREFILL, np.minimum(cfg.prefill_chunk, prompt - prefilled) + 1, growth)
         occ = occupancy()
