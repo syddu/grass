@@ -11,6 +11,7 @@ in ``grass.engine_cost``. Two fits are made and both are written:
           on iterations the fit has not seen: the table printed at the end compares measured and
           predicted time per run.
 ``all``   on every run, replays included. This is the fit that has a cost for moved KV tokens.
+          It is also made when there are replays and no grid runs yet, and says so in its source.
 
 Shakedown runs (``-t<tokens>`` in the name) are left out: they exist to show that the setup works.
 
@@ -107,10 +108,11 @@ def main() -> None:
         result["grid_heldout_error_with_other_time_column"] = {other: alt.heldout_median_abs_rel_error}
         print(f"== held-out median error on grid runs: {fits['grid'].heldout_median_abs_rel_error:.2%} with "
               f"{time_column}, {alt.heldout_median_abs_rel_error:.2%} with {other}")
-    if (~grid).sum() and grid.sum():
-        fits["all"] = fit_engine_cost(t, time_column, args.gpu, source + " (all runs)")
-    if not fits:
-        raise SystemExit("no grid runs yet: nothing to fit")
+    if (~grid).sum():
+        # Without grid runs this is a fit on replays alone: usable as a first look, but the
+        # coefficients are less well separated than with the grid's range of batch sizes.
+        fits["all"] = fit_engine_cost(t, time_column, args.gpu,
+                                      source + (" (all runs)" if grid.sum() else " (replays only, no grid)"))
     for label, model in fits.items():
         show(model, label)
         d = {"coef": model.coef, "time_column": model.time_column, "n_windows": model.n_windows,
