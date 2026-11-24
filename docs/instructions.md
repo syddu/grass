@@ -1,6 +1,6 @@
 # GRASS: instructions for Alice, Rebecca and their agents
 
-Last updated: Tue 2026-11-24, 3:45 PM Eastern.
+Last updated: Tue 2026-11-24, 6:30 PM Eastern.
 
 This file says what Alice and Rebecca run on their own Engaging accounts, with exact commands. It is the
 only place tasks come from, and it is rewritten as results come in, so run `git pull` and read it again
@@ -8,8 +8,8 @@ at the start of every working session. Sydney works from the same repository at 
 accounts run in parallel.
 
 The other documents are background, not task lists: `docs/context/grass-plan.md` (the research plan, with
-every task and date of the whole project), `grass-design.md`, `literaturguide.md`, `engine-notes.md` and
-`project-description.md` in the same folder. Read them to understand why a task exists. Do not start a
+every task and date of the whole project), `grass-design.md`, `literaturguide.md`, `engine-notes.md`,
+`first-headroom-look.md` and `project-description.md` in the same folder. Read them to understand why a task exists. Do not start a
 task from the plan unless it also appears here.
 
 ## For Alice and Rebecca: how to run this
@@ -61,10 +61,16 @@ Dates: gate decision Mon Nov 30, hypotheses frozen Tue Dec 1 at 12:00 Eastern, p
 evaluation code frozen Tue Dec 8, data frozen Thu Dec 10, report Sun Dec 13.
 
 State on Tue Nov 24: the prompt sets are frozen; dense trace generation, plain-decoding timing, the
-cost-model fit, workload statistics, an iteration-level simulator and the first scheduling policies are
-written and tested. On the cluster, the first of 10 profiling trace batches is done (256 responses,
-2.0M tokens, 37 minutes on one L40S), plain decoding has a cost model on an L40S, and the engine builds
-and runs on an L40S, plain decoding and sparse self-speculation, in 16-request smoke tests.
+cost-model fit, workload statistics, an iteration-level simulator, the first scheduling policies, the
+length predictors and the engine timing run are written and tested. On the cluster, the first of 10
+profiling trace batches is done (256 responses, 2.0M tokens, 37 minutes on one L40S), plain decoding
+has a cost model on an L40S, and the engine builds and runs on an L40S, plain decoding and sparse
+self-speculation, in 16-request smoke tests. The engine timing run has not run on a GPU yet.
+
+A first simulation of profiling batch 0 (`docs/context/first-headroom-look.md`) says that how much
+scheduling can gain depends on three engine costs that are not measured yet: the fixed time per
+iteration with speculation, how the cost of a verification step grows with the draft length, and the
+cost of moving KV between GPU and host memory. The second round below measures them.
 
 GPU limits on Engaging are per account: 2 GPUs on `mit_normal_gpu` and 4 on `mit_preemptable`. Three
 accounts give three times the compute, which the plan needs (its section 6).
@@ -105,8 +111,9 @@ source scripts/engaging/env.sh             # scratch goes to ~/orcd/scratch/gras
 bash scripts/engaging/setup_vllm_env.sh    # stock vLLM 0.11.2 on a conda Python 3.12, then the tests
 ```
 
-Expected: a line `vllm 0.11.2 torch 2.9.0+cu128 transformers 4.57.x` and `51 passed`. More tests is fine
-if the repository has grown; a failure is not. Cluster facts and the reasons behind the version pins are
+Expected: a line `vllm 0.11.2 torch 2.9.0+cu128 transformers 4.57.x` and `77 passed, 1 skipped`. More tests
+is fine if the repository has grown; a failure is not. If you set up before the repository needed scipy,
+a test fails on `import scipy`: run `pip install scipy` in the environment once. Cluster facts and the reasons behind the version pins are
 in [`day1-engaging.md`](day1-engaging.md); read it once.
 
 In every new shell and before every submit:
@@ -170,9 +177,11 @@ of the log. For comparison, the L40S fit is 6.2 ms per iteration plus 24 µs per
    `BUILD OK`, `SMOKE OK: full on <gpu>` and `SMOKE OK: pillar on <gpu>`, and copy those lines and the
    engine's throughput summary into your status file. Known state: on an L40S all three pass on
    Sydney's account, with a memory share of 0.80 on that card (`GRASS_MEM_FRACTION` in
-   `scripts/engaging/engine_env.sh`; the engine then reports a KV pool of 295K tokens). The H200 build
-   has not finished on any account yet. If a test fails, report the last 80 lines and do not change
-   anything.
+   `scripts/engaging/engine_env.sh`; the engine then reports a KV pool of 295K tokens). On an H200 the
+   build passes and the smoke tests have not finished on any account yet. The engine pins host memory
+   for offloaded KV when it starts, 1.5 GPU pools by default, which on an H200 is about 180 GiB and more
+   than the job requests; `engine_env.sh` now sets 0.5 pools there. If a test fails, report the last
+   80 lines and do not change anything.
 
 2. Run the plain-decoding timing a second time on an L40S, tagged so it does not overwrite the first:
 
@@ -195,7 +204,10 @@ bugs in your status file.
 - `output/code/grass/cost_model.py` and `output/code/grass/workload.py`
 - Rebecca also: `output/data-analysis/time_dense.py` and `fit_cost_model.py`
 - Alice also: `scripts/engaging/build_engine.sh`, `docs/context/engine-notes.md` and, in the engine
-  checkout under `$GRASS_SCRATCH/engine/l40s/SparseSpec/serve/`, `run.py` (the offline runner)
+  checkout under `$GRASS_SCRATCH/engine/l40s/SparseSpec/serve/`, `run.py` (the offline runner) and
+  `scheduler/spec_scheduler.py` (the draft, verify and wait cycle)
+- For the second round: the top of `output/data-analysis/profile_engine.py` and of
+  `output/code/grass/engine_cost.py`
 
 ### Where things go
 
@@ -210,14 +222,88 @@ bugs in your status file.
   failed and the log tail, anything you changed, and open questions. This is how your results reach
   the rest of the team.
 
-### What comes next (do not start yet)
+### Second round: engine timing
 
-This section is rewritten once the profiling traces and the engine tests are in. The expected split:
+Start these when your first-round jobs are submitted; you do not have to wait for them to finish,
+except where a step says so. Run `git pull` first.
 
-- **Alice:** the engine timing grid for the measured cost model (draft and verify step times by batch
-  size, context length and draft length), on L40S and H200. It needs a timing script that is not
-  written yet.
-- **Rebecca:** tuning runs for the baseline and the fixed draft lengths on the profiling batches.
+Every job of this round runs `profile_engine.py` through `slurm/engine_profile.sbatch`. One run is one
+start of the engine with a per-iteration log switched on. The top of `profile_engine.py` says what a
+run measures and what it does not. Each job starts with two short shakedown runs and prints
+`== SHAKEDOWN OK`, then one line `== <run>: RUN OK ...` per run, in `logs/grass-engine-prof-<jobid>.out`.
+Each run leaves two small files, `results/engine_timing/<gpu>/<run>.csv` and `.json`. A run whose
+`.json` exists is skipped, so a preempted job continues where it stopped after it requeues, and a job
+that reaches its time limit is continued by submitting the same command again. Two jobs that run at
+the same time must not contain the same run.
+
+If a log says `SHAKEDOWN FAILED`, `RUN FAILED` or `REDUCTION FAILED`, rule 7 applies: report the last
+80 lines, change nothing, and let the other jobs run. This code has not run on a GPU before, so a
+failure in the first minutes is possible and is useful to know about quickly.
+
+When a job is done:
+
+```bash
+git add results/engine_timing && git commit -m "Engine timing: <what ran> (<name>)"
+git pull --rebase origin main && git push origin HEAD:main
+```
+
+and copy the `RUN OK` lines and the fit printed at the end of the log into your status file.
+
+#### Alice: timing grid on an L40S
+
+Needs `BUILD OK` and both `SMOKE OK` lines for the L40S on your account (first round, step 1).
+
+```bash
+GRASS_SET=grid GRASS_STRIDES="0 6"  slurm/submit.sh sweep slurm/engine_profile.sbatch
+GRASS_SET=grid GRASS_STRIDES="2 4"  slurm/submit.sh sweep slurm/engine_profile.sbatch
+GRASS_SET=grid GRASS_STRIDES="8 10" slurm/submit.sh sweep slurm/engine_profile.sbatch
+```
+
+Each job does 16 runs: batch sizes 1, 4, 16, 32, 48, 64, 96 and 128, for two draft lengths (0 is plain
+decoding). In a run all requests start together and decode a fixed number of tokens, so the log
+covers every context length from the prompt up to 8,192 tokens, or up to what fits in GPU memory at
+that batch size. Expected time is one to two hours per job; that is an estimate from the plain-decoding
+cost model, not a measurement. When all three are done there are 48 `.csv` and 48 `.json` files in
+`results/engine_timing/l40s/`.
+
+When the H200 build and both smoke tests pass on your account, run the same grid there as one job:
+
+```bash
+GRASS_GRES=h200:1 GRASS_SET=grid slurm/submit.sh sweep slurm/engine_profile.sbatch
+```
+
+#### Rebecca: engine build on an L40S, then replays at four draft lengths
+
+1. Build the engine on your account, as in Alice's first-round step 1:
+
+   ```bash
+   slurm/submit.sh timing slurm/engine_build.sbatch
+   ```
+
+   Wait for `BUILD OK`, `SMOKE OK: full on l40s` and `SMOKE OK: pillar on l40s` in
+   `logs/grass-engine-<jobid>.out`, and copy them into your status file.
+
+2. Replay profiling batch 0 on the engine at draft lengths 2, 4, 8 and 10:
+
+   ```bash
+   GRASS_SET=replay GRASS_REPLAY_ARMS="forced:2 forced:4 forced:8 forced:10" slurm/submit.sh sweep slurm/engine_profile.sbatch
+   ```
+
+   A replay submits the 256 requests of the batch with at most 128 active, and gives each response
+   the length it had in the dense trace (`results/lengths/profiling-batch00.csv`). This is the first
+   measurement of whole-batch time on the engine, with KV offloading, and it tells us which fixed
+   draft length the baseline should use. The simulator predicts 9 to 19 minutes per replay; the
+   engine may differ, which is the point. Sydney's account runs the same batch at draft length 6 and
+   with plain decoding. Results go to `results/engine_timing/l40s/replay-b00-forced-k<NN>.csv` and
+   `.json`.
+
+### What comes after
+
+This section is rewritten when the second round is in. The expected split:
+
+- **Alice and Rebecca:** tuning runs for the baseline and the fixed draft lengths on more profiling
+  batches, and the engine side of the scheduling arms once the simulator says which ones are worth
+  running.
 - **All three, after the freeze on Tue Dec 1:** the 20 evaluation trace batches, split by batch across
   accounts (Sydney 0 to 6, Alice 7 to 13, Rebecca 14 to 19), and on Dec 8 and 9 the paired evaluation
   runs, where all arms of one batch run inside one job on one GPU.
