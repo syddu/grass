@@ -84,6 +84,11 @@ def main() -> None:
     ap.add_argument("--out", type=Path, required=True, help="directory in scratch storage")
     ap.add_argument("--batches", type=int, nargs="*", help="batch ids to run (default: all missing)")
     ap.add_argument("--gpu-memory-utilization", type=float, default=0.90)
+    ap.add_argument("--max-num-seqs", type=int, default=32,
+                    help="responses decoded at once. 32 keeps 16K-token responses inside an L40S's KV "
+                         "memory most of the time; vLLM preempts and recomputes when it does not fit, "
+                         "which wastes time but does not change the samples (the per-request random "
+                         "generator is kept across preemption, read in the 0.11.2 source)")
     args = ap.parse_args()
 
     prompts = load_prompts(args.prompts / f"{args.split}.jsonl")
@@ -100,8 +105,18 @@ def main() -> None:
 
     env = {"vllm": vllm.__version__, "torch": torch.__version__, "gpu": torch.cuda.get_device_name(0)}
     print(env, flush=True)
-    llm = LLM(model=MODEL, dtype="bfloat16", seed=BASE_SEED,
-              gpu_memory_utilization=args.gpu_memory_utilization, max_model_len=TOKEN_CAP + 2048)
+    llm = LLM(model=MODEL, dtype="bfloat16", seed=BASE_SEED, max_num_seqs=args.max_num_seqs,
+              gpu_memory_utilization=args.gpu_memory_utilization, max_model_len=TOKEN_CAP + 2048,
+              disable_log_stats=False)
+    env["max_num_seqs"] = args.max_num_seqs
+
+    def preemptions():
+        """Cumulative preemption count from vLLM's metrics, or None if this build does not report it."""
+        try:
+            return int(sum(m.value for m in llm.get_metrics() if m.name == "vllm:num_preemptions"))
+        except Exception:  # metrics are a convenience here, never a reason to lose a batch
+            return None
+
     tokenizer = llm.get_tokenizer()
 
     for b in todo:
@@ -114,7 +129,8 @@ def main() -> None:
         n_tok = int(df.token_ids.map(len).sum())
         timing = {"split": args.split, "batch_id": int(b), "responses": len(df), "tokens": n_tok,
                   "seconds": round(time.time() - t0, 1),
-                  "cap_hits_16k": int((df.finish_reason == "length").sum()), **env}
+                  "cap_hits_16k": int((df.finish_reason == "length").sum()),
+                  "preemptions_so_far": preemptions(), **env}
         with (args.out / "timing.jsonl").open("a") as f:
             f.write(json.dumps(timing) + "\n")
         print(timing, flush=True)
