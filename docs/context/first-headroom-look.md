@@ -244,6 +244,21 @@ Predictions written before any of these runs is read (`results/step_prediction_l
 - If the grid under `step` is slower than under `greedy`, SparseSpec's mixing is right on this card as well and the idea is dropped.
 - A cost model fitted on runs in step must not be applied to mixed batches without mixed runs in the fit, and the other way round.
 
+Results under `greedy` and the engine's `naive` (jobs 30419759, 30419760, 30419766; `results/engine_timing/l40s-step/`), read on 2026-11-25 before the `step` job finished:
+
+| Run, draft length 6 | greedy, predicted | greedy, measured | naive, measured | naive against greedy |
+|---|---|---|---|---|
+| Grid, 16 requests | 102.5 s, 11,585 it | 105.6 s, 12,208 it | 112.7 s, 12,816 it | +6.7% |
+| Grid, 64 requests | 66.8 s, 5,214 it | 71.4 s, 6,025 it | 75.1 s, 6,312 it | +5.2% |
+| Grid, 128 requests | 39.4 s, 2,460 it | 39.2 s, 2,633 it | 40.6 s, 2,624 it | +3.6% |
+| Replay of batch 0 | 585.2 s | 585.3 and 587.8 s (earlier runs) | 599.6 s | +2.2% |
+
+- `naive` behaves as read from the code: a forward pass in 99% of its iterations (12,711 of 12,815 at 16 requests, 33,362 of 33,363 in the replay), so it is not a batch in step, and it is slower than `greedy` everywhere.
+- The simulator's `greedy` predictions for the grid are off by +3.0%, +6.9% and -0.5% in time and 5 to 15% short in iterations. The cause is in the window tables: the requests of a synchronized batch do not finish together. At 64 requests all are active for 70% of the run, then they finish one by one, and a single request runs alone for the last 8%. Every request decodes the same number of tokens, so the difference is the acceptance rate of the individual request: the slowest one advances about 4.7 tokens per cycle against 5.9 for the typical one. The simulator gives every request the same acceptance curve. In the replays this does not show (time within 0.7%) because memory, not the slowest request, sets their length. It matters wherever a batch waits on its last requests: R3, short workloads, and the tail of every batch. Per-request acceptance is not recorded yet.
+- The cost model itself holds for mixed batches: applied to the measured windows of the three new `greedy` grid runs, which it was not fitted on, the fit from the replays gives their time within -1.7%, -0.4% and +0.3%.
+- It does not hold for uneven iterations. The same fit is short for every `naive` run: -2.3%, -1.8% and -3.8% in the grid (16, 64, 128 requests) and -2.2% in the replay, although `naive` executes fewer padded query tokens than `greedy` at 128 requests (559K against 578K). Under `naive` most verify steps fall into one iteration of the cycle (about 560 query tokens at 128 requests) and the other iterations are light, and the time goes into the forward passes (34.6 s against 32.2 s). So a large pass costs more than the linear model says, about 0.6 ms per iteration at 128 requests. This is the assumption the in-step prediction rests on, and it is SparseSpec's argument for mixing.
+- Expectation for the `step` runs, written before they are read: the gain will be below the committed prediction, most clearly at 128 requests, where the verify pass has 896 query tokens and no captured graph, and it may be negative there. At 16 and 64 requests the passes stay within the captured sizes and the skipped pass per cycle should still show.
+
 ## Other workload shapes
 
 Whether another workload would leave a scheduler more to gain, before anyone generates traces for it (`shape_sweep.py`, `results/shape_sweep_r1.txt`). The lengths of profiling batches 0 to 4 under the 16K cap are multiplied by a factor and capped at 8,192; engine, pool and limit are those of R1, costs measured. Reduction against A1, mean over the 5 batches:
