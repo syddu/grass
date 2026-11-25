@@ -54,8 +54,9 @@ reinforcement-learning rollout batch sooner. A batch is 32 math prompts with 8 s
 (256 responses, Qwen3-1.7B with thinking, up to 8,192 tokens). The batch is done only when its last
 response is done, so the order in which responses are started, paused and resumed, and how many tokens
 are drafted per speculation step, change the total time. The baseline is the scheduler of the S3R paper,
-reimplemented on the public SparseSpec engine. The claim to test is a mean reduction in batch completion
-time of at least 5% against that baseline on 20 held-out batches.
+reimplemented on the public SparseSpec engine. The claim to test is that the batch finishes sooner than
+with that baseline on 20 held-out batches, at a small cost in compute and memory (at most 1% of the
+time spent on scheduling, no more memory than the engine already uses).
 
 Dates: gate decision Mon Nov 30, hypotheses frozen Tue Dec 1 at 12:00 Eastern, presentation Thu Dec 3,
 evaluation code frozen Tue Dec 8, data frozen Thu Dec 10, report Sun Dec 13.
