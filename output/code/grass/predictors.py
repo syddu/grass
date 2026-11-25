@@ -119,12 +119,15 @@ def fit_length_model(lengths: np.ndarray, cap: int, source: str) -> LengthModel:
 
 
 def predict_lengths(model: LengthModel, group: np.ndarray, generated: np.ndarray, finished: np.ndarray,
-                    token_cap: int, group_aware: bool = True, n_grid: int = 121
-                    ) -> tuple[np.ndarray, np.ndarray]:
+                    token_cap: int, group_aware: bool = True, n_grid: int = 121,
+                    quantile: Optional[float] = None) -> tuple[np.ndarray, np.ndarray]:
     """Expected final length under ``token_cap`` and cap-hit probability, for every request.
 
     ``generated`` is the number of tokens so far and ``finished`` says which requests are done. For a
-    finished request the answer is its own length and whether it reached the cap.
+    finished request the answer is its own length and whether it reached the cap. With ``quantile``
+    the first value is that quantile of the predictive distribution of ``min(L, cap)`` in place of
+    its mean: 0.9 asks how long the request could plausibly still become, which is what a scheduler
+    needs when one underestimated request delays the whole batch.
     """
     group = np.asarray(group)
     gen = np.asarray(generated, dtype=float)
@@ -165,6 +168,16 @@ def predict_lengths(model: LengthModel, group: np.ndarray, generated: np.ndarray
     expected = np.where(ok, num / np.where(ok, den, 1.0), float(token_cap))
     p_cap = np.where(ok, p_num / np.where(ok, den, 1.0), 1.0)
     floor = np.minimum(gen + 1.0, token_cap)
+    if quantile is not None:
+        # smallest x with P(L <= x | L > shown, siblings) >= quantile, by bisection on log x
+        s_low = np.exp(log_s_low)
+        lo, hi = lower.copy(), np.full(n, log_cap)
+        for _ in range(30):
+            mid = 0.5 * (lo + hi)
+            cdf = (w * np.maximum(ndtr((mid[:, None] - m[None, :]) / s) - (1.0 - s_low), 0.0)).sum(axis=1)
+            below_q = cdf < quantile * den
+            lo, hi = np.where(below_q, mid, lo), np.where(below_q, hi, mid)
+        expected = np.where(ok & (p_cap < 1.0 - quantile), np.exp(hi), float(token_cap))
     expected = np.clip(expected, floor, token_cap)
     p_cap = np.clip(p_cap, 0.0, 1.0)
 
@@ -183,6 +196,7 @@ class CensoredPredictor:
     model: LengthModel
     group_aware: bool = True
     n_grid: int = 121
+    quantile: Optional[float] = None     # None: predicted mean length; else that predictive quantile
     _key: Optional[tuple] = None
     _value: Optional[tuple[np.ndarray, np.ndarray]] = None
 
@@ -192,6 +206,6 @@ class CensoredPredictor:
         key = (view.token_cap, view.generated.tobytes(), fin.tobytes(), view.group.tobytes())
         if key != self._key:
             self._value = predict_lengths(self.model, view.group, view.generated, fin, view.token_cap,
-                                          self.group_aware, self.n_grid)
+                                          self.group_aware, self.n_grid, self.quantile)
             self._key = key
         return self._value
