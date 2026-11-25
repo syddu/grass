@@ -136,6 +136,14 @@ def first_stop(token_ids: list[int], stop_ids: set[int]) -> int | None:
     return None
 
 
+def step_graph_sizes(batch: int, stride: int, captured_max: int = 640) -> str:
+    """Extra CUDA graph sizes for a batch in step: verify passes up to batch * (stride + 1) tokens.
+
+    The engine pads a pass to a captured size only within 10%, so sizes are spaced by 64 tokens."""
+    top = min(batch, 128) * (stride + 1)
+    return ",".join(str(x) for x in range(captured_max + 64, top + 64, 64) if x <= ((top + 63) // 64) * 64)
+
+
 def spec_record(outputs: list[dict]) -> tuple[dict, dict]:
     """Per-request speculation record from the engine's outputs (engine fork with GRASS counters).
 
@@ -277,6 +285,12 @@ def main() -> None:
     if log_path.exists():
         log_path.unlink()   # left by a run that was interrupted before its summary was written
     os.environ["GRASS_ITER_LOG"] = str(log_path)
+    if args.batch_policy == "step" and args.mode == "pillar":
+        # All requests verify in the same iteration: the verify buffer must hold the KV of the whole
+        # batch (the authors' 256K faults once the pool is fuller than that), and verify passes above
+        # 640 query tokens need graphs of their own (eager at 128 requests was 42% slower).
+        os.environ.setdefault("GRASS_MAX_VERIFY_KV", str(320 * 1024))
+        os.environ.setdefault("GRASS_GRAPH_SIZES", step_graph_sizes(args.batch, args.stride))
 
     from serve.request.request import Request
     from serve.run import run_inference
@@ -291,6 +305,8 @@ def main() -> None:
     summary = {
         "name": name, **const, "batch_policy": args.batch_policy, "model": MODEL, "num_requests": len(reqs), "ignore_eos": ignore_eos,
         "engine_arguments": config, "host_kv_factor": os.environ.get("GRASS_HOST_KV_FACTOR", "1.5 (engine default)"),
+        "max_verify_kv": os.environ.get("GRASS_MAX_VERIFY_KV", "262144 (engine default)"),
+        "extra_graph_sizes": os.environ.get("GRASS_GRAPH_SIZES", ""),
         "wall_seconds_with_startup": round(wall, 2), "slurm_job": os.environ.get("SLURM_JOB_ID"),
         "node": os.environ.get("SLURMD_NODENAME"), "grass_commit": git_head(HERE),
         "engine_commit": git_head(Path(os.environ.get("GRASS_ENGINE_SRC", "."))),

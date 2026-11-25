@@ -169,3 +169,9 @@ def test_spec_record_per_request_arrays():
 def test_spec_record_absent_without_engine_counters():
     assert PE.spec_record([{"len_output": 5}]) == ({}, {})
     assert PE.spec_record([{"spec_drafted": [], "spec_accepted": [], "spec_verify_iter": []}]) == ({}, {})
+
+
+def test_step_graph_sizes_cover_the_verify_pass_in_step():
+    assert PE.step_graph_sizes(128, 6) == "704,768,832,896"
+    assert PE.step_graph_sizes(64, 6) == ""          # 448 tokens, captured already
+    assert PE.step_graph_sizes(100, 6) == "704"
