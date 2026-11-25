@@ -118,3 +118,24 @@ def test_model_roundtrip_and_icc(tmp_path):
     MODEL.to_json(tmp_path / "m.json")
     assert PR.LengthModel.from_json(tmp_path / "m.json") == MODEL
     assert MODEL.icc == pytest.approx(0.49 / (0.49 + 0.1225))
+
+
+def test_quantile_of_the_predictive_distribution():
+    # A request with nothing shown and no siblings: the predictive is the marginal log-normal, so its
+    # quantiles are known in closed form. A quantile above the mass below the cap is the cap itself.
+    s = np.hypot(MODEL.sigma_b, MODEL.sigma_w)
+    p_below_cap = norm.cdf((np.log(CAP) - MODEL.mu) / s)
+    for q in (0.25, 0.5):
+        assert q < p_below_cap
+        got, _ = PR.predict_lengths(MODEL, np.array([0]), np.array([0]), np.array([False]), CAP, quantile=q)
+        assert got[0] == pytest.approx(np.exp(MODEL.mu + s * norm.ppf(q)), rel=2e-3)
+    high, p_cap = PR.predict_lengths(MODEL, np.array([0]), np.array([0]), np.array([False]), CAP, quantile=0.99)
+    assert high[0] == CAP and p_cap[0] == pytest.approx(1 - p_below_cap, abs=1e-3)
+    # siblings that finished short pull the upper quantile down, and it stays above the mean
+    group, gen = np.zeros(5, int), np.array([900, 1000, 1100, 1000, 0])
+    fin = np.array([True, True, True, True, False])
+    mean, _ = PR.predict_lengths(MODEL, group, gen, fin, CAP)
+    q90, _ = PR.predict_lengths(MODEL, group, gen, fin, CAP, quantile=0.9)
+    alone, _ = PR.predict_lengths(MODEL, group, gen, fin, CAP, group_aware=False, quantile=0.9)
+    assert mean[4] < q90[4] < alone[4]
+    assert np.array_equal(q90[:4], gen[:4])      # finished requests keep their own length
