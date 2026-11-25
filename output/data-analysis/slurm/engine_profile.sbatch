@@ -22,6 +22,9 @@
 # .json exists is skipped, so a requeued or resubmitted job continues where it stopped. Jobs that
 # run at the same time must not contain the same run: give them different GRASS_STRIDES or
 # different GRASS_REPLAY_ARMS. GRASS_TAG=<word> writes to <gpu>-<word> instead.
+# GRASS_BATCH_POLICY=naive makes the engine put every new request in the most-loaded phase of the
+# speculation cycle, so requests draft, verify and wait in the same iterations (default greedy: the
+# least-loaded phase, a mix in every iteration). Such runs get "-naive" in their name.
 # What each run measures is described at the top of profile_engine.py.
 set -euo pipefail
 repo="$(cd "$SLURM_SUBMIT_DIR/../.." && pwd)"

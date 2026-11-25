@@ -71,8 +71,11 @@ STOP_TOKENS = ("<|endoftext|>", "<|im_end|>")
 def run_name(args) -> str:
     arm = "full" if args.mode == "full" else f"k{args.stride:02d}"
     if args.kind == "grid":
-        return f"grid-b{args.batch:03d}-{arm}" + (f"-t{args.tokens}" if args.tokens else "")
-    return f"replay-b{args.batch_id:02d}-{args.lengths}-{arm}"
+        name = f"grid-b{args.batch:03d}-{arm}" + (f"-t{args.tokens}" if args.tokens else "")
+    else:
+        name = f"replay-b{args.batch_id:02d}-{args.lengths}-{arm}"
+    policy = getattr(args, "batch_policy", "greedy")
+    return name if policy == "greedy" or args.mode == "full" else f"{name}-{policy}"
 
 
 def load_prompts(path: Path, batch_id: int) -> list[dict]:
@@ -172,6 +175,12 @@ def main() -> None:
     ap.add_argument("--lengths", choices=["forced", "natural"], default="forced", help="replay only")
     ap.add_argument("--length-table", type=Path, default=HERE / "results" / "lengths" / "profiling-batch00.csv")
     ap.add_argument("--prompts", type=Path, default=HERE / "prompts")
+    ap.add_argument("--batch-policy", choices=["greedy", "naive", "random"],
+                    default=os.environ.get("GRASS_BATCH_POLICY", "greedy"),
+                    help="the engine's phase assignment for a new request. greedy (the engine's default and the "
+                         "paper's scheduler): the least-loaded phase, so every iteration has a mix of draft and "
+                         "verify steps. naive: the most-loaded phase, so requests draft, verify and wait in the "
+                         "same iterations. A request restored from host memory restarts at phase 0 under either.")
     ap.add_argument("--mem-fraction", type=float, default=float(os.environ.get("GRASS_MEM_FRACTION", "0.9")))
     ap.add_argument("--gpu", default=os.environ.get("GRASS_GPU_TAG", "unknown"))
     ap.add_argument("--scratch", type=Path, required=True, help="directory for iteration logs and engine output")
@@ -216,7 +225,7 @@ def main() -> None:
     # max_batch_size below 16 and spec_stride in plain decoding are left at values the engine has
     # been run with here (16, and its default): fewer requests than slots behaves the same, and
     # plain decoding does not use the draft length.
-    config = dict(ENGINE, model_name=MODEL, kv_cache=args.mode, max_batch_size=max(args.batch, 16),
+    config = dict(ENGINE, batch_policy=args.batch_policy, model_name=MODEL, kv_cache=args.mode, max_batch_size=max(args.batch, 16),
                   mem_fraction=args.mem_fraction, clip_length=longest_prompt + TOKEN_CAP + 32,
                   ignore_eos=ignore_eos)
     if args.mode == "pillar":
@@ -244,7 +253,7 @@ def main() -> None:
     outputs = sorted(outputs, key=lambda o: o["id"])
     stop_ids = {tokenizer.convert_tokens_to_ids(t) for t in STOP_TOKENS}
     summary = {
-        "name": name, **const, "model": MODEL, "num_requests": len(reqs), "ignore_eos": ignore_eos,
+        "name": name, **const, "batch_policy": args.batch_policy, "model": MODEL, "num_requests": len(reqs), "ignore_eos": ignore_eos,
         "engine_arguments": config, "host_kv_factor": os.environ.get("GRASS_HOST_KV_FACTOR", "1.5 (engine default)"),
         "wall_seconds_with_startup": round(wall, 2), "slurm_job": os.environ.get("SLURM_JOB_ID"),
         "node": os.environ.get("SLURMD_NODENAME"), "grass_commit": git_head(HERE),
