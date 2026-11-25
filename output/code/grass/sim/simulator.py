@@ -151,6 +151,14 @@ class SimConfig:
     # engine's "naive" phase assignment: a new request joins the phase most requests are in, a
     # restored one continues from the phase it was paused in.
     align_restored: bool = True
+    # Per-request acceptance. Request i accepts as if every survival probability were raised to the
+    # power exp(acceptance_spread * z_i), z_i standard normal, so 0 gives every request the same curve
+    # (the default, and the simulator's behaviour before this option). acceptance_group_share is the
+    # share of the variance of z that is common to the requests of one GRPO group. Measured in the
+    # L40S grid runs: tokens per cycle differ between requests 4 to 9 times more than one curve gives
+    # (``acceptance_spread.py``); the group share is not measured yet.
+    acceptance_spread: float = 0.0
+    acceptance_group_share: float = 0.0
     seed: int = 0
     max_iterations: int = 5_000_000
 
@@ -244,6 +252,14 @@ def simulate(prompt_tokens: Sequence[int], lengths: Sequence[int], groups: Seque
     rng = np.random.default_rng(cfg.seed)
     # one uniform per (request, token position): common random numbers across policies
     uniforms = rng.random((n, int(length.max()) + 1), dtype=np.float32)
+    acc_power = None
+    if cfg.acceptance_spread > 0:
+        # a separate stream, so that the uniforms stay common random numbers whatever the spread
+        hrng = np.random.default_rng([cfg.seed, 1])
+        share = float(np.clip(cfg.acceptance_group_share, 0.0, 1.0))
+        _, ginv = np.unique(group, return_inverse=True)
+        z = np.sqrt(share) * hrng.standard_normal(int(ginv.max()) + 1)[ginv] + np.sqrt(1 - share) * hrng.standard_normal(n)
+        acc_power = np.exp(cfg.acceptance_spread * z)
 
     status = np.full(n, QUEUED, dtype=np.int64)
     prefilled = np.zeros(n, dtype=np.int64)
@@ -428,7 +444,10 @@ def simulate(prompt_tokens: Sequence[int], lengths: Sequence[int], groups: Seque
         commit = run & (k_cur > 0) & (phase == k_cur + 1 + cfg.verify_wait)
         ci = np.flatnonzero(commit)
         if len(ci):
-            acc = cfg.acceptance.accepted(uniforms[ci, gen[ci]], k_cur[ci])
+            if acc_power is None:
+                acc = cfg.acceptance.accepted(uniforms[ci, gen[ci]], k_cur[ci])
+            else:   # u < s**m  <=>  u**(1/m) < s
+                acc = cfg.acceptance.accepted(uniforms[ci, gen[ci]] ** (1.0 / acc_power[ci]), k_cur[ci])
             gain = np.minimum(acc + 1, length[ci] - gen[ci])
             gen[ci] += gain; committed += int(gain.sum())
             cycles[ci] += 1; drafted[ci] += k_cur[ci]; accepted[ci] += acc

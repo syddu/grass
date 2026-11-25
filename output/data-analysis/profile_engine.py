@@ -27,6 +27,8 @@ What a run leaves behind:
   <scratch dir>/<name>/engine/          the engine's own summary and outputs
   <results dir>/<name>.csv              the iteration log reduced to windows of 64 iterations
   <results dir>/<name>.json             configuration, totals, per-request lengths, checks
+  <results dir>/<name>-spec.npz         drafted and accepted tokens per request and cycle (engine
+                                        fork with the GRASS counters only; see ``spec_record``)
 The last two are small and are committed. A run whose ``.json`` exists is skipped, so a requeued
 job continues where it stopped.
 
@@ -132,6 +134,46 @@ def first_stop(token_ids: list[int], stop_ids: set[int]) -> int | None:
         if t in stop_ids:
             return i + 1
     return None
+
+
+def step_graph_sizes(batch: int, stride: int, captured_max: int = 640) -> str:
+    """Extra CUDA graph sizes for a batch in step: verify passes up to batch * (stride + 1) tokens.
+
+    The engine pads a pass to a captured size only within 10%, so sizes are spaced by 64 tokens."""
+    top = min(batch, 128) * (stride + 1)
+    return ",".join(str(x) for x in range(captured_max + 64, top + 64, 64) if x <= ((top + 63) // 64) * 64)
+
+
+def spec_record(outputs: list[dict]) -> tuple[dict, dict]:
+    """Per-request speculation record from the engine's outputs (engine fork with GRASS counters).
+
+    Returns the per-request totals that go into the run's ``.json`` and the per-cycle arrays that go
+    into ``<name>-spec.npz``: for request i its cycles are ``indptr[i]:indptr[i + 1]`` of
+    ``drafted`` and ``accepted`` (drafted tokens that were accepted, the bonus token not counted),
+    and ``verify_gap`` is the number of iterations since the previous verify of the same request
+    (since iteration 0 for its first). Empty dicts if the engine has no counters (older engine or
+    plain decoding).
+    """
+    import numpy as np
+
+    if not outputs or "spec_accepted" not in outputs[0] or not any(o["spec_accepted"] for o in outputs):
+        return {}, {}
+    drafted = [np.asarray(o["spec_drafted"], dtype=np.uint8) for o in outputs]
+    accepted = [np.asarray(o["spec_accepted"], dtype=np.uint8) for o in outputs]
+    vit = [np.asarray(o["spec_verify_iter"], dtype=np.int64) for o in outputs]
+    gaps = [np.diff(v, prepend=0).clip(0, 65535).astype(np.uint16) for v in vit]
+    indptr = np.cumsum([0] + [len(a) for a in accepted]).astype(np.int64)
+    summary = {
+        "per_request_cycles": [len(a) for a in accepted],
+        "per_request_drafted": [int(d.sum()) for d in drafted],
+        "per_request_accepted": [int(a.sum()) for a in accepted],
+        "per_request_first_verify_iter": [int(v[0]) if len(v) else None for v in vit],
+        "per_request_last_verify_iter": [int(v[-1]) if len(v) else None for v in vit],
+        "per_request_done_iter": [o.get("done_iter") for o in outputs],
+    }
+    arrays = {"indptr": indptr, "drafted": np.concatenate(drafted), "accepted": np.concatenate(accepted),
+              "verify_gap": np.concatenate(gaps)}
+    return summary, arrays
 
 
 def git_head(path: Path) -> str:
@@ -243,6 +285,12 @@ def main() -> None:
     if log_path.exists():
         log_path.unlink()   # left by a run that was interrupted before its summary was written
     os.environ["GRASS_ITER_LOG"] = str(log_path)
+    if args.batch_policy == "step" and args.mode == "pillar":
+        # All requests verify in the same iteration: the verify buffer must hold the KV of the whole
+        # batch (the authors' 256K faults once the pool is fuller than that), and verify passes above
+        # 640 query tokens need graphs of their own (eager at 128 requests was 42% slower).
+        os.environ.setdefault("GRASS_MAX_VERIFY_KV", str(320 * 1024))
+        os.environ.setdefault("GRASS_GRAPH_SIZES", step_graph_sizes(args.batch, args.stride))
 
     from serve.request.request import Request
     from serve.run import run_inference
@@ -257,6 +305,8 @@ def main() -> None:
     summary = {
         "name": name, **const, "batch_policy": args.batch_policy, "model": MODEL, "num_requests": len(reqs), "ignore_eos": ignore_eos,
         "engine_arguments": config, "host_kv_factor": os.environ.get("GRASS_HOST_KV_FACTOR", "1.5 (engine default)"),
+        "max_verify_kv": os.environ.get("GRASS_MAX_VERIFY_KV", "262144 (engine default)"),
+        "extra_graph_sizes": os.environ.get("GRASS_GRAPH_SIZES", ""),
         "wall_seconds_with_startup": round(wall, 2), "slurm_job": os.environ.get("SLURM_JOB_ID"),
         "node": os.environ.get("SLURMD_NODENAME"), "grass_commit": git_head(HERE),
         "engine_commit": git_head(Path(os.environ.get("GRASS_ENGINE_SRC", "."))),
@@ -267,6 +317,15 @@ def main() -> None:
         "first_stop": [first_stop(o["output_token_ids"], stop_ids) for o in outputs],
         **workload,
     }
+    try:   # per-request acceptance; needs the engine's GRASS counters, skipped quietly without them
+        import numpy as np
+        spec_summary, spec_arrays = spec_record(outputs)
+        if spec_arrays:
+            args.results.mkdir(parents=True, exist_ok=True)
+            np.savez_compressed(args.results / f"{name}-spec.npz", **spec_arrays)
+            summary.update(spec_summary)
+    except Exception as e:   # never lose the run over the extra record
+        summary["spec_record_error"] = f"{type(e).__name__}: {e}"
     if not log_path.exists():
         summary["reduction_error"] = "the engine wrote no iteration log; see its messages above"
     else:
