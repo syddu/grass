@@ -22,9 +22,14 @@
 # .json exists is skipped, so a requeued or resubmitted job continues where it stopped. Jobs that
 # run at the same time must not contain the same run: give them different GRASS_STRIDES or
 # different GRASS_REPLAY_ARMS. GRASS_TAG=<word> writes to <gpu>-<word> instead.
-# GRASS_BATCH_POLICY=naive makes the engine put every new request in the most-loaded phase of the
-# speculation cycle, so requests draft, verify and wait in the same iterations (default greedy: the
-# least-loaded phase, a mix in every iteration). Such runs get "-naive" in their name.
+# GRASS_SET may name both, "grid replay": the job then does one after the other.
+# GRASS_BATCH_POLICY picks how the engine assigns the phase of the speculation cycle; runs with
+# another value than the default get it in their name ("-step", "-naive").
+#   greedy (default)  a new request gets the least-loaded phase: a mix of drafts, verifies and
+#                     waits in every iteration, also when requests start together
+#   step              all requests in one phase, new and restored ones (engine fork, step_policy.py)
+#   naive             the engine's own "most-loaded phase": about 5 of 8 new requests end up in
+#                     step with draft length 6, restored requests keep the phase they left with
 # What each run measures is described at the top of profile_engine.py.
 set -euo pipefail
 repo="$(cd "$SLURM_SUBMIT_DIR/../.." && pwd)"
@@ -72,7 +77,8 @@ shakedown --mode pillar --stride 6 || { echo "== SHAKEDOWN FAILED: speculation";
 echo "== SHAKEDOWN OK"
 
 status=0
-case "${GRASS_SET:-grid}" in
+for set in ${GRASS_SET:-grid}; do
+case "$set" in
   grid)
     for k in ${GRASS_STRIDES:-0 2 4 6 8 10}; do
       for b in ${GRASS_BATCHES:-1 4 16 32 48 64 96 128}; do
@@ -93,8 +99,9 @@ case "${GRASS_SET:-grid}" in
       run replay "${mode[@]}" --batch 128 --lengths "$lengths" --batch-id "$bid" --length-table "$table" \
         || { echo "== RUN FAILED: replay $arm"; status=4; }
     done ;;
-  *) echo "GRASS_SET must be grid or replay" >&2; exit 2 ;;
+  *) echo "GRASS_SET must be grid, replay or both" >&2; exit 2 ;;
 esac
+done
 
 # --- first look at the fit, printed only (the committed fit is made from the same files later) -------
 python "$SLURM_SUBMIT_DIR/fit_engine_cost.py" "$results" --gpu "$GRASS_GPU_TAG" \

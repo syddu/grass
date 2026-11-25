@@ -47,6 +47,7 @@ def test_run_names_are_distinct_and_sortable():
     assert PE.run_name(args(batch_policy="greedy")) == "grid-b032-k06"
     assert PE.run_name(args(batch_policy="naive", batch=128)) == "grid-b128-k06-naive"
     assert PE.run_name(args(kind="replay", batch_policy="naive")) == "replay-b00-forced-k06-naive"
+    assert PE.run_name(args(kind="replay", batch_policy="step")) == "replay-b00-forced-k06-step"
     assert PE.run_name(args(mode="full", stride=0, batch_policy="naive")) == "grid-b032-full"
 
 

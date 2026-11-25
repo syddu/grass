@@ -175,12 +175,14 @@ def main() -> None:
     ap.add_argument("--lengths", choices=["forced", "natural"], default="forced", help="replay only")
     ap.add_argument("--length-table", type=Path, default=HERE / "results" / "lengths" / "profiling-batch00.csv")
     ap.add_argument("--prompts", type=Path, default=HERE / "prompts")
-    ap.add_argument("--batch-policy", choices=["greedy", "naive", "random"],
+    ap.add_argument("--batch-policy", choices=["greedy", "naive", "random", "step"],
                     default=os.environ.get("GRASS_BATCH_POLICY", "greedy"),
-                    help="the engine's phase assignment for a new request. greedy (the engine's default and the "
-                         "paper's scheduler): the least-loaded phase, so every iteration has a mix of draft and "
-                         "verify steps. naive: the most-loaded phase, so requests draft, verify and wait in the "
-                         "same iterations. A request restored from host memory restarts at phase 0 under either.")
+                    help="how the engine assigns the phase of the speculation cycle. greedy (the default and the "
+                         "paper's scheduler): a new request gets the least-loaded phase, so every iteration has a "
+                         "mix of draft and verify steps. step (engine fork, step_policy.py): all requests in one "
+                         "phase, new and restored ones. naive (the engine's own): the most-loaded phase for a new "
+                         "request, which leaves about 3 of 8 out of step at draft length 6. Runs with another "
+                         "value than greedy carry it in their name")
     ap.add_argument("--mem-fraction", type=float, default=float(os.environ.get("GRASS_MEM_FRACTION", "0.9")))
     ap.add_argument("--gpu", default=os.environ.get("GRASS_GPU_TAG", "unknown"))
     ap.add_argument("--scratch", type=Path, required=True, help="directory for iteration logs and engine output")
