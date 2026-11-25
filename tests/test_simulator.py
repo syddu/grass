@@ -372,3 +372,19 @@ def test_aligned_cycles_share_draft_verify_and_wait_iterations():
     assert no_pass(held) >= held.iterations // (k + 2) - 2
     # nobody waits longer than one cycle per start, so the run is at most a few cycles longer
     assert held.iterations <= free.iterations + 6 * (k + 2)
+
+
+def test_restored_requests_keep_their_phase_when_only_new_ones_are_aligned():
+    # align_restored=False is the engine's "naive" phase assignment: new requests join the common
+    # phase, a restored request continues from the phase it was paused in. With pauses in the run,
+    # some iterations then mix drafts and verifies, fewer than without any alignment.
+    lengths, prompts, k = [600] * 10, [10] * 10, 4
+    policy = lambda: P.ComposedPolicy("k", P.admit_group_order, P.pause_smallest_kv, P.make_fixed_k(k))
+
+    def go(**kw):
+        r = simulate(prompts, lengths, list(range(10)), policy(), cfg(limit=10, kv_budget=4096, **kw), log=True)
+        assert r.tokens == 6000 and r.restores > 0
+        return sum(1 for x in r.iterlog if x["n_draft"] and x["n_verify"])
+
+    free, both, new_only = go(), go(align_cycles=True), go(align_cycles=True, align_restored=False)
+    assert both == 0 < new_only < free

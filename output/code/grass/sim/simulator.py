@@ -147,6 +147,10 @@ class SimConfig:
     # the same iterations, and the wait iteration needs no forward pass. The engine as shipped does
     # not do this: requests keep the phase they were admitted or restored with.
     align_cycles: bool = False
+    # With align_cycles: whether a restored request is brought back in step as well. False is the
+    # engine's "naive" phase assignment: a new request joins the phase most requests are in, a
+    # restored one continues from the phase it was paused in.
+    align_restored: bool = True
     seed: int = 0
     max_iterations: int = 5_000_000
 
@@ -289,13 +293,14 @@ def simulate(prompt_tokens: Sequence[int], lengths: Sequence[int], groups: Seque
             phase[idx] = 0
 
     def align(r: int) -> None:
-        """Make ``r`` wait until its phase equals that of a running request with the same draft length."""
+        """Make ``r`` wait until its phase is the one most running requests of its draft length are in."""
         if not cfg.align_cycles or k_cur[r] == 0:
             return
         same = np.flatnonzero((status == RUNNING) & (k_cur == k_cur[r]) & (hold == 0))
         same = same[same != r]
         if len(same):
-            hold[r] = (phase[r] - phase[same[0]]) % (k_cur[r] + 1 + cfg.verify_wait)
+            target = int(np.bincount(phase[same]).argmax())     # the phase most of them are in
+            hold[r] = (phase[r] - target) % (k_cur[r] + 1 + cfg.verify_wait)
 
     while np.any(status != FINISHED):
         if it >= cfg.max_iterations:
@@ -370,7 +375,9 @@ def simulate(prompt_tokens: Sequence[int], lengths: Sequence[int], groups: Seque
                 restored[r] += chunk; moved += chunk; avail -= chunk
                 if restored[r] == total:
                     status[r] = RUNNING; partial = None; last_restored[r] = it; n_res += 1; n_active += 1
-                    hold[r] = 0; align(r)
+                    hold[r] = 0
+                    if cfg.align_restored:
+                        align(r)
             if partial is None and not pause_stack and not np.any(status == PREFILL) and n_active < slots:
                 if len(queued):
                     q = int(policy.admit(view(), queued))
