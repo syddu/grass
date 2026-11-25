@@ -42,6 +42,12 @@ def test_run_names_are_distinct_and_sortable():
     assert PE.run_name(args(tokens=512, batch=16)) == "grid-b016-k06-t512"
     assert PE.run_name(args(kind="replay", batch=128)) == "replay-b00-forced-k06"
     assert PE.run_name(args(kind="replay", mode="full", lengths="natural")) == "replay-b00-natural-full"
+    # the engine's default phase assignment keeps the old names; another one is part of the name,
+    # except for plain decoding, which has no phases
+    assert PE.run_name(args(batch_policy="greedy")) == "grid-b032-k06"
+    assert PE.run_name(args(batch_policy="naive", batch=128)) == "grid-b128-k06-naive"
+    assert PE.run_name(args(kind="replay", batch_policy="naive")) == "replay-b00-forced-k06-naive"
+    assert PE.run_name(args(mode="full", stride=0, batch_policy="naive")) == "grid-b032-full"
 
 
 def test_grid_tokens_keep_all_contexts_inside_the_budget():
