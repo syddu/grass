@@ -142,6 +142,11 @@ class SimConfig:
     # Engine cost form. When set it replaces cost, verify_read_factor and transfer_s_per_token.
     engine: Optional[IterCost] = None
     host_budget: int = 0             # KV tokens the host store holds for paused requests; 0 = no limit
+    # A request that starts or resumes speculating waits until its cycle is in step with the running
+    # requests of the same draft length (at most one cycle). Then all of them draft, verify and wait in
+    # the same iterations, and the wait iteration needs no forward pass. The engine as shipped does
+    # not do this: requests keep the phase they were admitted or restored with.
+    align_cycles: bool = False
     seed: int = 0
     max_iterations: int = 5_000_000
 
@@ -241,6 +246,7 @@ def simulate(prompt_tokens: Sequence[int], lengths: Sequence[int], groups: Seque
     gen = np.zeros(n, dtype=np.int64)
     k_cur = np.zeros(n, dtype=np.int64)
     phase = np.zeros(n, dtype=np.int64)       # iterations done in the current cycle
+    hold = np.zeros(n, dtype=np.int64)        # iterations a running request still waits (align_cycles)
     restored = np.zeros(n, dtype=np.int64)    # KV tokens a paused or restoring request has on the GPU
     cycles = np.zeros(n, dtype=np.int64)
     drafted = np.zeros(n, dtype=np.int64)
@@ -281,6 +287,15 @@ def simulate(prompt_tokens: Sequence[int], lengths: Sequence[int], groups: Seque
                 raise ValueError("policy returned an invalid draft length")
             k_cur[idx] = k
             phase[idx] = 0
+
+    def align(r: int) -> None:
+        """Make ``r`` wait until its phase equals that of a running request with the same draft length."""
+        if not cfg.align_cycles or k_cur[r] == 0:
+            return
+        same = np.flatnonzero((status == RUNNING) & (k_cur == k_cur[r]) & (hold == 0))
+        same = same[same != r]
+        if len(same):
+            hold[r] = (phase[r] - phase[same[0]]) % (k_cur[r] + 1 + cfg.verify_wait)
 
     while np.any(status != FINISHED):
         if it >= cfg.max_iterations:
@@ -355,6 +370,7 @@ def simulate(prompt_tokens: Sequence[int], lengths: Sequence[int], groups: Seque
                 restored[r] += chunk; moved += chunk; avail -= chunk
                 if restored[r] == total:
                     status[r] = RUNNING; partial = None; last_restored[r] = it; n_res += 1; n_active += 1
+                    hold[r] = 0; align(r)
             if partial is None and not pause_stack and not np.any(status == PREFILL) and n_active < slots:
                 if len(queued):
                     q = int(policy.admit(view(), queued))
@@ -365,7 +381,7 @@ def simulate(prompt_tokens: Sequence[int], lengths: Sequence[int], groups: Seque
 
         # ---- forward pass ------------------------------------------------------------------------
         pre = status == PREFILL
-        run = status == RUNNING
+        run = (status == RUNNING) & (hold == 0)
         dense = run & (k_cur == 0)
         draft = run & (k_cur > 0) & (phase < k_cur)
         verify = run & (k_cur > 0) & (phase == k_cur)
@@ -401,6 +417,7 @@ def simulate(prompt_tokens: Sequence[int], lengths: Sequence[int], groups: Seque
         gen[dense] += 1
         committed += int(dense.sum())
         phase[draft | verify | wait] += 1
+        hold[(status == RUNNING) & (hold > 0)] -= 1
         commit = run & (k_cur > 0) & (phase == k_cur + 1 + cfg.verify_wait)
         ci = np.flatnonzero(commit)
         if len(ci):
@@ -438,6 +455,9 @@ def simulate(prompt_tokens: Sequence[int], lengths: Sequence[int], groups: Seque
         starting = np.flatnonzero((status == RUNNING) & ((done_prefill) | commit | dense) & ~fin)
         it += 1
         start_cycles(starting)
+        if cfg.align_cycles:
+            for r in starting[(done_prefill | dense)[starting]]:    # first cycle, or first after plain decoding
+                align(int(r))
         if cfg.aimd:
             u = used_after / budget if budget else 0.0
             c = cfg.aimd.update(c, u, len(pause_stack) + int(partial is not None and status[partial] == RESTORING))

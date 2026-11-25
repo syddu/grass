@@ -348,3 +348,27 @@ def test_kv_moves_out_in_chunks_only_until_the_iteration_fits():
     assert r.offloads == 1 and r.restores == 1    # one victim, moved out gradually and brought back once
     assert r.kv_tokens_moved == moved.sum() and r.kv_tokens_moved % 2 == 0     # all that went out came back
     assert r.peak_host_used == r.kv_tokens_moved // 2 < 200
+
+
+def test_aligned_cycles_share_draft_verify_and_wait_iterations():
+    # Requests are admitted one per iteration, so without alignment their cycles are out of step and
+    # every iteration has a forward pass. With align_cycles a request waits (less than one cycle)
+    # until it is in step: drafts and verifies never share an iteration, and the wait iteration of a
+    # cycle has no forward pass. The tokens produced are the same.
+    lengths, prompts, k = [300] * 6, [10] * 6, 4
+    policy = lambda: P.ComposedPolicy("k", P.admit_group_order, P.pause_smallest_kv, P.make_fixed_k(k))
+    free = simulate(prompts, lengths, list(range(6)), policy(), cfg(limit=6), log=True)
+    held = simulate(prompts, lengths, list(range(6)), policy(), cfg(limit=6, align_cycles=True), log=True)
+    assert free.tokens == held.tokens == 1800
+
+    def mixed(r):
+        return sum(1 for x in r.iterlog if x["n_draft"] and x["n_verify"])
+
+    def no_pass(r):
+        return sum(1 for x in r.iterlog if x["query_tokens"] == 0)
+
+    assert mixed(free) > 50 and no_pass(free) <= 2      # only when a single request is left
+    assert mixed(held) == 0
+    assert no_pass(held) >= held.iterations // (k + 2) - 2
+    # nobody waits longer than one cycle per start, so the run is at most a few cycles longer
+    assert held.iterations <= free.iterations + 6 * (k + 2)
