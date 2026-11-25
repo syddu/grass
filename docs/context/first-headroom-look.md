@@ -216,24 +216,58 @@ This is a prediction of a cost model, not a result, and it rests on three things
 
 The default runs cannot show whether this holds, synchronized batches included. The engine admits one request per iteration and its default phase assignment (`batch_policy="greedy"`) gives each new request the least-loaded phase, so a batch whose requests start together is as mixed as a replay: the 16-request test run at draft length 6 had a forward pass in 680 of 681 iterations (job 30395771). The engine has a second assignment, `batch_policy="naive"`, which puts a new request in the phase most requests are in. A restored request keeps the phase it was paused in under both (`serve/scheduler/spec_scheduler.py`, `add_request`).
 
-So the measurement needs runs with the switch on. `profile_engine.py` takes `--batch-policy` (`GRASS_BATCH_POLICY=naive` for the Slurm job; such runs carry `-naive` in their name), and three short jobs were handed to Sydney on 2026-11-24 evening, results in `results/engine_timing/l40s-step/`: the grid at 16, 64 and 128 requests and draft length 6 under both assignments, and the replay of batch 0 with forced lengths under `naive`. Predictions written before the runs are read (`results/step_prediction_l40s.json`, made by `predict_step.py` with the fit on the replays):
+`naive` does not put a batch in step either. With asynchronous CPU scheduling a cycle has k + 2 iterations (k drafts, verify, wait), and a new request spends one iteration on its prompt before its first draft. The index `naive` gives it matches the common phase only when that phase is one of the first k - 1 draft steps. Admitted while the others are at their last draft, their verify or their wait, it ends up one to three steps ahead and stays there, since all cycles have the same length. At draft length 6 that is 3 of every 8 admissions, so a batch settles into about three groups one step apart, and every iteration still has a forward pass.
 
-| Run, draft length 6 | greedy | naive | all in step |
+The engine fork therefore has a third assignment, `batch_policy="step"` (`serve/scheduler/step_policy.py`, fork commit 547005c):
+
+- A request at the start of a cycle takes the index of the phase most active requests are in, and runs a shortened cycle. This covers new requests and any request that got out of step.
+- If the others are verifying or waiting at that moment, it is set aside for the one or two iterations until they start drafting.
+- A restored request with drafts in flight waits, with its KV on the GPU, until the common phase is its own: at most one cycle.
+- When every active request waits for its verify result, nothing is offloaded in that iteration (the engine cannot offload a waiting request, and none of them allocates KV).
+
+The rules are tested against a copy of the scheduler's phase state machine (`tests/test_step_policy.py` in the fork: one phase after the first cycles, no iteration that mixes drafts and verifies, one iteration without a forward pass per cycle, waits of at most one cycle). The engine has not run them on a GPU yet.
+
+Runs, all on Sydney's account with tag `step` (`results/engine_timing/l40s-step/`), draft length 6: the grid at 16, 64 and 128 requests under `greedy`, `naive` and `step`, and the replay of batch 0 with forced lengths under `naive` and `step` (jobs 30419759, 30419760, 30419766 for `greedy` and `naive`; the `step` job was handed over later the same evening). `profile_engine.py --batch-policy`, or `GRASS_BATCH_POLICY` for the Slurm job, picks the assignment; runs with another value than `greedy` carry it in their name.
+
+Predictions written before any of these runs is read (`results/step_prediction_l40s.json`, made by `predict_step.py` with the fit on the replays):
+
+| Run, draft length 6 | greedy | new requests in step | all in step |
 |---|---|---|---|
-| Grid, 16 requests | 102.5 s | 94.8 s (-7.5%) | same as naive |
-| Grid, 64 requests | 66.8 s | 62.6 s (-6.3%) | same as naive |
-| Grid, 128 requests | 39.4 s | 36.5 s (-7.4%) | same as naive |
+| Grid, 16 requests | 102.5 s | 94.8 s (-7.5%) | same |
+| Grid, 64 requests | 66.8 s | 62.6 s (-6.3%) | same |
+| Grid, 128 requests | 39.4 s | 36.5 s (-7.4%) | same |
 | Replay of batch 0 | 585.2 s | 575.6 s (-1.6%) | 553.6 s (-5.4%) |
 
-- In the grid nothing is paused, so `naive` keeps every request in step and the grid measures the two unknown costs directly: the iteration without a forward pass with many requests active, and the verify pass above 640 query tokens (276 such passes at 128 requests, none at 16 and 64 apart from one).
-- In the replay about 400 requests are paused and restored, and each comes back in the phase it left with. The simulator setting that copies this (`align_restored=False`) keeps only a quarter of the gain. The full 5% needs restored requests brought back in step, which the engine does not do today; it is a small change to the scheduler and belongs to the engine work after G0 if the grid supports the idea.
-- If the grid under `naive` is slower than under `greedy`, SparseSpec's mixing is right on this card as well and the idea is dropped.
+- The file calls the middle column `naive`. It was written before the limits of the engine's `naive` were read from the code, and it describes new requests fully in step with restored ones left alone. No engine run does exactly that. The `step` runs are to be compared with the last column (in the grid nothing is paused, so the two columns agree). For the engine's `naive` the expectation, stated here before its results are read, is little or no gain in the grid: with three groups one step apart no iteration is free of a forward pass.
+- In the grid under `step` the two unknown costs are measured directly: the iteration without a forward pass with many requests active, and the verify pass above 640 query tokens (276 such passes at 128 requests, none at 16 and 64 apart from one). If those passes turn out slow, larger graphs can be captured (`captured_args` in `serve/model/graph_model.py`).
+- In the replay about 400 requests are paused and restored. Left in the phase they were paused in, they cost three quarters of the gain in the simulator (`align_restored=False`); `step` brings them back.
+- If the grid under `step` is slower than under `greedy`, SparseSpec's mixing is right on this card as well and the idea is dropped.
 - A cost model fitted on runs in step must not be applied to mixed batches without mixed runs in the fit, and the other way round.
+
+## Other workload shapes
+
+Whether another workload would leave a scheduler more to gain, before anyone generates traces for it (`shape_sweep.py`, `results/shape_sweep_r1.txt`). The lengths of profiling batches 0 to 4 under the 16K cap are multiplied by a factor and capped at 8,192; engine, pool and limit are those of R1, costs measured. Reduction against A1, mean over the 5 batches:
+
+| Lengths | At cap | Mean | A1 | Pauses | A1 above bound | F2 | F2a | Seer | True lengths | A1 in step | True lengths in step |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| x 1 (R1) | 49% | 6,486 | 621 s | 301 | 9.3% | +1.7% | +0.2% | -0.9% | +3.4% | +4.9% | +8.2% |
+| x 0.75 | 34% | 5,704 | 525 s | 278 | 10.9% | +1.3% | +0.4% | +0.5% | +4.4% | +5.2% | +9.3% |
+| x 0.5 | 17% | 4,462 | 378 s | 123 | 13.8% | +0.1% | -0.5% | -0.2% | +5.5% | +5.7% | +10.6% |
+| x 0.37 | 0% | 3,302 | 241 s | 37 | 17.5% | -1.2% | +0.9% | -0.5% | +7.4% | +6.2% | +13.2% |
+| x 0.25 | 0% | 2,231 | 140 s | 0 | 15.7% | -1.6% | +1.4% | +0.1% | +9.4% | +6.8% | +15.5% |
+| x 0.25, 2 groups full length | 6% | 2,490 | 187 s | 0 | 6.6% | -4.2% | -2.7% | -2.4% | +5.1% | +6.6% | +11.3% |
+| x 0.25, 4 groups full length | 12% | 2,761 | 219 s | 0 | 9.2% | -2.1% | +0.4% | +0.6% | +7.2% | +6.1% | +12.9% |
+
+- Shorter rollouts relative to GPU memory leave more for a scheduler: the baseline's distance to the lower bound grows from 9% to 14 to 18%, and the order with true lengths gains 5.5 to 9.4% in place of 3.4%. A higher cap goes the other way (R1-16K above).
+- No realistic predictor collects it. F2, F2a and Seer's estimate stay between -4.2% and +1.7% in every shape, and single batches spread over several points in both directions. The group-aware model is 2 to 3 points better than the group-blind one where rollouts are short, the first sign of H3's direction, but it ends near +1%.
+- A reading that fits, not tested: the gain with true lengths comes from starting the long rollouts in the first wave, and at that moment no prompt has produced a sample. What the group-aware model learns from siblings arrives after the first 128 requests are running. A prior per prompt that exists before the batch starts would be needed, for example the lengths the same prompt had at an earlier training step.
+- With lengths at a quarter nothing is paused and the 128-slot limit is what binds. A baseline that raised the limit would have nothing left to order, so the gains in that row belong to the fixed limit as much as to the workload.
+- Cycles in step gain 5 to 7% in every shape, and 8 to 15% together with true lengths. The two add up.
 
 ## What it means for the plan
 
 - The simulator can be trusted for iteration counts and for the shape of a run, and with the fitted costs for the time of the two configurations that were measured. Costs at other draft lengths and in step are still to be measured (timing grid, replays at draft lengths 2, 4, 8, 10).
 - A 5% gain is not reachable by scheduling in any regime: the planned GRASS-J gains nothing in R1 and 2.4% in R2, the best variant 2.1 to 2.6%, and true lengths would give 3 to 4.7%. Premise P0 (A1 at least 10% above the lower bound) fails in every regime (9.6%, 7.7%, 7.3%, 0.1%). On these numbers Sydney replaced the 5% threshold of H1 on 2026-11-24 by a speedup whose interval excludes 0, at no more than 1% scheduling overhead and within the engine's memory (plan, section 1).
 - H3 (group information helps) and H4 (jointness) have no support in the simulator in any regime.
-- What holds up: one waiting order with early admission (F2) is worth about 2% in R1 and R1-16K, per-batch draft control 1.5 to 2%, and both are simple. Keeping cycles in step would be worth more than both if the runs with the engine's other phase assignment confirm it.
+- What holds up: one waiting order with early admission (F2) is worth about 2% in R1 and R1-16K, per-batch draft control 1.5 to 2%, and both are simple. Keeping cycles in step would be worth more than both if the runs under `batch_policy="step"` confirm it, and it holds across workload shapes in the simulator (5 to 7%).
 - Gate G0 on Mon Nov 30 has to decide what the project claims. The options the evidence leaves: (a) fallback F3 as planned, a measured decomposition of where a rollout's time goes in this engine with the lower bound, the tail mechanism and the negative result for group-aware scheduling, plus the small gains of F2 and per-batch draft control; (b) the same with cycles in step as the main intervention, if those runs support it. Which variant A12 is, and whether (b) counts as a minor change to the proposal, is Sydney's call at the gate. Under the new H1 the variant has to be one that gains on every profiling batch: F2 with draft control does in R1 (1.2 to 3.3% across the 10 batches), the planned GRASS-J does not.
