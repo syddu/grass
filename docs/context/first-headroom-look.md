@@ -146,7 +146,17 @@ So the time a scheduler can recover in R1 is the tail, and the tail is set by wh
 - A verify step with draft length 6 costs 1.4 passes over the request's cache (1 + 6 x 0.073), between the two cases bracketed before the run (1 and 7).
 - Moving KV costs a ninth of the guessed 11.5 µs per token: transfers are about 2 s of a 585 s run and do not matter for the comparison of schedulers.
 - The fixed part of a forward pass is a third of the speculative run (194 of 585 s), padding of query tokens to the captured graph sizes another 19 s.
-- Limits of this fit: all four runs are the same batch, at draft length 6 or plain decoding. How cost changes with draft length is extrapolated until the timing grid and the replays at draft lengths 2, 4, 8 and 10 exist, so everything below that depends on draft length (A2, A9, A10 and the `d` variants) is provisional under either cost model. Replays of batches 7 and 8 and a repeat of batch 0 are queued as a held-out check; the predictions for them were committed first (`results/replay_prediction_l40s_b07.json`, `..._b08.json`: 577 s and 656 s at draft length 6, 1,068 s and 1,251 s plain).
+- Limits of this fit: all four runs are the same batch, at draft length 6 or plain decoding. How cost changes with draft length is extrapolated until the timing grid and the replays at draft lengths 2, 4, 8 and 10 exist, so everything below that depends on draft length (A2, A9, A10 and the `d` variants) is provisional under either cost model. The check on other batches follows.
+- Held-out check (jobs 30395762, 30395765, 30395771; predictions committed first in `results/replay_prediction_l40s_b07.json` and `..._b08.json`). The fit was made on batch 0 only and predicts the replays of batches 7 and 8 within 0.7% in time:
+
+| Replay, forced lengths | Predicted | Measured | Iterations predicted | measured |
+|---|---|---|---|---|
+| Batch 7, draft length 6 | 577.1 s | 573.3 s | 34,534 | 33,619 |
+| Batch 7, plain | 1,067.6 s | 1,067.9 s | 24,834 | 24,840 |
+| Batch 8, draft length 6 | 655.8 s | 659.9 s | 37,608 | 37,819 |
+| Batch 8, plain | 1,250.6 s | 1,250.5 s | 26,915 | 26,931 |
+
+- Run-to-run noise: the repeat of batch 0 on another node took 587.8 s at draft length 6 and 1,105.3 s plain against 585.3 s and 1,105.2 s (+0.4% and +0.01%; iterations 33,730 against 33,041 with speculation, identical when plain). Differences between arms below about half a percent on a single batch are inside this noise.
 
 ## Every arm on ten profiling batches
 
@@ -203,12 +213,26 @@ This is a prediction of a cost model, not a result, and it rests on three things
 - With 128 requests in step a verify pass has 896 query tokens. The engine has captured graphs up to 640 tokens and runs larger passes without one, at a cost no run has measured yet. Larger graphs can be captured.
 - The cost per query token is fitted on passes of at most 640 tokens. Above that the GPU may be slower per token, which is SparseSpec's argument.
 
-The timing grid decides it without new code: its batches start together, so they run in step, and the replays are mixed. If the grid at 128 requests and draft length 6 is cheaper per token than the replay model predicts for a mixed batch, the lever is real; if it is dearer, SparseSpec's mixing is right on this card as well and the idea is dropped. It also means a cost model fitted on the grid alone would describe batches in step and must not be applied to mixed batches without the replays in the fit.
+The default runs cannot show whether this holds, synchronized batches included. The engine admits one request per iteration and its default phase assignment (`batch_policy="greedy"`) gives each new request the least-loaded phase, so a batch whose requests start together is as mixed as a replay: the 16-request test run at draft length 6 had a forward pass in 680 of 681 iterations (job 30395771). The engine has a second assignment, `batch_policy="naive"`, which puts a new request in the phase most requests are in. A restored request keeps the phase it was paused in under both (`serve/scheduler/spec_scheduler.py`, `add_request`).
+
+So the measurement needs runs with the switch on. `profile_engine.py` takes `--batch-policy` (`GRASS_BATCH_POLICY=naive` for the Slurm job; such runs carry `-naive` in their name), and three short jobs were handed to Sydney on 2026-11-24 evening, results in `results/engine_timing/l40s-step/`: the grid at 16, 64 and 128 requests and draft length 6 under both assignments, and the replay of batch 0 with forced lengths under `naive`. Predictions written before the runs are read (`results/step_prediction_l40s.json`, made by `predict_step.py` with the fit on the replays):
+
+| Run, draft length 6 | greedy | naive | all in step |
+|---|---|---|---|
+| Grid, 16 requests | 102.5 s | 94.8 s (-7.5%) | same as naive |
+| Grid, 64 requests | 66.8 s | 62.6 s (-6.3%) | same as naive |
+| Grid, 128 requests | 39.4 s | 36.5 s (-7.4%) | same as naive |
+| Replay of batch 0 | 585.2 s | 575.6 s (-1.6%) | 553.6 s (-5.4%) |
+
+- In the grid nothing is paused, so `naive` keeps every request in step and the grid measures the two unknown costs directly: the iteration without a forward pass with many requests active, and the verify pass above 640 query tokens (276 such passes at 128 requests, none at 16 and 64 apart from one).
+- In the replay about 400 requests are paused and restored, and each comes back in the phase it left with. The simulator setting that copies this (`align_restored=False`) keeps only a quarter of the gain. The full 5% needs restored requests brought back in step, which the engine does not do today; it is a small change to the scheduler and belongs to the engine work after G0 if the grid supports the idea.
+- If the grid under `naive` is slower than under `greedy`, SparseSpec's mixing is right on this card as well and the idea is dropped.
+- A cost model fitted on runs in step must not be applied to mixed batches without mixed runs in the fit, and the other way round.
 
 ## What it means for the plan
 
 - The simulator can be trusted for iteration counts and for the shape of a run, and with the fitted costs for the time of the two configurations that were measured. Costs at other draft lengths and in step are still to be measured (timing grid, replays at draft lengths 2, 4, 8, 10).
 - A 5% gain is not reachable by scheduling in any regime: the planned GRASS-J gains nothing in R1 and 2.4% in R2, the best variant 2.1 to 2.6%, and true lengths would give 3 to 4.7%. Premise P0 (A1 at least 10% above the lower bound) fails in every regime (9.6%, 7.7%, 7.3%, 0.1%). On these numbers Sydney replaced the 5% threshold of H1 on 2026-11-24 by a speedup whose interval excludes 0, at no more than 1% scheduling overhead and within the engine's memory (plan, section 1).
 - H3 (group information helps) and H4 (jointness) have no support in the simulator in any regime.
-- What holds up: one waiting order with early admission (F2) is worth about 2% in R1 and R1-16K, per-batch draft control 1.5 to 2%, and both are simple. Keeping cycles in step would be worth more than both if the grid confirms it.
-- Gate G0 on Mon Nov 30 has to decide what the project claims. The options the evidence leaves: (a) fallback F3 as planned, a measured decomposition of where a rollout's time goes in this engine with the lower bound, the tail mechanism and the negative result for group-aware scheduling, plus the small gains of F2 and per-batch draft control; (b) the same with cycles in step as the main intervention, if the grid supports it. Which variant A12 is, and whether (b) counts as a minor change to the proposal, is Sydney's call at the gate. Under the new H1 the variant has to be one that gains on every profiling batch: F2 with draft control does in R1 (1.2 to 3.3% across the 10 batches), the planned GRASS-J does not.
+- What holds up: one waiting order with early admission (F2) is worth about 2% in R1 and R1-16K, per-batch draft control 1.5 to 2%, and both are simple. Keeping cycles in step would be worth more than both if the runs with the engine's other phase assignment confirm it.
+- Gate G0 on Mon Nov 30 has to decide what the project claims. The options the evidence leaves: (a) fallback F3 as planned, a measured decomposition of where a rollout's time goes in this engine with the lower bound, the tail mechanism and the negative result for group-aware scheduling, plus the small gains of F2 and per-batch draft control; (b) the same with cycles in step as the main intervention, if those runs support it. Which variant A12 is, and whether (b) counts as a minor change to the proposal, is Sydney's call at the gate. Under the new H1 the variant has to be one that gains on every profiling batch: F2 with draft control does in R1 (1.2 to 3.3% across the 10 batches), the planned GRASS-J does not.
