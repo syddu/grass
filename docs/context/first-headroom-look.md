@@ -2,7 +2,7 @@
 title: "First look at headroom: what scheduling and draft length can gain in R1"
 type: synthesis
 created: 2026-11-24
-updated: 2026-11-24
+updated: 2026-11-25
 tags: [headroom, simulator, cost-model, gate-g0, premise-check]
 sources:
   - "[[he-2026-s3r]]"
@@ -259,6 +259,38 @@ Results under `greedy` and the engine's `naive` (jobs 30419759, 30419760, 304197
 - It does not hold for uneven iterations. The same fit is short for every `naive` run: -2.3%, -1.8% and -3.8% in the grid (16, 64, 128 requests) and -2.2% in the replay, although `naive` executes fewer padded query tokens than `greedy` at 128 requests (559K against 578K). Under `naive` most verify steps fall into one iteration of the cycle (about 560 query tokens at 128 requests) and the other iterations are light, and the time goes into the forward passes (34.6 s against 32.2 s). So a large pass costs more than the linear model says, about 0.6 ms per iteration at 128 requests. This is the assumption the in-step prediction rests on, and it is SparseSpec's argument for mixing.
 - Expectation for the `step` runs, written before they are read: the gain will be below the committed prediction, most clearly at 128 requests, where the verify pass has 896 query tokens and no captured graph, and it may be negative there. At 16 and 64 requests the passes stay within the captured sizes and the skipped pass per cycle should still show.
 
+Results under `step` (job 30445135, engine 547005c, `results/engine_timing/l40s-step/*-step.*`), read on 2026-11-25:
+
+| Run, draft length 6 | greedy | step, predicted | step, measured | against greedy | iterations with a forward pass |
+|---|---|---|---|---|---|
+| Grid, 16 requests | 105.6 s | 94.8 s (-7.5%) | 101.0 s | -4.4% | 10,622 of 12,137 |
+| Grid, 64 requests | 71.4 s | 62.6 s (-6.3%) | 67.5 s | -5.5% | 4,792 of 5,465 |
+| Grid, 128 requests | 39.2 s | 36.5 s (-7.4%) | 55.5 s | +42% | 2,373 of 2,689 |
+| Replay of batch 0 | 585.3 s | 553.6 s (-5.4%) | failed at iteration ~2,600 | | |
+
+- The policy does what it was written for: one iteration in eight has no forward pass, as in the rules' tests.
+- At 16 and 64 requests, where every pass fits a captured graph, keeping cycles in step is 4.4% and 5.5% faster than the engine's mixing, against 7.5% and 6.3% predicted. The direction holds and SparseSpec's mixing loses on this card at these sizes; the size is below the prediction, as expected before the results were read.
+- At 128 requests the verify pass has 896 query tokens and runs without a CUDA graph (`q_eager` 223,866 tokens). Forward passes take 43.5 s against 32.2 s under `greedy`. This is the cost of the eager path, not of being in step; the run says nothing yet about 896-token passes inside a graph.
+- The replay died with "CUDA error: an illegal memory access" at about iteration 2,600, with 128 requests active, the KV pool 86% full and nothing offloaded yet. Cause, read from the engine source: the attention kernel writes the scores of all verifying requests into a buffer of 256K tokens per KV head (`MAX_TOTAL_VERIFY_KV_LEN` in `serve/request/kv_cache_ptr/pillar.py`). Under mixing about an eighth of the batch verifies at once; in step all of it does, and 128 contexts of about 2,050 tokens pass 262,144 at that point (86% of the 302,858-token pool is 260K). The Python check is an assert, removed by `PYTHONOPTIMIZE=1`. In the grid at 128 requests the contexts stay below 1,810 tokens (232K), so it ran.
+- Fix in the fork (5ef31c5, branch `claude/project-thread-8w8zfk`, not yet run): the buffer size can be set (`GRASS_MAX_VERIFY_KV`, 320K for runs in step, above the whole pool), a clear error replaces the stripped assert, the kernel's compiled name includes the size, and extra graph sizes can be captured (`GRASS_GRAPH_SIZES`, 704 to 896 for 128 requests in step). `profile_engine.py` sets both for `batch_policy="step"`.
+- Still open, and what the next run measures: the grid at 128 requests and the replay in step with those graphs. If the 128-request grid is still slower than `greedy` with graphs, large passes cost more than the linear model and in step only pays below about 100 active requests.
+
+## Acceptance differs between requests
+
+In a grid run every request decodes the same number of tokens and all start together, so the iteration a request finishes in is set by its tokens per cycle alone (`acceptance_spread.py`, `results/acceptance_spread_l40s.txt`; finish iterations from the window tables, resolution 64 iterations):
+
+| Run, k=6 | Last finish / median, measured | Same, one acceptance rate (iid) | SD of tokens per cycle, measured | Same, iid |
+|---|---|---|---|---|
+| 16 requests, greedy / naive / step | 1.13 / 1.11 / 1.09 | 1.02 | 0.35 / 0.45 / 0.36 | 0.05 |
+| 64 requests, greedy / naive / step | 1.23 / 1.26 / 1.11 | 1.03 | 0.34 / 0.36 / 0.30 | 0.08 |
+| 128 requests, greedy / naive / step | 1.18 / 1.17 / 1.20 | 1.05 | 0.28 / 0.29 / 0.31 | 0.11 |
+
+- Tokens per cycle differ between requests 2.5 to 9 times more than cycle-to-cycle chance gives (SD ratio; largest in the long 16-request runs). The slowest request of a 64-request batch advances about 4.7 tokens per cycle, the median one 5.8. 20 to 23% of a grid run's time comes after its first request has finished.
+- It is not an artefact of decoding past a stop token: at 128 requests no request reached one (`first_stop` empty) and the spread is the same.
+- Acceptance also falls with position for every request, from about 0.98 of drafted tokens in the first 64 iterations to 0.75 to 0.8 later, as the sparse budget covers a smaller share of the context.
+- The simulator has the spread as an option (`SimConfig.acceptance_spread`: each request's survival curve raised to the power exp(spread x z), z normal; `acceptance_group_share` for the part shared within a GRPO group). A spread of 0.2 to 0.3 reproduces the grid runs' iterations and finish spread (`calibrate_acceptance_spread.py`, `results/acceptance_spread_calibration.txt`), which explains most of the 5 to 15% of iterations the predictions were short. In the replay of batch 0 it changes the mixed run by +0.2% (memory, not the slowest request, sets its length) and shrinks the in-step gain from 5.4% to 4.4% (one seed).
+- What is not known yet: whether a request's acceptance is stable over its life, whether its first cycles predict the rest, and whether the requests of one prompt share it. The fork records drafted and accepted tokens per request and cycle (9e09be2); `profile_engine.py` writes them to `<run>-spec.npz` and `acceptance_spread.py` reads them. If acceptance is stable and shared within a group, it is a handle for the draft-length half of the proposal (a per-request or per-group draft length; the engine has one global draft length today) and for ordering the last requests of a batch.
+
 ## Other workload shapes
 
 Whether another workload would leave a scheduler more to gain, before anyone generates traces for it (`shape_sweep.py`, `results/shape_sweep_r1.txt`). The lengths of profiling batches 0 to 4 under the 16K cap are multiplied by a factor and capped at 8,192; engine, pool and limit are those of R1, costs measured. Reduction against A1, mean over the 5 batches:
@@ -284,5 +316,5 @@ Whether another workload would leave a scheduler more to gain, before anyone gen
 - The simulator can be trusted for iteration counts and for the shape of a run, and with the fitted costs for the time of the two configurations that were measured. Costs at other draft lengths and in step are still to be measured (timing grid, replays at draft lengths 2, 4, 8, 10).
 - A 5% gain is not reachable by scheduling in any regime: the planned GRASS-J gains nothing in R1 and 2.4% in R2, the best variant 2.1 to 2.6%, and true lengths would give 3 to 4.7%. Premise P0 (A1 at least 10% above the lower bound) fails in every regime (9.6%, 7.7%, 7.3%, 0.1%). On these numbers Sydney replaced the 5% threshold of H1 on 2026-11-24 by a speedup whose interval excludes 0, at no more than 1% scheduling overhead and within the engine's memory (plan, section 1).
 - H3 (group information helps) and H4 (jointness) have no support in the simulator in any regime.
-- What holds up: one waiting order with early admission (F2) is worth about 2% in R1 and R1-16K, per-batch draft control 1.5 to 2%, and both are simple. Keeping cycles in step would be worth more than both if the runs under `batch_policy="step"` confirm it, and it holds across workload shapes in the simulator (5 to 7%).
+- What holds up: one waiting order with early admission (F2) is worth about 2% in R1 and R1-16K, per-batch draft control 1.5 to 2%, and both are simple. Keeping cycles in step is measured at 4.4% and 5.5% on synchronized batches of 16 and 64 requests (below the predicted 7.5% and 6.3%); at 128 requests and in the replay it is not measured yet, because the passes ran without a CUDA graph and the replay hit a buffer limit (both fixed in the fork, not yet run). In the simulator it holds across workload shapes (5 to 7%).
 - Gate G0 on Mon Nov 30 has to decide what the project claims. The options the evidence leaves: (a) fallback F3 as planned, a measured decomposition of where a rollout's time goes in this engine with the lower bound, the tail mechanism and the negative result for group-aware scheduling, plus the small gains of F2 and per-batch draft control; (b) the same with cycles in step as the main intervention, if those runs support it. Which variant A12 is, and whether (b) counts as a minor change to the proposal, is Sydney's call at the gate. Under the new H1 the variant has to be one that gains on every profiling batch: F2 with draft control does in R1 (1.2 to 3.3% across the 10 batches), the planned GRASS-J does not.
