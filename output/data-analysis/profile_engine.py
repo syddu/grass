@@ -27,6 +27,8 @@ What a run leaves behind:
   <scratch dir>/<name>/engine/          the engine's own summary and outputs
   <results dir>/<name>.csv              the iteration log reduced to windows of 64 iterations
   <results dir>/<name>.json             configuration, totals, per-request lengths, checks
+  <results dir>/<name>-spec.npz         drafted and accepted tokens per request and cycle (engine
+                                        fork with the GRASS counters only; see ``spec_record``)
 The last two are small and are committed. A run whose ``.json`` exists is skipped, so a requeued
 job continues where it stopped.
 
@@ -132,6 +134,38 @@ def first_stop(token_ids: list[int], stop_ids: set[int]) -> int | None:
         if t in stop_ids:
             return i + 1
     return None
+
+
+def spec_record(outputs: list[dict]) -> tuple[dict, dict]:
+    """Per-request speculation record from the engine's outputs (engine fork with GRASS counters).
+
+    Returns the per-request totals that go into the run's ``.json`` and the per-cycle arrays that go
+    into ``<name>-spec.npz``: for request i its cycles are ``indptr[i]:indptr[i + 1]`` of
+    ``drafted`` and ``accepted`` (drafted tokens that were accepted, the bonus token not counted),
+    and ``verify_gap`` is the number of iterations since the previous verify of the same request
+    (since iteration 0 for its first). Empty dicts if the engine has no counters (older engine or
+    plain decoding).
+    """
+    import numpy as np
+
+    if not outputs or "spec_accepted" not in outputs[0] or not any(o["spec_accepted"] for o in outputs):
+        return {}, {}
+    drafted = [np.asarray(o["spec_drafted"], dtype=np.uint8) for o in outputs]
+    accepted = [np.asarray(o["spec_accepted"], dtype=np.uint8) for o in outputs]
+    vit = [np.asarray(o["spec_verify_iter"], dtype=np.int64) for o in outputs]
+    gaps = [np.diff(v, prepend=0).clip(0, 65535).astype(np.uint16) for v in vit]
+    indptr = np.cumsum([0] + [len(a) for a in accepted]).astype(np.int64)
+    summary = {
+        "per_request_cycles": [len(a) for a in accepted],
+        "per_request_drafted": [int(d.sum()) for d in drafted],
+        "per_request_accepted": [int(a.sum()) for a in accepted],
+        "per_request_first_verify_iter": [int(v[0]) if len(v) else None for v in vit],
+        "per_request_last_verify_iter": [int(v[-1]) if len(v) else None for v in vit],
+        "per_request_done_iter": [o.get("done_iter") for o in outputs],
+    }
+    arrays = {"indptr": indptr, "drafted": np.concatenate(drafted), "accepted": np.concatenate(accepted),
+              "verify_gap": np.concatenate(gaps)}
+    return summary, arrays
 
 
 def git_head(path: Path) -> str:
@@ -267,6 +301,15 @@ def main() -> None:
         "first_stop": [first_stop(o["output_token_ids"], stop_ids) for o in outputs],
         **workload,
     }
+    try:   # per-request acceptance; needs the engine's GRASS counters, skipped quietly without them
+        import numpy as np
+        spec_summary, spec_arrays = spec_record(outputs)
+        if spec_arrays:
+            args.results.mkdir(parents=True, exist_ok=True)
+            np.savez_compressed(args.results / f"{name}-spec.npz", **spec_arrays)
+            summary.update(spec_summary)
+    except Exception as e:   # never lose the run over the extra record
+        summary["spec_record_error"] = f"{type(e).__name__}: {e}"
     if not log_path.exists():
         summary["reduction_error"] = "the engine wrote no iteration log; see its messages above"
     else:

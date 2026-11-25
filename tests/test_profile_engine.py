@@ -148,3 +148,24 @@ def test_fit_script_end_to_end(tmp_path):
     replay_all = [r for r in d["all"]["per_run"] if r["kind"] == "replay"][0]
     assert abs(replay_all["rel_error"]) < 1e-3
     assert "not in this fit" in out.stdout and "held-out median error on grid runs" in out.stdout
+
+
+def test_spec_record_per_request_arrays():
+    outs = [
+        {"spec_drafted": [6, 6, 3], "spec_accepted": [6, 2, 3], "spec_verify_iter": [8, 16, 24], "done_iter": 26},
+        {"spec_drafted": [6], "spec_accepted": [0], "spec_verify_iter": [10], "done_iter": 12},
+    ]
+    summary, arrays = PE.spec_record(outs)
+    assert summary["per_request_cycles"] == [3, 1]
+    assert summary["per_request_drafted"] == [15, 6]
+    assert summary["per_request_accepted"] == [11, 0]
+    assert summary["per_request_first_verify_iter"] == [8, 10]
+    assert summary["per_request_done_iter"] == [26, 12]
+    assert arrays["indptr"].tolist() == [0, 3, 4]
+    assert arrays["accepted"].tolist() == [6, 2, 3, 0]
+    assert arrays["verify_gap"].tolist() == [8, 8, 8, 10]
+
+
+def test_spec_record_absent_without_engine_counters():
+    assert PE.spec_record([{"len_output": 5}]) == ({}, {})
+    assert PE.spec_record([{"spec_drafted": [], "spec_accepted": [], "spec_verify_iter": []}]) == ({}, {})
