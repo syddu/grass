@@ -388,3 +388,31 @@ def test_restored_requests_keep_their_phase_when_only_new_ones_are_aligned():
 
     free, both, new_only = go(), go(align_cycles=True), go(align_cycles=True, align_restored=False)
     assert both == 0 < new_only < free
+
+
+def test_per_request_acceptance_spread_widens_the_finish_times():
+    geo = AcceptanceModel.geometric(0.9)
+    n, length = 64, 2000
+
+    def finish(**kw):
+        r = run([length] * n, arm="A1", config=cfg(acceptance=geo, **kw))
+        f = r.finish_iteration.astype(float)
+        return f.max() / np.median(f), r
+
+    same, r0 = finish()
+    wide, _ = finish(acceptance_spread=0.3)
+    assert same < 1.06 and wide > same + 0.05
+    # zero spread is the old behaviour exactly
+    r00 = run([length] * n, arm="A1", config=cfg(acceptance=geo, acceptance_spread=0.0))
+    assert r00.iterations == r0.iterations and np.array_equal(r00.finish_iteration, r0.finish_iteration)
+
+
+def test_group_share_one_gives_siblings_the_same_acceptance():
+    geo = AcceptanceModel.geometric(0.9)
+    groups = [g for g in range(8) for _ in range(8)]
+    r = run([3000] * 64, arm="A1", groups=groups,
+            config=cfg(acceptance=geo, acceptance_spread=0.4, acceptance_group_share=1.0))
+    f = r.finish_iteration.reshape(8, 8).astype(float)
+    within = f.std(axis=1).mean()
+    between = f.mean(axis=1).std()
+    assert between > 3 * within
