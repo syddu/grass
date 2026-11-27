@@ -101,8 +101,9 @@ Sydney decided on 2026-11-26 that the files may be reused and that the report ci
 
 ## What it settles for GRASS
 
-- The plan's reading of S3R's scheduler is right: rule, constants, smallest-KV victim, last-paused-first restore, no admission while anything is paused, siblings submitted adjacent, one global draft length, `greedy` phases.
+- The plan's reading of S3R's scheduler is right: constants, smallest-KV victim, last-paused-first restore, no admission while anything is paused, siblings submitted adjacent, one global draft length, `greedy` phases.
 - One open choice was wrong: the plan started the limit at the lower end; the reference starts each rollout at the upper end. A1 follows the reference.
+- The code's backoff condition differs from the paper's. Eq. 18 of the paper backs off when utilization is above the high mark **or** more than `O_th` requests are paused ("high utilization or an excessive backlog"); `DynamicAdmissionController.update` requires **both**. Which one the paper's runs used is not known. Simulated on the 10 profiling batches in R1 with measured costs (scratch run of `headroom.py`'s setup, 2026-11-26; mean completion time of A1, F2, F2c): plan's version 614.8, 602.4, 591.8 s; paper's rule starting high: identical; the code's rule 613.0, 602.5, 591.2 s; no controller 612.4, 604.9, 590.7 s. So A1 moves by at most 0.4%, the gain of F2 over A1 is 2.0% under the paper's rule, 1.7% under the code's and 1.2% with no controller, and the gain with true lengths is 3.75%, 3.55% and 3.55%. In R1 the controller is worth nothing by itself, against the authors' 5.8% at their scale.
 - Nothing in the code does what GRASS proposes: no group-aware admission, no length prediction, no priority among pending or paused requests, no draft-length control.
 - The authors' own gain from admission control over a fixed limit is 5.8%. Our headroom table puts the fixed-limit baseline 7 to 10% above the lower bound in R1, so the two numbers are of the same order.
 - The verl integration exists, so a short training run no longer needs an integration of our own, only an install.
