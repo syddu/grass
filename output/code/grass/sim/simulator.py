@@ -62,11 +62,16 @@ class AIMD:
     u_low: float = 0.80
     u_high: float = 0.95
     o_th: int = 3
-    c0: Optional[float] = None   # not given by S3R; default is c_min
+    c0: Optional[float] = None   # not given by S3R; default is c_min. The reference code starts at c_max.
+    # When the limit backs off: "or" is S3R's Eq. 18 (utilisation high or more than o_th paused);
+    # "and" is the authors' reference code (DynamicAdmissionController.update: both at once).
+    backoff: str = "or"
 
     def __post_init__(self) -> None:
         if not (0 < self.c_min <= self.c_max and 0 < self.beta < 1 and self.u_low < self.u_high):
             raise ValueError("inconsistent AIMD constants")
+        if self.backoff not in ("or", "and"):
+            raise ValueError("backoff must be 'or' or 'and'")
 
     def start(self) -> float:
         return self.c_min if self.c0 is None else self.c0
@@ -74,7 +79,8 @@ class AIMD:
     def update(self, c: float, utilisation: float, paused_waiting: int) -> float:
         if utilisation < self.u_low:
             c = c + self.delta
-        elif utilisation > self.u_high or paused_waiting > self.o_th:
+        elif ((utilisation > self.u_high and paused_waiting > self.o_th) if self.backoff == "and"
+              else (utilisation > self.u_high or paused_waiting > self.o_th)):
             c = math.floor(self.beta * c)
         return min(max(c, self.c_min), self.c_max)
 

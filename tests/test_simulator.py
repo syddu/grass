@@ -416,3 +416,18 @@ def test_group_share_one_gives_siblings_the_same_acceptance():
     within = f.std(axis=1).mean()
     between = f.mean(axis=1).std()
     assert between > 3 * within
+
+
+def test_aimd_backoff_modes():
+    paper = AIMD(c_min=80, c_max=128, delta=5)
+    code = AIMD(c_min=80, c_max=128, delta=5, c0=128, backoff="and")
+    assert paper.start() == 80 and code.start() == 128
+    # utilisation high, nothing paused: the paper's rule backs off, the reference code's does not
+    assert paper.update(120, 0.97, 0) == 84 and code.update(120, 0.97, 0) == 120
+    # many paused, utilisation in the dead band: same split
+    assert paper.update(120, 0.90, 5) == 84 and code.update(120, 0.90, 5) == 120
+    # both at once: both back off; low utilisation: both grow
+    assert paper.update(120, 0.97, 5) == code.update(120, 0.97, 5) == 84
+    assert paper.update(100, 0.5, 9) == code.update(100, 0.5, 9) == 105
+    with pytest.raises(ValueError):
+        AIMD(c_min=80, c_max=128, backoff="both")

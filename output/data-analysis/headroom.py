@@ -16,8 +16,9 @@ Definitions that change the numbers:
   tokens costs one pass over the request's cache, or k + 1 passes) and, with ``+transfer``, 11.5
   microseconds per KV token moved between GPU and host (a guess) instead of nothing.
 * **Concurrency.** R1 and R1-16K run S3R's AIMD controller with its range and step halved (80 to
-  128, step 2.5), R2 with S3R's constants (160 to 256, step 5). In R3 nothing binds and the limit is
-  fixed at 32.
+  128, step 2.5), R2 with S3R's constants (160 to 256, step 5), both as in the authors' reference
+  code: the limit starts at its upper end and backs off only when utilisation is high and more
+  than 3 requests are paused. In R3 nothing binds and the limit is fixed at 32.
 * **Tuned draft length (A2, A14).** The fixed draft length from {2, 4, 6, 8, 10} with the lowest
   mean completion time over the batches of that regime and scenario, group order. It is tuned on
   the same batches it is reported on.
@@ -72,7 +73,10 @@ from grass.workload import REGIMES, regime_batches  # noqa: E402
 TRANSFER_GUESS = 11.5e-6
 PROVISIONAL_SCENARIOS = {"shared": (0.0, 0.0), "per_token": (1.0, 0.0),
                          "shared+transfer": (0.0, TRANSFER_GUESS), "per_token+transfer": (1.0, TRANSFER_GUESS)}
-AIMD_BY_REGIME = {"R1": AIMD(80, 128, 2.5), "R1-16K": AIMD(80, 128, 2.5), "R2": AIMD(160, 256, 5.0), "R3": None}
+# The baseline's controller as in the authors' reference code: the limit starts at its upper end and
+# backs off only when utilisation is high and more than o_th requests are paused.
+AIMD_BY_REGIME = {"R1": AIMD(80, 128, 2.5, c0=128, backoff="and"), "R1-16K": AIMD(80, 128, 2.5, c0=128, backoff="and"),
+                  "R2": AIMD(160, 256, 5.0, c0=256, backoff="and"), "R3": None}
 FIXED_K = (2, 4, 6, 8, 10)
 ARMS = ("A0", "A1", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "A11c", "A12", "A12b", "A13", "A13b",
         "F1", "F1d", "F2", "F2a", "F2s", "F2c", "F2d", "F2cd")
