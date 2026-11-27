@@ -2,7 +2,7 @@
 title: "How much GRPO rollout time can group-aware scheduling and makespan-aware draft control remove from a sparse self-speculative engine without changing the sampled distribution?"
 type: design
 created: 2026-11-24
-updated: 2026-11-24
+updated: 2026-11-26
 tags: [ml-systems, llm-inference, speculative-decoding, grpo, scheduling]
 status: draft
 author: mixed
@@ -164,7 +164,7 @@ T1 and T2 are the sharp tests. Drafter-invariant coupled sampling [@daliri-2024-
 
 - Model: Qwen3-1.7B (28 layers, 8 KV heads, head dimension 128, bf16), thinking enabled, temperature 1.0, no top-p or top-k, as in S3R.
 - Prompts: DAPO-Math-17K [@yu-2025-dapo], de-duplicated, split into a profiling set (10 batches of 32 prompts) and a frozen evaluation set (20 batches of 32 prompts).
-- Engine: SparseSpec public code (proof of concept, custom vLLM fork, Apache-2.0) [@zhao-2025-sparsespec]. No public S3R code was found as of 2026-11-24, so "S3R" in all tables means an S3R-style reimplementation on SparseSpec unless the authors share the original.
+- Engine: SparseSpec public code (proof of concept, custom vLLM fork, Apache-2.0) [@zhao-2025-sparsespec]. No public S3R code exists; the S3R author shared a reference implementation on 2026-11-26 (a verl fork with a newer SparseSpec engine, read in `knowledge/synthesis/s3r-reference-code.md`). "S3R" in all tables means an S3R-style baseline on the public SparseSpec engine whose controller and settings follow that reference.
 - Training stack, if a training run is ever added: verl 0.7 [@sheng-2024-hybridflow]; EfficientRollout's released stack as the fallback [@kim-2026-efficientrollout]. No training run is scheduled.
 - Hardware: MIT Engaging, standard access (per person 2 GPUs with 6-hour jobs on `mit_normal_gpu` and 4 GPUs on `mit_preemptable`; three people, so three times that). L40S for R1 and R3 in the engine; H200 timings feed the R2 simulation.
 - Published reference numbers: S3R tables for calibration and sanity checks.
@@ -187,8 +187,8 @@ Contributions, in order of how certain they are: (C1) a measured decomposition o
 
 ## Ethical / Methodological Risks
 
-- Baseline fidelity. The S3R-style baseline is a reimplementation. Mitigation: sanity checks against published tau and speedup, a tuned fixed-k arm, and explicit labelling.
-- Strawman risk. S3R does not state its pending order. The baseline uses first-come-first-served; a random-order arm and a stratified-only arm separate the effect of interleaving from the effect of prediction.
+- Baseline fidelity. The S3R-style baseline is a reimplementation on an older engine than the authors'. Mitigation: its controller and settings are checked against the authors' reference implementation, sanity checks against published tau and speedup, a tuned fixed-k arm, a time-boxed run of the reference engine itself (plan, F9), and explicit labelling.
+- Strawman risk. S3R does not state its pending order; its reference implementation admits in submission order, siblings adjacent, which is what the baseline does; a random-order arm and a stratified-only arm separate the effect of interleaving from the effect of prediction.
 - Replay validity. Mitigation: free-running runs of two arms must reproduce the replay speedup within 3 points and per-position acceptance within 2 points.
 - Cost-model misfit. If the additive model errs by more than 10% on held-out profiling points, a lookup table over batch size and KV volume replaces it.
 - Tuning on test data. Predictor, cost model, fixed-k tuning and controller constants use only the profiling set. Evaluation prompts are frozen before any GRASS arm runs on them.
@@ -226,7 +226,7 @@ Not investigated: asynchronous or partially synchronous RL; any method that drop
 
 1. Main batch is 32 x 8 on one L40S, with 64 x 8 at H200 scale as a simulated scale-up regime; 8 x 4 is kept as regime R3.
 2. Primary evidence is engine-level replay of identical batches; a verl training run is future work.
-3. "S3R" is an S3R-style reimplementation on the public SparseSpec code unless the original is available.
+3. "S3R" is an S3R-style baseline on the public SparseSpec code, checked against the authors' reference implementation.
 4. The priority key is predicted remaining iterations, which includes speculation speed and restore cost.
 5. Section 2.3 becomes a concrete rule (shadow-priced draft length plus longest-remaining-first admission and slack-aware pausing).
 6. Added: Phase 0 measurement with clairvoyant ceilings, Seer-style and clairvoyant predictor arms, the losslessness protocol, the regime map.

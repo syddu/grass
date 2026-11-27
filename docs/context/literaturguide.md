@@ -93,7 +93,7 @@ All 22 research papers are on arXiv. Graham (1969) is behind the SIAM paywall an
 1. No published system uses length predictions to set speculation depth according to whether a rollout is on the critical path. This is GRASS's main opening.
 2. Within-group length correlation is not reported anywhere we read. Seer gives none; TailSieve reports prompt-level ranking stability across checkpoints, which is related but different. GRASS measures it in Phase 0.
 3. The speculation break-even is published for Qwen3-8B only. Qwen3-1.7B on H200 has to be profiled.
-4. S3R does not state the order of pending requests, and its code is not public. Any "S3R" baseline is a reimplementation.
+4. S3R does not state the order of pending requests, and its code is not public. The author shared a reference implementation with the team on 2026-11-26 (submission order, siblings adjacent; see `knowledge/synthesis/s3r-reference-code.md`). An "S3R" baseline on the public engine is still a reimplementation.
 5. In the parts of these papers we read, distribution preservation is argued from the sampling rule and shown with reward or accuracy curves. We did not find a token-level statistical test. This should be re-checked when the PDFs are ingested.
 6. Nobody reports results for small batches such as 8 groups x 4 responses, where S3R's own break-even table suggests speculation may not pay.
 

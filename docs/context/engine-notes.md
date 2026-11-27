@@ -2,7 +2,7 @@
 title: "SparseSpec engine notes: what the public code does"
 type: synthesis
 created: 2026-11-24
-updated: 2026-11-24
+updated: 2026-11-26
 tags: [engine, sparsespec, scheduler, kv-offload, baseline]
 sources:
   - "[[zhao-2025-sparsespec]]"
@@ -29,7 +29,7 @@ Read on 2026-11-24 from the fork `syddu/SparseSpec` at commit `5c9616c` (identic
 - New requests: at most one per iteration, always `pending_requests[0]`, and only if no request is offloaded, no request is still prefilling, the batch is below `max_batch_size`, and the prompt fits in free KV. The order of the pending list is therefore the admission order, first come, first served. An admission hook only has to choose which index of `pending_requests` to take.
 - Pause victim: when free KV is short, active requests are sorted by KV length and the smallest non-stalled one is offloaded to host memory. The public code already uses the smallest-KV rule that S3R describes; the SparseSpec paper's "FIFO" wording does not match this code.
 - Restore: the most recently offloaded request is restored first (last in, first out), one at a time, when its KV fits. New requests are admitted only when nothing is offloaded, which is S3R's "restore before admit".
-- Concurrency: a fixed `max_batch_size`. There is no AIMD controller; S3R's controller has to be added (the limit can simply replace `max_batch_size` in these conditions).
+- Concurrency: a fixed `max_batch_size`. There is no AIMD controller; S3R's controller has to be added (the limit can simply replace `max_batch_size` in these conditions). The authors' reference implementation does exactly this, with a `max_concurrent_requests` that their controller updates once per iteration; its rule, constants and start value are in [[s3r-reference-code]].
 
 ## Speculation
 
