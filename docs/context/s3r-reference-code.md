@@ -95,6 +95,10 @@ The per-replica split was traced in code only. The order inside a replica depend
 - End-to-end training throughput on DAPO-Math-17K, 8 H100: Qwen3-1.7B 2,308.6 against 3,213.8 tokens/s/GPU (1.39x); Qwen3-8B 964.8 against 1,302.6 (1.35x).
 - Runtime ablation, Qwen3-1.7B at 256 requests: the controller moves about 92.8% fewer KV pages per generated token and gives 5.8% more generation throughput than fixed-concurrency offloading.
 
+## Our copy and how it may be used
+
+Sydney decided on 2026-11-26 that the files may be reused and that the report cites the authors (the S3R paper [@he-2026-s3r]; the code is Apache-2.0 and calls the method SpecTide). An unmodified copy is the branch `s3r-reference` of the private repository `syddu/grass`, commit e3c349b, 945 files, pushed from Engaging, where the download also sits in `~/s3r-reference/` on Sydney's account (archive sha256 `898f6210...04e2c`). The branch shares no history with `main` and is never merged into it: `git fetch origin s3r-reference && git checkout s3r-reference`, or read single files with `git show origin/s3r-reference:<path>`.
+
 ## What it settles for GRASS
 
 - The plan's reading of S3R's scheduler is right: rule, constants, smallest-KV victim, last-paused-first restore, no admission while anything is paused, siblings submitted adjacent, one global draft length, `greedy` phases.
@@ -105,6 +109,5 @@ The per-replica split was traced in code only. The order inside a replica depend
 
 ## Open
 
-- Whether files from the reference may be copied into our public fork. The link is an anonymized review copy; until the author agrees, our code is written to its behaviour, not copied.
-- How to cite it. The paper we cite is S3R on arXiv; the code calls the method SpecTide.
+- Whether a file of theirs goes into the public engine fork `syddu/SparseSpec`. Reuse is allowed (below), but the reference is an unreleased, anonymized review copy and that fork is public, so this waits for Sydney's word; until then code in the fork is written to the reference's behaviour.
 - Whether the reference engine builds on Engaging (glibc 2.28, vLLM pin). Time-boxed after Dec 3 (plan, F9).
