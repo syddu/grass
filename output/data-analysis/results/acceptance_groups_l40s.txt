@@ -1,0 +1,43 @@
+grid-b064-k06: 64 requests, accepted share mean 0.808, sd 0.062, correlation with output length +0.14
+  tokens    0- 256:  64 requests, mean 0.965, sd 0.029, ICC over prompts 0.34, r with siblings' mean 0.33
+  tokens  256-1024:  64 requests, mean 0.849, sd 0.055, ICC over prompts 0.72, r with siblings' mean 0.71
+  tokens 1024-1600:  64 requests, mean 0.802, sd 0.072, ICC over prompts 0.74, r with siblings' mean 0.74
+  tokens 256-1024 predicted from the first 256 tokens: own r 0.44, siblings' r 0.33
+  survival after token 256, all prompts, j=1..6: 0.950 0.893 0.830 0.765 0.702 0.644
+  tokens per cycle at k=6 by prompt: min 4.91, median 5.81, max 6.50
+  tokens per iteration by k=1..10, all prompts: 0.650 0.711 0.735 0.740 0.734 0.723 0.708 0.692 0.675 0.657  (best k=4; k>6 extrapolated)
+  best k per prompt (count of prompts for k=1..10): 0 0 8 15 7 2 0 0 0 0
+  a draft length per prompt against the best common one: +0.42% tokens per iteration
+
+grid-b128-k06: 128 requests, accepted share mean 0.840, sd 0.052, correlation with output length +0.14
+  tokens    0- 256: 128 requests, mean 0.962, sd 0.025, ICC over prompts 0.26, r with siblings' mean 0.35
+  tokens  256-1024: 128 requests, mean 0.844, sd 0.055, ICC over prompts 0.69, r with siblings' mean 0.77
+  tokens 1024-1600: 128 requests, mean 0.793, sd 0.073, ICC over prompts 0.67, r with siblings' mean 0.75
+  tokens 256-1024 predicted from the first 256 tokens: own r 0.41, siblings' r 0.46
+  survival after token 256, all prompts, j=1..6: 0.958 0.907 0.847 0.792 0.736 0.681
+  tokens per cycle at k=6 by prompt: min 5.26, median 5.96, max 6.51
+  tokens per iteration by k=1..10, all prompts: 0.653 0.716 0.743 0.751 0.749 0.740 0.728 0.713 0.698 0.681  (best k=4; k>6 extrapolated)
+  best k per prompt (count of prompts for k=1..10): 0 0 6 13 8 5 0 0 0 0
+  a draft length per prompt against the best common one: +0.40% tokens per iteration
+
+replay-b00-forced-k06: 256 requests, accepted share mean 0.800, sd 0.063, correlation with output length -0.39
+  tokens    0- 256: 256 requests, mean 0.960, sd 0.031, ICC over prompts 0.31, r with siblings' mean 0.47
+  tokens  256-1024: 256 requests, mean 0.842, sd 0.060, ICC over prompts 0.72, r with siblings' mean 0.82
+  tokens 1024-1600: 256 requests, mean 0.795, sd 0.075, ICC over prompts 0.68, r with siblings' mean 0.79
+  tokens 256-1024 predicted from the first 256 tokens: own r 0.36, siblings' r 0.61
+  survival after token 256, all prompts, j=1..6: 0.952 0.888 0.824 0.760 0.699 0.642
+  tokens per cycle at k=6 by prompt: min 4.61, median 5.79, max 6.59
+  tokens per iteration by k=1..10, all prompts: 0.651 0.710 0.733 0.737 0.732 0.721 0.706 0.690 0.673 0.655  (best k=4; k>6 extrapolated)
+  best k per prompt (count of prompts for k=1..10): 0 1 10 13 7 0 1 0 0 0
+  a draft length per prompt against the best common one: +0.34% tokens per iteration
+
+replay-b00-natural-k06: 256 requests, accepted share mean 0.795, sd 0.059, correlation with output length -0.42
+  tokens    0- 256: 256 requests, mean 0.962, sd 0.031, ICC over prompts 0.31, r with siblings' mean 0.48
+  tokens  256-1024: 256 requests, mean 0.840, sd 0.061, ICC over prompts 0.71, r with siblings' mean 0.81
+  tokens 1024-1600: 256 requests, mean 0.797, sd 0.073, ICC over prompts 0.55, r with siblings' mean 0.69
+  tokens 256-1024 predicted from the first 256 tokens: own r 0.45, siblings' r 0.60
+  survival after token 256, all prompts, j=1..6: 0.949 0.887 0.819 0.752 0.688 0.628
+  tokens per cycle at k=6 by prompt: min 4.70, median 5.70, max 6.32
+  tokens per iteration by k=1..10, all prompts: 0.650 0.709 0.731 0.734 0.728 0.715 0.699 0.682 0.663 0.645  (best k=4; k>6 extrapolated)
+  best k per prompt (count of prompts for k=1..10): 0 1 11 15 5 0 0 0 0 0
+  a draft length per prompt against the best common one: +0.32% tokens per iteration
