@@ -1,0 +1,102 @@
+{
+ "name": "grid-b001-k08",
+ "run": "grid-b001-k08",
+ "gpu": "l40s",
+ "kind": "grid",
+ "mode": "pillar",
+ "stride": 8,
+ "batch": 1,
+ "async_cpu": 1,
+ "batch_policy": "greedy",
+ "model": "Qwen/Qwen3-1.7B",
+ "num_requests": 1,
+ "ignore_eos": true,
+ "engine_arguments": {
+  "admit_policy": "offloading",
+  "batch_policy": "greedy",
+  "chunk_size": 2048,
+  "temperature": 1.0,
+  "dtype": "bfloat16",
+  "budget_ratio": 0.05,
+  "num_min_budget": 192,
+  "cuda_graph": true,
+  "async_cpu": true,
+  "tp_ranks": 1,
+  "model_name": "Qwen/Qwen3-1.7B",
+  "kv_cache": "pillar",
+  "max_batch_size": 16,
+  "mem_fraction": 0.8,
+  "clip_length": 8334,
+  "ignore_eos": true,
+  "spec_stride": 8
+ },
+ "host_kv_factor": "1.5",
+ "max_verify_kv": "262144 (engine default)",
+ "extra_graph_sizes": "",
+ "wall_seconds_with_startup": 108.1,
+ "slurm_job": "31082015",
+ "node": "node3202",
+ "grass_commit": "78ce9d228ac89274e52c46b1543eff27e6e72513",
+ "engine_commit": "c44040a49041f3a29228a49bac11c0fc7f1c4184",
+ "finished_requests": 1,
+ "prompt_tokens": [
+  110
+ ],
+ "requested_output_tokens": [
+  8192
+ ],
+ "output_tokens": [
+  8201
+ ],
+ "first_stop": [
+  3054
+ ],
+ "tokens_per_request": 8192,
+ "per_request_cycles": [
+  979
+ ],
+ "per_request_drafted": [
+  7831
+ ],
+ "per_request_accepted": [
+  7221
+ ],
+ "per_request_first_verify_iter": [
+  9
+ ],
+ "per_request_last_verify_iter": [
+  9789
+ ],
+ "per_request_done_iter": [
+  9789
+ ],
+ "iterations": 9790,
+ "engine_seconds": 54.95806046598591,
+ "windows": 153,
+ "kv_capacity_tokens": 302858,
+ "captured_graph_sizes": [
+  1,
+  2,
+  4,
+  8,
+  16,
+  32,
+  64,
+  128,
+  256,
+  384,
+  512,
+  640
+ ],
+ "padding_check": {
+  "iterations_compared": 9789,
+  "iterations_differing": 0,
+  "executed_tokens_by_rule": 23615.0,
+  "executed_tokens_by_counter": 23615.0
+ },
+ "spec_proposed": 7831.0,
+ "spec_accepted": 7221.0,
+ "max_offloaded_requests": 0,
+ "min_gpu_free_pages": 294548,
+ "min_cpu_free_pages": 454287
+}
