@@ -1,6 +1,6 @@
 # GRASS: instructions for Alice, Rebecca and their agents
 
-Last updated: Tue 2026-11-24, 3:20 PM Eastern.
+Last updated: Mon 2026-11-30, evening Eastern. The current round is "Third round" below.
 
 This file says what Alice and Rebecca run on their own Engaging accounts, with exact commands. It is the
 only place tasks come from, and it is rewritten as results come in, so run `git pull` and read it again
@@ -298,9 +298,95 @@ GRASS_GRES=h200:1 GRASS_SET=grid slurm/submit.sh sweep slurm/engine_profile.sbat
    with plain decoding. Results go to `results/engine_timing/l40s/replay-b00-forced-k<NN>.csv` and
    `.json`.
 
-### What comes after
+### Third round (from Mon Nov 30): the same batch on 1, 2 and 4 GPUs
 
-This section is rewritten when the second round is in. The expected split:
+**Why.** The project now compares a rollout batch split over 1, 2 and 4 GPUs (plan, decision 8). In
+training, each GPU runs its own engine on its share of the batch, the GPUs do not talk to each other
+while they generate, and the step waits for the slowest one. So a batch on N GPUs is measured by
+replaying its N shares one after the other on one GPU, and its time is the slowest share. Every job
+below uses one L40S. What is compared (plan, section 3):
+
+| Arm | Which GPU each answer goes to (`GRASS_PLACEMENTS`) | Draft length (`GRASS_REPLAY_ARMS`) |
+|---|---|---|
+| A1, S3R-style baseline | `rr`: answers dealt out in order, siblings spread | `forced:6` |
+| C, verl's synchronous split | `contig`: a prompt's 8 answers together | `forced:6` |
+| G-P, group-aware placement | `groups_bal`: whole prompts, balanced on the prompt's typical length | `forced:6` |
+| G-D, draft rule | `rr` | `forced:6:greedy:12x4,4x2` (4 drafted tokens while at most 12 requests run, 2 while at most 4) |
+| GRASS, both | `groups_bal` | `forced:6:greedy:12x4,4x2` |
+
+The replay loop runs every draft-length entry with every placement, so each job also gives `contig`
+with the rule; that one is extra and exploratory. At N = 1 placement does not matter and only `rr` runs.
+
+**Before you start.** `git pull` (the code for this round must be on `main`; Sydney merges it on Mon Nov 30
+evening and this line says so when it is done). You need your L40S engine build from an earlier round
+(`BUILD OK` in your status file); if you have none, run `slurm/submit.sh timing slurm/engine_build.sbatch`
+and wait for `BUILD OK` and both `SMOKE OK` lines. The replay job checks the engine source out at the
+commit the repository pins (e90ffc2) by itself. Do not submit this round while a job of an earlier round
+still runs on your account, because that job may be using another engine commit.
+
+**Each batch is two jobs:** one for N = 1 and 2, one for N = 4, so each fits the 6-hour limit (about 1 hour
+45 minutes and 2 hours, an estimate from the simulator). All arms of one batch and one N must be in the
+same job: never split the arms of a batch over jobs. Use the `timing` partition first (2 jobs at a time);
+when it is full, `sweep` (4 at a time) is fine for this round, because a preempted job requeues and
+continues where it stopped.
+
+Set these once per shell (the same for everybody):
+
+```bash
+export GRASS_SET=replay GRASS_TAG=mg GRASS_PLACEMENTS="rr contig groups_bal"
+export GRASS_REPLAY_ARMS="forced:6 forced:6:greedy:12x4,4x2"
+```
+
+Then, for each of your batches `<b>`:
+
+```bash
+GRASS_BATCH_ID=<b> GRASS_SHARDS="1 2" slurm/submit.sh timing slurm/engine_profile.sbatch
+GRASS_BATCH_ID=<b> GRASS_SHARDS="4"   slurm/submit.sh timing slurm/engine_profile.sbatch
+```
+
+(replace `timing` by `sweep` when `submit.sh` refuses because 2 timing jobs are already queued).
+
+| Who | Profiling batches | Jobs |
+|---|---|---|
+| Sydney | 0, 1, 2, 3 | 8, plus the two below |
+| Alice | 4, 5, 6 | 6 |
+| Rebecca | 7, 8, 9 | 6, plus the losslessness check below |
+
+These are profiling batches, not evaluation batches, so they run before the freeze (rule 6 still holds).
+They are the GPU numbers on the poster.
+
+**Sydney only: tuned fixed draft length (arm A2), batches 1 to 3 at N = 4.**
+
+```bash
+GRASS_SET=replay GRASS_TAG=mg-a2 GRASS_PLACEMENTS=rr GRASS_REPLAY_ARMS="forced:6 forced:4" \
+  GRASS_BATCH_ID="1 2 3" GRASS_SHARDS=4 slurm/submit.sh timing slurm/engine_profile.sbatch
+```
+
+**Rebecca only: losslessness check L1, batches 0 and 1 at N = 1, natural lengths** (the engine stops
+answers by itself, so the length distribution of the two arms can be compared):
+
+```bash
+GRASS_SET=replay GRASS_TAG=mg-l1 GRASS_REPLAY_ARMS="natural:6 natural:6:greedy:12x4,4x2" \
+  GRASS_BATCH_ID="0 1" GRASS_SHARDS=1 slurm/submit.sh timing slurm/engine_profile.sbatch
+```
+
+**When a job is done**, check its log for one `RUN OK` line per run (N = 1 and 2: 2 + 12 = 14 runs;
+N = 4: 24 runs), then:
+
+```bash
+git add results/engine_timing/l40s-mg* && git commit -m "Multi-GPU replays: profiling batch <b>, N=<...> (<name>)"
+git pull --rebase origin main && git push origin HEAD:main
+```
+
+and note the job ids and `RUN OK` lines in your status file. A failure follows rule 7.
+
+**After the freeze (Tue Dec 1, 12:00 Eastern, only when this file says the freeze has happened):** the
+20 evaluation trace batches, split as Sydney 0 to 6, Alice 7 to 13, Rebecca 14 to 19, then the same
+replay jobs on the evaluation batches. The commands will be added here then.
+
+### What came before (kept for the record)
+
+This section was written before the second round. The expected split:
 
 - **Alice and Rebecca:** tuning runs for the baseline and the fixed draft lengths on more profiling
   batches, and the engine side of the scheduling arms once the simulator says which ones are worth

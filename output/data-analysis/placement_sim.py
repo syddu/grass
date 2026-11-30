@@ -1,4 +1,4 @@
-# Usage: python placement_sim.py 2,4 10 results/placement_r1.txt   (GPU counts, batches, output file)
+# Usage: python placement_sim.py 2,4 10 results/placement_r1.txt [A1,A9]  (GPU counts, batches, output file, arms)
 """Which request goes to which GPU. One R1 batch (32 prompts x 8) over N engines, each one L40S pool
 running the baseline scheduler (A1). Rollout time = slowest engine. Assignments:
   round robin     submission order dealt out (what verl's least-requests balancer does, about)
@@ -19,11 +19,17 @@ from grass.schemas import CostModel
 
 from grass.placement import place
 
-def assignment(kind, prompts, lengths, groups, n):
+def assignment(kind, prompts, lengths, groups, n, batch=0):
+    if kind == "groups_est2":
+        # whole prompts balanced on a noisy per-prompt estimate: the mean of 2 of its 8 answers, drawn
+        # at random (seeded per batch), as a small sample from an earlier epoch would give
+        rng = np.random.default_rng(1000 + batch)
+        est = {g: float(rng.choice(lengths[groups == g], 2, replace=False).mean()) for g in np.unique(groups)}
+        return place("groups_bal", n, prompts, lengths, groups, prompt_estimate=est)
     return place(kind, n, prompts, lengths, groups)
 
-KINDS = ["contig", "rr", "groups", "groups_bal", "prompt", "true"]
-ARMS = ["A1"]
+KINDS = ["contig", "rr", "groups", "groups_bal", "groups_est2", "prompt", "true"]
+ARMS = sys.argv[4].split(",") if len(sys.argv) > 4 else ["A1"]
 
 def run(task):
     batch, n, kind, arm = task
@@ -32,7 +38,7 @@ def run(task):
     frame = dict(H.regime_batches(H._STATE["df"], H.REGIMES["R1"]))[batch]
     prompts, lengths, groups = H.batch_arrays(frame)
     times = []
-    for idx in assignment(kind, prompts, lengths, groups, n):
+    for idx in assignment(kind, prompts, lengths, groups, n, batch):
         pol, _ = H.build_policy(arm, "R1", batch, lengths[idx], engine, H._STATE["acceptance"], 6, None)
         times.append(simulate(prompts[idx], lengths[idx], groups[idx], pol, cfg).makespan_s)
     return batch, n, kind, arm, max(times), min(times)
@@ -56,7 +62,7 @@ if __name__ == "__main__":
         out.append(f"\n{n} GPUs: rr + baseline {np.mean(base):.1f} s (fastest GPU done at {np.mean([t[(b, n, 'rr', 'A1')][1] for b in batches]):.1f} s)")
         for a in ARMS:
             for k in KINDS:
-                red = [1 - t[(b, n, k, a)][0] / t[(b, n, "rr", "A1")][0] for b in batches]
+                red = [1 - t[(b, n, k, a)][0] / t[(b, n, "rr", "A1")][0] for b in batches]   # always against rr + A1
                 out.append(f"  {a:4s} {k:16s} {np.mean([t[(b, n, k, a)][0] for b in batches]):7.1f} s  {100*np.mean(red):+5.2f}%  (batches {100*min(red):+.2f} to {100*max(red):+.2f}); fastest GPU {np.mean([t[(b, n, k, a)][1] for b in batches]):.1f} s")
     print("\n".join(out))
     Path(sys.argv[3]).write_text("\n".join(out) + "\n")
