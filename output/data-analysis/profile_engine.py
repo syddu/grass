@@ -361,7 +361,7 @@ def main() -> None:
         "shards": getattr(args, "shards", 1), "shard": getattr(args, "shard", 0),
         "placement": getattr(args, "placement", "rr") if getattr(args, "shards", 1) > 1 else "",
         "step_below": (int(os.environ.get("GRASS_STEP_BELOW", "16")) if args.batch_policy == "adaptive" else None),
-        "wall_seconds_with_startup": round(wall, 2), "slurm_job": os.environ.get("SLURM_JOB_ID"),
+        "wall_seconds_with_startup": round(wall, 2), "started_unix": round(t0, 2), "ended_unix": round(t0 + wall, 2), "slurm_job": os.environ.get("SLURM_JOB_ID"),
         "node": os.environ.get("SLURMD_NODENAME"), "grass_commit": git_head(HERE),
         "engine_commit": git_head(Path(os.environ.get("GRASS_ENGINE_SRC", "."))),
         "finished_requests": len(outputs),

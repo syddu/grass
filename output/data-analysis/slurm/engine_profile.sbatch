@@ -74,6 +74,13 @@ run() {
 }
 echo "== set ${GRASS_SET:-grid}  mem_fraction $GRASS_MEM_FRACTION  kv token budget $GRASS_KV_TOKEN_BUDGET"
 
+# GPU utilization and memory every 5 s for the whole job (small; committed with the results), so that
+# how busy the card was can be looked at afterwards next to each run's start and end in its .json
+nvidia-smi --query-gpu=timestamp,utilization.gpu,memory.used,memory.total,power.draw --format=csv -l 5 \
+  > "$results/gpu-$SLURM_JOB_ID.csv" 2>/dev/null &
+smi_pid=$!
+trap 'kill $smi_pid 2>/dev/null || true' EXIT
+
 # --- two short runs first, so that a broken setup shows within minutes ------------------------------
 # They write to a directory of this job only (nothing to commit), so that jobs started together do
 # not touch each other's files.
