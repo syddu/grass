@@ -35,16 +35,18 @@ TOKEN_CAP = 16384
 BASE_SEED = 20261124
 
 
-def response_seed(split: str, batch_id: int, prompt_id: int) -> int:
-    """One seed per prompt; vLLM derives the 8 samples of a request from it."""
-    return BASE_SEED * 100000 + (0 if split == "profiling" else 50000) + batch_id * 100 + prompt_id
+def response_seed(split: str, batch_id: int, prompt_id: int, offset: int = 0) -> int:
+    """One seed per prompt; vLLM derives the 8 samples of a request from it. ``offset`` > 0 gives an
+    independent second set of answers to the same prompts (the per-prompt length estimate used for
+    placement, which must not come from the answers that are replayed)."""
+    return BASE_SEED * 100000 + offset * 1_000_000 + (0 if split == "profiling" else 50000) + batch_id * 100 + prompt_id
 
 
 def load_prompts(path: Path) -> pd.DataFrame:
     return pd.DataFrame([json.loads(line) for line in path.read_text().splitlines() if line.strip()])
 
 
-def generate_batch(llm, tokenizer, prompts: pd.DataFrame, split: str, batch_id: int) -> list[TraceRow]:
+def generate_batch(llm, tokenizer, prompts: pd.DataFrame, split: str, batch_id: int, offset: int = 0) -> list[TraceRow]:
     from vllm import SamplingParams
 
     texts, params = [], []
@@ -55,7 +57,7 @@ def generate_batch(llm, tokenizer, prompts: pd.DataFrame, split: str, batch_id: 
         params.append(SamplingParams(
             n=SAMPLES_PER_PROMPT, temperature=1.0, top_p=1.0, top_k=-1,
             max_tokens=TOKEN_CAP, logprobs=1,
-            seed=response_seed(split, batch_id, rec.prompt_id),
+            seed=response_seed(split, batch_id, rec.prompt_id, offset),
             skip_special_tokens=False))
     outputs = llm.generate(texts, params)
 
@@ -83,6 +85,8 @@ def main() -> None:
     ap.add_argument("--prompts", type=Path, default=HERE / "prompts")
     ap.add_argument("--out", type=Path, required=True, help="directory in scratch storage")
     ap.add_argument("--batches", type=int, nargs="*", help="batch ids to run (default: all missing)")
+    ap.add_argument("--seed-offset", type=int, default=0,
+                    help="1 for the independent estimate traces (write them to another --out directory)")
     ap.add_argument("--gpu-memory-utilization", type=float, default=0.90)
     ap.add_argument("--max-num-seqs", type=int, default=32,
                     help="responses decoded at once. 32 keeps 16K-token responses inside an L40S's KV "
@@ -124,7 +128,7 @@ def main() -> None:
             print(f"batch {b} was written by another job, skipping", flush=True)
             continue
         t0 = time.time()
-        rows = generate_batch(llm, tokenizer, prompts[prompts.batch_id == b], args.split, int(b))
+        rows = generate_batch(llm, tokenizer, prompts[prompts.batch_id == b], args.split, int(b), args.seed_offset)
         df = pd.DataFrame([{c: getattr(r, c) for c in TRACE_COLUMNS} for r in rows])
         tmp = args.out / f".{args.split}-batch{b:02d}-16k.parquet.tmp"
         df.to_parquet(tmp, index=False)

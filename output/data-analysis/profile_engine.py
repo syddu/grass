@@ -79,8 +79,12 @@ def run_name(args) -> str:
         if getattr(args, "subset", ""):
             p, q = (int(x) for x in args.subset.split(","))
             name += f"-p{p:02d}s{q:02d}"
+        if getattr(args, "shards", 1) > 1:
+            name += f"-n{args.shards}{args.placement}-g{args.shard}"
     policy = getattr(args, "batch_policy", "greedy")
-    return name if policy == "greedy" or args.mode == "full" else f"{name}-{policy}"
+    name = name if policy == "greedy" or args.mode == "full" else f"{name}-{policy}"
+    rule = getattr(args, "draft_rule", "")
+    return f"{name}-d{rule.replace(':', 'x')}" if rule and args.mode != "full" else name
 
 
 def load_prompts(path: Path, batch_id: int) -> list[dict]:
@@ -125,13 +129,39 @@ def build_requests(args, render) -> tuple[list[tuple[list[int], int]], dict]:
     if getattr(args, "subset", ""):
         p, q = (int(x) for x in args.subset.split(","))
         rows = [r for r in rows if int(r["prompt_id"]) < p and int(r["sample_id"]) < q]
+    if getattr(args, "shards", 1) > 1:
+        from grass.placement import place
+        if not 0 <= args.shard < args.shards:
+            raise ValueError(f"shard {args.shard} of {args.shards}")
+        kind, est = args.placement, None
+        if kind == "groups_est":
+            # whole prompts balanced on a per-prompt length estimate from an independent trace of the
+            # same prompts (gen_traces.py --seed-offset 1), never from the answers being replayed
+            table = getattr(args, "estimate_table", None)
+            if not table:
+                raise ValueError("placement groups_est needs --estimate-table")
+            est_rows = load_lengths(Path(table), args.batch_id)
+            est = {}
+            for r in est_rows:
+                est.setdefault(int(r["prompt_id"]), []).append(min(int(r["length"]), TOKEN_CAP))
+            est = {k: sum(v) / len(v) for k, v in est.items()}
+            kind = "groups_bal"
+        t_place = time.perf_counter()
+        parts = place(kind, args.shards, [int(r["prompt_tokens"]) for r in rows],
+                      [min(int(r["length"]), TOKEN_CAP) for r in rows], [int(r["prompt_id"]) for r in rows],
+                      prompt_estimate=est)
+        place_seconds = time.perf_counter() - t_place
+        rows = [rows[i] for i in parts[args.shard]]
     mismatch = sum(int(r["prompt_tokens"]) != len(ids[int(r["prompt_id"])]) for r in rows)
     if mismatch:
         raise ValueError(f"{mismatch} of {len(rows)} prompts tokenize to a different length than in the trace: "
                          "the chat template or tokenizer differs from the one the traces were made with")
     forced = args.lengths == "forced"
     reqs = [(ids[int(r["prompt_id"])], min(int(r["length"]), TOKEN_CAP) if forced else TOKEN_CAP) for r in rows]
-    return reqs, {"trace_lengths_under_cap": [min(int(r["length"]), TOKEN_CAP) for r in rows]}
+    info = {"trace_lengths_under_cap": [min(int(r["length"]), TOKEN_CAP) for r in rows]}
+    if getattr(args, "shards", 1) > 1:
+        info["placement_seconds"] = round(place_seconds, 6)
+    return reqs, info
 
 
 def first_stop(token_ids: list[int], stop_ids: set[int]) -> int | None:
@@ -224,6 +254,14 @@ def main() -> None:
     ap.add_argument("--subset", default=os.environ.get("GRASS_REPLAY_SUBSET", ""),
                     help="replay only: 'P,S' replays the first P prompts with their first S responses "
                          "(R3 is 8,4), as the simulator's regimes cut a trace batch")
+    ap.add_argument("--draft-rule", default="",
+                    help="draft length by number of running requests, e.g. '12:4' (engine GRASS_DRAFT_BY_ACTIVE)")
+    ap.add_argument("--shards", type=int, default=1,
+                    help="replay only: the batch is split over this many GPUs; this run replays one share")
+    ap.add_argument("--shard", type=int, default=0, help="replay only: which share (0 .. shards-1)")
+    ap.add_argument("--placement", default="rr", help="replay only: how requests are split, grass.placement, "
+                    "or groups_est (groups_bal on --estimate-table)")
+    ap.add_argument("--estimate-table", default="", help="length table of an independent trace of the same batch")
     ap.add_argument("--length-table", type=Path, default=HERE / "results" / "lengths" / "profiling-batch00.csv")
     ap.add_argument("--prompts", type=Path, default=HERE / "prompts")
     ap.add_argument("--batch-policy", choices=["greedy", "naive", "random", "step", "adaptive"],
@@ -294,6 +332,7 @@ def main() -> None:
     if log_path.exists():
         log_path.unlink()   # left by a run that was interrupted before its summary was written
     os.environ["GRASS_ITER_LOG"] = str(log_path)
+    os.environ["GRASS_DRAFT_BY_ACTIVE"] = args.draft_rule if args.mode == "pillar" else ""
     if args.batch_policy == "step" and args.mode == "pillar":
         # All requests verify in the same iteration: the verify buffer must hold the KV of the whole
         # batch (the authors' 256K faults once the pool is fuller than that), and verify passes above
@@ -317,6 +356,10 @@ def main() -> None:
         "max_verify_kv": os.environ.get("GRASS_MAX_VERIFY_KV", "262144 (engine default)"),
         "extra_graph_sizes": os.environ.get("GRASS_GRAPH_SIZES", ""),
         "subset": getattr(args, "subset", ""),
+        "draft_rule": getattr(args, "draft_rule", ""),
+        "estimate_table": getattr(args, "estimate_table", ""),
+        "shards": getattr(args, "shards", 1), "shard": getattr(args, "shard", 0),
+        "placement": getattr(args, "placement", "rr") if getattr(args, "shards", 1) > 1 else "",
         "step_below": (int(os.environ.get("GRASS_STEP_BELOW", "16")) if args.batch_policy == "adaptive" else None),
         "wall_seconds_with_startup": round(wall, 2), "slurm_job": os.environ.get("SLURM_JOB_ID"),
         "node": os.environ.get("SLURMD_NODENAME"), "grass_commit": git_head(HERE),

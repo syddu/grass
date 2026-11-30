@@ -1,8 +1,8 @@
 ---
-title: "GRASS: group-aware scheduling and makespan-aware draft control for speculative GRPO rollouts"
+title: "GRASS: group-aware placement, scheduling and draft-length control for speculative GRPO rollouts on 1, 2 and 4 GPUs"
 type: plan
 created: 2026-11-24
-updated: 2026-11-26
+updated: 2026-11-30
 status: draft
 author: mixed
 design: "[[grass-design]]"
@@ -12,27 +12,35 @@ design: "[[grass-design]]"
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use `research-superpowers:executing-research-plan` to run this plan task by task. Tasks use checkbox (`- [ ]`) syntax for TodoWrite integration.
 
-> **Status: draft.** The hypotheses are frozen on Tue Dec 1 at 12:00 Eastern, after gate G0 and before any evaluation trace exists, and only when Sydney confirms them; until then nothing here is pre-registered. The form of H1 was changed on 2026-11-24 from a 5% threshold to a speedup at small cost in compute and memory (Sydney; section 1). Where the project stands is in the next section. The plan was reviewed adversarially (`input/notes/plan-review-2026-11-24.md`) and rests on full reads of S3R, SparseSpec and Seer and on a read of the engine code (`knowledge/synthesis/engine-notes.md`). Why it was written before the design was approved is recorded in `knowledge/_meta/gate-overrides.log`.
+> **Status: draft.** Reoriented on Mon Nov 30 around rollouts split over 1, 2 and 4 GPUs (Sydney's words are in the Deviations Log at the end). The hypotheses are frozen on Tue Dec 1 at 12:00 Eastern, before any evaluation trace exists, and only when Sydney confirms them; until then nothing here is pre-registered. Eight deviations from the proposal that came with the reorientation are listed in section 1 (decision 9) and still need Sydney's approval; the plan is written as if she approves them. The single-GPU design of Nov 24 to 29 is kept below where it still holds (arms, tests, the record of what was measured) and marked superseded where it does not. The plan rests on full reads of S3R, SparseSpec and Seer, on the S3R reference code and on the engine code (`knowledge/synthesis/engine-notes.md`, `knowledge/synthesis/s3r-reference-code.md`).
 
-> **Paths.** Paths that start with `output/code/`, `output/data-analysis/`, `scripts/` or `docs/` are in the repository `syddu/grass`. Paths that start with `input/` or `knowledge/` are in Sydney's project workspace; the ones a reader needs (this plan, the design, the literature guide, the engine notes, the project description) are copied into the repository under `docs/context/`. The task board for Alice and Rebecca is `docs/instructions.md`; this plan is background for it, not a list of things to start.
+> **Paths.** Paths that start with `output/code/`, `output/data-analysis/`, `scripts/` or `docs/` are in the repository `syddu/grass`. Paths that start with `input/` or `knowledge/` are in Sydney's project workspace; the ones a reader needs (this plan, the design, the literature guide, the engine notes, the project description) are copied into the repository under `docs/context/`. The task board and exact commands for Sydney, Alice and Rebecca are in `docs/instructions.md`; this plan is background for it.
 
-**Research Question:** In a synchronous GRPO rollout served by a sparse self-speculative engine, how much batch completion time can group-aware scheduling, per-rollout draft-length control and their joint use remove without changing the sampled distribution, and in which regimes does each lever matter?
+**Research Question:** When one synchronous GRPO rollout batch is served by a sparse self-speculative engine on 1, 2 or 4 GPUs, how much of the time until the last answer finishes can group-aware request placement, draft-length control that follows the number of running requests, and their combination remove without changing what is sampled, and how does that change with the number of GPUs?
 
-**Hypothesis (pre-registered, immutable):** H1. On 20 frozen evaluation batches of 32 prompts x 8 responses (Qwen3-1.7B with thinking, DAPO-Math-17K, 8,192-token cap, one L40S, at most 128 active requests), with every arm replaying the same batch inside the same job on the same GPU, GRASS-J finishes the batch sooner than the S3R-style baseline at a small cost in compute and memory: the mean over batches of the paired reduction `r_b = 1 - T_GRASS-J,b / T_S3R-style,b` is above 0; GRASS-J's own scheduling and prediction work takes at most 1% of its completion time; it uses the same GPU KV pool, and its paused KV never exceeds the engine's host store (1.5 GPU pools on the L40S); and it passes losslessness tests T1 and T2. The size of the reduction is reported with its interval and as a share of the baseline's excess over the lower bound; it is not tested against a threshold. GRASS-J (arm A12) is the variant fixed at gate G0 on Mon Nov 30 (per-rollout or per-batch draft length, section 3); after the freeze it cannot be redefined or dropped.
+**Hypothesis (pre-registered, immutable):** H1. On 20 frozen evaluation batches of 32 prompts x 8 answers (Qwen3-1.7B with thinking, DAPO-Math-17K, 8,192-token cap), split over N = 2 and N = 4 GPUs (L40S, one engine per GPU, at most 128 running requests and a KV pool of about 295K tokens per GPU), GRASS finishes the batch sooner than the S3R-style baseline. GRASS places whole prompts on GPUs, balanced longest first on each prompt's estimated length (`groups_est`: the mean answer length of the same prompt in a second, independent trace with other seeds and the same weights, standing for the prompt's answers in an earlier epoch; nothing from the replayed answers is used) and drafts fewer tokens when few requests run (engine rule `12:4,4:2`: 4 draft tokens while at most 12 requests run, 2 while at most 4, otherwise 6). The baseline deals the answers out round robin in submission order, as S3R's reference recipe does through verl's asynchronous agent loop, and drafts 6 tokens always. A batch's time on N GPUs is that of its slowest GPU. For each N separately, the mean over batches of the paired reduction `r_b = 1 - T_GRASS,b / T_base,b` is above 0. GRASS uses the same GPU memory as the baseline, its placement work takes at most 1% of the batch time, and it passes the losslessness check L1 (section 3). L1 only catches gross changes in what is generated; that GRASS is lossless rests on the engine's verification code being the same in every arm. The size of the reduction is reported with its interval at N = 1, 2 and 4 and is not tested against a threshold.
 
-**Falsification Criteria:** H1 is rejected if the 95% confidence interval of the mean of `r_b` over the 20 batches (paired t, 19 degrees of freedom) includes 0 or lies below it, or if the scheduler's own time exceeds 1% of completion time on average over the batches, or if paused KV exceeds the host store in any batch, or if T1 or T2 fails. The estimand is the mean of per-batch ratios, not the ratio of mean times. The report states the mean, the interval and the lowest and highest batch. Secondary hypotheses H1b and H2 to H5 and their rejection rules are in section 2.
+**Falsification Criteria:** H1 is rejected at a given N (2 or 4) if the 97.5% confidence interval of the mean of `r_b` over the 20 batches (paired t, 19 degrees of freedom; 97.5% because two values of N are tested, Bonferroni) includes 0 or lies below it, or if placement takes more than 1% of the batch time on average, or if L1 fails. H1 is supported in full only if it holds at both N = 2 and N = 4, and is reported per N in any case. The estimand is the mean of per-batch ratios, not the ratio of mean times. The report gives the mean, the interval and the lowest and highest batch. Secondary hypotheses H2 to H6 and their rejection rules are in section 2.
 
-**Stop Criterion:** Fixed sample: 20 evaluation batches in R1, each arm run once per batch inside one job per batch, no batch added or dropped after results are seen. If the noise pilot (Task 9) finds a run-to-run standard deviation of batch completion time above 2%, every arm runs twice per batch and the two times are averaged; this is decided before the freeze. A run that fails with a cluster or hardware error is rerun once, together with the baseline arm in the same job, and logged. Data collection ends on Thursday 2026-12-10 at 23:59 Eastern; arms or regimes unfinished by then are reported as incomplete. If compute or time runs short, cut in this order: tier-2 arms in R1, then R3 arms beyond A0, A1, A7 and A12. The H1 comparison is never cut below 20 batches.
+**Stop Criterion:** Fixed sample: 20 evaluation batches, each measured at N = 1, 2 and 4, no batch added or dropped after results are seen. An N-GPU measurement is N one-GPU replays of the N shares of the batch (section 3, "How N GPUs are measured"); every arm of one batch and one N runs inside one Slurm job on one GPU, so that every comparison is paired within a job. A run that fails with a cluster or hardware error is rerun once with the baseline arm of the same batch and N, and logged. Data collection ends on Thursday 2026-12-10 at 23:59 Eastern; what is unfinished then is reported as incomplete. If GPU time runs short, cut in this order: tier-2 arms, then N = 1 beyond the baseline and GRASS, then evaluation batches 10 to 19 at N = 2 (keeping N = 4); the H1 comparison at N = 4 is never cut below 20 batches. The poster (Dec 2) reports the profiling batches, measured, labelled exploratory; the evaluation batches are for the report.
 
-**Method:** Phase 0 records dense traces, fits a per-iteration cost model and a length predictor on a profiling set, and uses a trace-driven simulator to bound what each lever can gain with a clairvoyant predictor. For the Dec 3 presentation, a client-side admission controller with length-forced replay in dense mode gives first scheduling results without changing the engine. After Dec 3, an S3R-style baseline and the GRASS scheduler and draft controller are compared in the public SparseSpec engine by token-forced replay of identical batches in R1 and R3, with all arms selected by configuration from one frozen code version, and with token-level losslessness tests. A verl training run is not scheduled; it is named as future work.
+**Method:** Recorded answer lengths from dense traces of real batches drive replays in the public SparseSpec engine (fork `syddu/SparseSpec`), where each arm does the same work: the engine generates and verifies its own tokens and stops each answer at its recorded length. A batch split over N GPUs is replayed share by share on one L40S, and the batch time is the slowest share, which is how independent rollout engines behind verl behave. Arms are selected by configuration from one pinned engine commit. A trace-driven simulator with costs measured on the same engine predicts every arm before it runs, and covers the arms the engine cannot run yet (the joint policy, within-GPU priority order, draft length switched off mid-run) and the 16K cap. A per-GPU profile of where the time goes (forward passes, scheduling and bookkeeping, time with the KV pool full, time idle waiting for the slowest GPU) explains the results. A verl training run is not scheduled; it is named as future work.
 
-**Output target:** conference-talk (final presentation on Thursday 2026-12-03) and article (course final report for MIT 6.5940, due Sunday 2026-12-13)
+**Output target:** poster (PDF due on Canvas Wednesday 2026-12-02, 23:59), presentation (Thursday 2026-12-03), and article (course final report for MIT 6.5940, due Sunday 2026-12-13)
 
 **Language:** en
 
 ---
 
-## Where the project stands (Tue Nov 24, afternoon)
+## Where the project stands (Mon Nov 30, evening)
+
+- **Why the reorientation.** Every lever was measured or simulated on one GPU first. There, a rollout of 256 answers is held back by memory: the KV pool holds fewer answers than the 128 slots allow, and the lower bound needs 28.6K engine iterations for memory against 11.7K for the longest answer. Fewer than 16 requests run for only 1.7% of the time. Scheduling cannot reach 5% on one GPU (headroom table, 10 profiling batches), and putting the speculation cycles in step, which the simulator liked, was 2 to 3% slower on the GPU at full scale (Nov 26). Sydney decided on Nov 30 that 1 GPU is too trivial a setting and that the main comparison is 1 against 2 against 4 GPUs (Deviations Log).
+- **What changes with several GPUs (simulator, measured costs, 10 profiling batches; `results/multigpu_r1.txt`, `results/placement_r1.txt`).** The batch time falls from 613 s on one GPU to 321 s on two and 177 s on four with round-robin placement. Each GPU runs fewer requests, so the tail where few requests run is a larger part of the time, and the GPUs wait for the slowest one. Keeping a prompt's 8 answers together on one GPU, as verl's synchronous rollout does, is 3.1% slower than round robin at 2 GPUs and 13.4% slower at 4 (batches from 1.3 to 26.1% slower), because siblings have similar lengths (intraclass correlation 0.83). Balancing whole prompts on their mean length gains 0.4% and 1.7% over round robin; balancing on every answer's true length, a ceiling, 1.0% and 2.7%. Choosing one draft length for the whole GPU from the number of running requests gains 1.4%, 3.8% and 6.2% at 1, 2 and 4 GPUs in the simulator, but most of that comes from requests falling into step after a switch, which the GPU did not confirm.
+- **What the GPU says about draft length (L40S grid, Nov 30, `results/engine_timing/l40s-dla`, `-dlb`).** With 1 to 4 requests running, plain decoding is fastest; with 8, draft length 4; with 16 to 32, draft length 6. With 4 GPUs the tail with few requests is long, so the lever should matter more there. The engine fork now shortens the draft of a starting cycle by a rule on the number of running requests (fork commit e90ffc2, `serve/scheduler/draft_rule.py`, `GRASS_DRAFT_BY_ACTIVE`); switching speculation off mid-run would need a deeper change and is simulator-only.
+- **Code ready for the GPU runs.** `grass/placement.py` (contig, rr, groups, groups_bal, prompt, true), replays of one share of a batch (`profile_engine.py --shards --shard --placement --draft-rule`), and the replay loop over shares, placements and arms (`slurm/engine_profile.sbatch`, `GRASS_SHARDS`, `GRASS_PLACEMENTS`). Unit tests pass. The branch is not merged to `main` yet.
+- **Nothing measured with more than one share yet.** No evaluation trace exists.
+
+## Record up to Nov 26 (single-GPU design)
 
 - **Team.** Sydney, Alice and Rebecca each run experiments on their own Engaging account. Tasks and exact commands for Alice and Rebecca are in the repository's `docs/instructions.md`; results come back through git (section 7).
 - **Code.** Repository `syddu/grass` (private) and the engine fork `syddu/SparseSpec` (public, branch `grass`). Written and tested off-cluster: schemas, prompt preparation, dense trace generation, plain-decoding timing and the cost-model fit, workload statistics, the iteration-level simulator, the policies for all arms A0 to A14 with the draft-length controller of A9 to A13 (`grass/draft_control.py`), the censored length predictors of A6 and A7, the headroom table (`headroom.py`, Task 8), and the engine timing run with its per-iteration log, log reduction and cost fit (Task 7).
@@ -74,32 +82,82 @@ design: "[[grass-design]]"
 | 6 | Who does what | **Answered: all three run experiments, each on their own Engaging account** (Sydney, 2026-11-24). Code is written in one repository in three worktrees; Alice and Rebecca work from exact command lists in the repository's `docs/instructions.md` (section 7). Whether they also take over worktrees is decided at gate G0. |
 | 7 | Form of H1 | **Answered twice.** Sydney first kept the 5% threshold (2026-11-24, afternoon), then replaced it the same evening with "a speedup with minimal tradeoffs in extra compute and memory", after the headroom table on the profiling batches showed that scheduling cannot reach 5% in any regime. The change was made before the freeze and before any evaluation trace existed; the report says so. The wording is precise about pairing (same job, mean of per-batch ratios), and H1b tests against a stronger simple baseline. The freeze is set for Tue Dec 1, 12:00, after gate G0 has fixed which variant A12 is; the plan stays `draft` until Sydney confirms then. |
 
-Still needed from Sydney: on Tue Dec 1, confirmation that the hypotheses and falsification criteria can be frozen as they then stand.
+| 8 | Number of GPUs | **Answered: 1, 2 and 4 GPUs, with 2 and 4 the settings that matter and 1 the reference** (Sydney, 2026-11-30). Simulate and run only what Engaging can give: each account has 2 GPUs on `mit_normal_gpu` (6 hours) and 4 on `mit_preemptable` (48 hours, can be stopped). Because the GPUs of one rollout do not talk to each other, N GPUs are measured as N one-GPU replays (section 3), so no job needs more than one GPU. 8 GPUs appear in the simulator only. Placement of requests on GPUs is a lever of its own. |
+| 9 | Deviations from the proposal that come with decision 8 | **Proposed on 2026-11-30, waiting for Sydney's approval; this plan assumes approval.** (1) Group-aware scheduling also decides which GPU each answer goes to; ordering within a GPU stays. (2) The main batch is 32 x 8, not 8 x 4; 8 x 4 stays as a secondary point. (3) Rollout time is measured, not training-step time, by replaying real batches with recorded lengths. (4) The 16K cap and other concurrency limits are simulated only. (5) On the GPU the draft length can only be shortened mid-run, not switched off; the full version runs in the simulator. (6) The joint method runs in the simulator for the poster; on the GPU, "both" runs before the poster, joint only for the report if time allows. (7) Within-GPU priority order runs in the simulator for the poster; it needs a new admission hook in the engine. (8) A lighter losslessness check (L1, section 3) replaces tests T1 and T2. Everything else in the proposal stays: group-aware scheduling, adaptive draft length, both independently and joint, the S3R baseline, with and without group information, dense decoding, a tuned fixed draft length, and the 8,192 cap. |
+
+Still needed from Sydney: approval of decision 9, and on Tue Dec 1 confirmation that the hypotheses and falsification criteria can be frozen as they then stand.
 
 ## 2. Secondary hypotheses (pre-registered together with H1)
 
-Each is tested at the 5% level without multiplicity correction and is labelled secondary in the report. H1b, H2 and H5 use tier-1 arms on all 20 batches; H3 and H4 use tier-2 arms on the first 10 batches (9 degrees of freedom) and are reported with that caveat. Everything else is exploratory.
+Each is tested at the 5% level (two-sided paired t over the 20 evaluation batches, 19 degrees of freedom) without multiplicity correction and is labelled secondary in the report. Arms and the settings N are defined in section 3. Everything not listed here is exploratory.
 
 | ID | Statement | Rejected if |
 |---|---|---|
-| H1b, strongest simple baseline | GRASS-J (A12) is at least 2% faster than A14, which combines the two cheapest ideas: the best fixed draft length and group-stratified admission, with no predictor and no adaptation. | The mean paired reduction against A14 is below 2% or its confidence interval includes 0. |
-| H2, model validity | The cost model fitted on profiling data predicts the measured mean completion time of every tier-1 arm in R1 within 10%, and gets the sign right for every pair of arms whose measured means differ by more than 3%. | Any arm is off by more than 10%, or any such sign is wrong. |
-| H3, group information | With the GRASS-S scheduler and draft length fixed at 6, the group-aware predictor (A7) gives a mean completion time at least 2% below the same predictor without sibling features (A6), and not more than 1% above the Seer-style predictor (A5). | The gain over A6 is below 2% or its confidence interval includes 0, or A5 beats A7 by more than 1%. |
-| H4, jointness | GRASS-J (A12) is at least 2% faster than GRASS-I (A11), which runs the same scheduler and the throughput-weighted draft controller side by side. | The gain is below 2% or its confidence interval includes 0. |
-| H5, regime boundary | In R3 (8 x 4), GRASS-S (A7) differs from the S3R-style baseline (A1) by less than 2%, and the speedup of A1 over dense decoding (A0) is smaller in R3 than in R1. | Scheduling changes completion time by 2% or more in R3, or the A1-over-A0 speedup in R3 is not smaller than in R1. |
+| H2, keep groups apart | At N = 4, round-robin placement (the baseline) is faster than keeping each prompt's answers together in contiguous chunks (`contig`, verl's synchronous rollout), both with draft length 6: mean `1 - T_base / T_contig` above 0. Simulated: 13.4%. | The 95% interval of the mean includes 0 or lies below it. |
+| H3, placement alone | At N = 4, `groups_bal` placement with draft length 6 (arm G-P) is faster than the baseline. Simulated: 1.7%. | The interval of the mean of `1 - T_G-P / T_base` includes 0 or lies below it. |
+| H4, draft rule alone | At N = 4, the baseline placement with the draft rule (arm G-D) is faster than the baseline. | The interval of the mean of `1 - T_G-D / T_base` includes 0 or lies below it. |
+| H5, more GPUs, more gain | The gain of GRASS over the baseline grows with N: mean `r_b` at N = 4 above mean `r_b` at N = 2, and at N = 2 above N = 1. | The paired difference of `r_b` between N = 4 and N = 2 has an interval that includes 0 or lies below it, or the same for N = 2 against N = 1. |
+| H6, model validity | The simulator, with the costs measured before the freeze and its predictions written into `results/predictions_eval.json` before the first evaluation run, predicts the mean batch time of every GPU-measured arm at every N within 10%, and gets the sign right for every pair of arms whose measured means differ by more than 3%. | Any arm is off by more than 10%, or any such sign is wrong. |
 
-Premise check P0 (not a hypothesis, decided at gate G0): in the simulator, the S3R-style baseline exceeds the trace lower bound by at least 10% in R1, and at least half of that excess disappears when critical requests are admitted first and never paused, and speculation is switched off below break-even.
+Two questions from the proposal are answered in the simulator only and reported as simulated, with no test: whether the joint policy (arm G-J) beats "both independently" (GRASS), and whether group information helps within one GPU (arms A5 to A7 of the single-GPU design, at N = 1, 2 and 4). The prediction for joint against both is a difference below 1%, because across GPUs compute saved on one GPU cannot be spent on another.
 
 What the report can claim under each outcome:
 
 | Outcome | Claim |
 |---|---|
-| H1 holds | GRASS shortens S3R-style rollouts by a stated percentage, at no more than 1% scheduling overhead and within the engine's memory, with token-level evidence of losslessness; the decomposition, the lower bound and the regime map explain why the percentage is what it is. |
-| H1 fails | No measurable gain over the S3R-style baseline at this scale. The report gives the bound (the baseline's excess over the lower bound and the clairvoyant ceiling), where predictions fail and what that costs, and the regimes where the levers do or do not pay. |
-
-Contributions C1 (measured decomposition and ceilings) and C2 (regime map) are delivered under all three outcomes.
+| H1 holds at N = 2 and 4 | GRASS shortens multi-GPU speculative rollouts by a stated percentage, at no memory cost and negligible scheduling cost, without changing what is sampled; the per-GPU profile and the simulator explain where the time comes from and why it grows with N. |
+| H1 holds at 4 only | As above for 4 GPUs; at 2 GPUs the gain is within noise, and the report says how large it could be at most. |
+| H1 fails | No measurable gain over S3R's own placement at this scale. The report still gives the measured cost of keeping groups together (H2), the ceilings from the simulator, the per-GPU profile, and the settings where each lever does or does not pay. |
 
 ## 3. Definitions
+
+### Settings and arms (from Nov 30)
+
+**Settings.** The same 20 evaluation batches of 32 prompts x 8 answers (256 requests) at N = 1, 2 and 4 L40S GPUs, one engine per GPU, each with R1's limits: at most 128 running requests, memory share 0.80 (KV pool about 295K tokens), host store for paused KV as in R1, 8,192-token cap. The batch is fixed and the number of GPUs grows, as when a training run is given more GPUs for the same batch; per GPU that is 256, 128 and 64 requests. N = 8 and the same load per GPU at every N (512 requests over 2 GPUs, 1,024 over 4) are simulator-only sensitivity points. 8 x 4 (R3) stays a secondary point: measured at N = 1 on profiling batches (Nov 30) and simulated otherwise.
+
+**How N GPUs are measured.** In verl, a rollout batch is split over independent engine replicas that do not exchange anything while they generate, and the training step waits for the last one. So a batch at N GPUs is replayed as its N shares, one after the other on one GPU of one job, and its time is `T = max over shares of the share's completion time`. The idle time of the other GPUs, `T - T_share`, is reported as time lost to imbalance. Placement is computed before the replay from the batch's recorded lengths and prompt lengths (`output/code/grass/placement.py`). What this leaves out, and the report says so: weight synchronization and anything else outside generation, and contention between replicas on one node (none for separate GPUs).
+
+**Arms measured on the GPU.** All use S3R's admission controller and pause and restore rules as in the reference code (A1 of the single-GPU design), the engine's `greedy` phase assignment, sparse budget 5% with a 192-token minimum, and one pinned engine commit.
+
+| ID | Name | Placement over GPUs | Draft length | N | Tier |
+|---|---|---|---|---|---|
+| A1 | S3R-style baseline | `rr`: answers dealt out round robin in submission order, siblings spread (verl's asynchronous agent loop, as in S3R's reference recipe) | 6, always | 1, 2, 4 | 1 |
+| C | verl synchronous split | `contig`: contiguous chunks in submission order, a prompt's 8 answers together (verl's `DataProto.chunk`) | 6 | 2, 4 | 1 |
+| G-P | group-aware placement only | `groups_est`: whole prompts, balanced longest first on the prompt's mean length in an independent trace | 6 | 2, 4 | 1 |
+| G-P* | placement with an ideal estimate (ceiling, not claimed) | `groups_bal`: as G-P, on the mean length of the replayed answers themselves | 6 and the rule | 2, 4 | 1 |
+| G-D | draft rule only | `rr` | rule `12:4,4:2`: a starting cycle drafts 4 tokens while at most 12 requests run, 2 while at most 4, otherwise 6 | 1, 2, 4 | 1 |
+| GRASS | both, chosen independently | `groups_est` | rule `12:4,4:2` | 2, 4 (at N = 1 it is G-D) | 1 |
+| A2 | tuned fixed draft length | `rr` | the better of 4 and 6 at N = 4 on profiling batches 1 to 3 (Task M2), fixed before the freeze | 2, 4 | 2 |
+| A0 | dense decoding | `rr` | none | 1 | 2 |
+
+Tier 1 runs on all 20 evaluation batches; tier 2 on evaluation batches 0 to 9 (A2) and 0 to 4 (A0), with A1 rerun in the same job for pairing.
+
+Why these definitions:
+
+- The baseline's placement. S3R's reference recipe runs the rollout through verl's asynchronous agent loop, where each worker sends requests to the server it has sent the fewest to, a count that only grows; with siblings submitted adjacent, that deals them out round robin. verl's synchronous rollout instead splits the batch into contiguous chunks, which keeps groups together. A1 follows S3R; C is reported because it is verl's default and because the difference between them is a group effect (H2).
+- The estimate in `groups_est`. In training, the same prompt comes back every epoch, and its earlier answers give an estimate of how long its answers run. GRASS uses the mean answer length of the prompt in a second trace of the same batch, generated with other seeds (`gen_traces.py --seed-offset 1`) and the same weights, so it uses nothing from the answers being replayed. This is still optimistic: between real epochs the policy changes and lengths drift; the report says so. With an intraclass correlation of 0.83, two independent means of 8 answers should correlate at about 0.97. `groups_bal` on the replayed answers' own mean (G-P*) is a ceiling, run next to it on the GPU and not claimed; the simulator also runs a poorer estimate (the mean of 2 random answers of 8).
+- The draft rule was fixed on Nov 30 from the L40S grid at 1 to 32 synchronized requests (plain decoding fastest at 1 to 4, draft length 4 at 8, 6 at 16 to 32), before any multi-GPU replay. The engine cannot switch speculation off for some requests mid-run, so 2 is the shortest draft; the rule changes the draft length of a cycle when it starts and never touches verification (fork commit e90ffc2).
+
+**Arms in the simulator only** (same costs, same batches, N = 1, 2, 4 and 8): every GPU arm above, as predictions written before the GPU runs (H6); G-J, the joint policy: placement and the draft length of each GPU chosen together, by predicting each GPU's finish time under its own draft lengths and moving whole prompts from GPUs predicted to finish late to GPUs predicted to finish early; G-S, within-GPU priority order (the single-GPU GRASS-S, A7, with and without sibling features, A6) on top of GRASS; draft length switched off per request (A10's controller); and `groups_bal` on the noisy estimate, `prompt` and `true` placement (ceiling).
+
+**What is measured and what is simulated.** Every number on the poster and in the report is labelled measured (L40S replay), simulated (simulator with measured costs) or estimated. Measured: A0, A1, A2, C, G-P, G-P*, G-D, GRASS, at the N given above. Simulated: G-J, G-S, A5 to A7, A10, N = 8, equal load per GPU, the 16K cap, the noisy placement estimate and the ceilings.
+
+### Where the time goes (profiling of bottlenecks)
+
+Every replay writes the engine's per-iteration log, reduced to windows of 64 iterations (`grass/engine_log.py`): running and paused requests, KV pool use, forward-pass time and the time outside it. From these, `analysis/profile_breakdown.py` (Task M4) splits each GPU's time into: forward passes; scheduling and bookkeeping outside the forward pass (including GRASS's own work); iterations with the KV pool full and requests paused or waiting (memory-bound); iterations with fewer than 16 requests running (the tail); and, at N > 1, idle time waiting for the slowest GPU. It is reported per arm and per N, averaged over batches, next to the simulator's split. If Nsight Systems is available on Engaging, one share of one batch at N = 4 is profiled with `nsys` for A1 and GRASS, to show which kernels dominate a forward pass with few and with many running requests; it is descriptive only.
+
+### Losslessness check L1 (part of H1)
+
+Placement changes only which GPU serves an answer; the draft rule changes only how many tokens a cycle drafts, and verification by the engine's rejection sampling is the same code in every arm. L1 checks that nothing else changes. On profiling batches 0 and 1 at N = 1, A1 and GRASS run with natural lengths (the engine stops at end of sequence). L1 passes if the two answer-length distributions are not different at the 1% level (two-sample Kolmogorov-Smirnov over 512 answers per arm) and the mean answer length differs by less than 5%. Accepted tokens per drafted token are reported for both arms as a description; they differ by construction, because GRASS drafts fewer tokens when few requests run. It replaces T1 and T2 of the single-GPU design (decision 9, item 8). Its power is coarse: it detects a shift of about 10% in mean length, not a subtle bias in the sampler.
+
+### Statistics (from Nov 30)
+
+For each batch b, setting N and arm, `T_arm,b,N` is the slowest share, and `r_b = 1 - T_arm,b,N / T_A1,b,N`. Report mean, standard deviation, the paired t interval (97.5% for H1, 95% for H2 to H5) and a 10,000-sample bootstrap interval. All arms of one batch and one N run in one job on one GPU, in an order shuffled with a seed fixed by batch and N (seed `1000 x batch + N`, `slurm/engine_profile.sbatch`), after the job's shakedown runs, so that drift within a job (warm-up, temperature, node load) does not favour one arm; a tier-2 job reruns A1. The run-to-run spread of one share is taken from the repeated replays of profiling batch 0 already on disk and reported; because a batch's time is a maximum over shares, noise lengthens every arm's time a little, equally in expectation. Every evaluation run uses the engine commit pinned in the repository at the freeze; a change after that voids the affected runs, which are rerun and logged. No outlier is removed.
+
+### Single-GPU design (Nov 24 to 29; superseded where it conflicts with the above)
+
+The regimes, arms, evaluation modes, metrics, tests T1 to T3 and statistics below were written for one GPU. Arm IDs A0 to A14 keep their meaning in the simulator; the evaluation is the one defined above.
+
 
 ### Regimes
 
@@ -297,6 +355,56 @@ A (engine), B (data and scheduling) and C (cost model and control) name the thre
   - Clairvoyant draft control gains under 2% in every regime, or per-rollout choice gains under 2% over per-batch choice, or Task 3 found no per-request draft length 0: fallback F4. Either way, write down which variant A12 is
 - [ ] **Freeze (Tue Dec 1, 12:00).** Sydney confirms H1, H1b, H2 to H5, the falsification criteria, the T1 factor and the T2 detectable bias as they stand after G0; set `status: pre-registered`. The evaluation traces are generated only after this (Task 4, due Dec 4)
 
+### Phase 1 from Nov 30: 1, 2 and 4 GPUs (supersedes Tasks 9 to 21 where they conflict)
+
+Tasks 1 to 8 below are done or ongoing. Tasks 9 to 21 were written for one GPU; their checks still hold where they do not conflict with Tasks M1 to M8, which come first. Commands for each person are in `docs/instructions.md`.
+
+### Task M1: Code to `main` and engine at the pinned commit (Sydney, Mon Nov 30 evening)
+**Files:** `output/code/grass/placement.py`, `output/data-analysis/profile_engine.py`, `output/data-analysis/slurm/engine_profile.sbatch`, engine fork commit e90ffc2
+- [ ] Merge the branch with placement, shares and the draft rule into `main` (pull request; Sydney's word)
+- [ ] Each account pulls `main`; the replay job checks the engine source out at the pinned commit by itself (no rebuild)
+Check: one share of profiling batch 0 at N = 4 with GRASS runs and writes its `.json` on each account.
+
+### Task M2: Profiling-batch replays at N = 1, 2, 4 (all three, Mon Nov 30 night to Tue Dec 1 morning)
+**Files:** `output/data-analysis/results/engine_timing/l40s-mg/`
+- [ ] Second, independent traces of profiling batches 0 to 9 (`--seed-offset 1`), length tables in `results/lengths-est/`, before the replays that need them
+- [ ] Profiling batches 0 to 9, tier-1 arms, two jobs per batch (N = 1 and 2; N = 4), split over the three accounts
+- [ ] A2's draft length: 4 against 6 at N = 4 on profiling batches 1 to 3 (part of the same jobs)
+Check: every batch has all shares of every tier-1 arm at every N. These are measured but exploratory (not the pre-registered sample), and they are the poster's GPU numbers.
+
+### Task M3: Simulator: full ablation and predictions (Claude, Mon Nov 30 to Tue Dec 1, 11:00)
+**Files:** `output/data-analysis/placement_sim.py`, `output/data-analysis/multigpu_sim.py`, `output/data-analysis/results/placement_ablation_r1.txt`, `output/data-analysis/results/predictions_eval.json`
+- [ ] Every GPU arm, G-J, G-S, the noisy placement estimate and the ceilings at N = 1, 2, 4, 8 on the 10 profiling batches
+- [ ] The engine's draft rule itself in the simulator (not only A9's controller)
+- [ ] Predictions for the 20 evaluation batches written and committed before the freeze (H6)
+Check: the prediction file's commit predates the first evaluation trace.
+
+### Task M4: Where the time goes (Claude, Tue Dec 1)
+**Files:** `output/data-analysis/analysis/profile_breakdown.py`, `output/data-analysis/figures/profile-breakdown.pdf`
+- [ ] Per GPU and arm: forward passes, bookkeeping, memory-bound, tail below 16 running, idle waiting for the slowest GPU
+- [ ] Nsight Systems on one share at N = 4 for A1 and GRASS, if `nsys` is on Engaging
+Check: the parts add up to each share's completion time within 1%.
+
+### Task M5: Losslessness check L1 (Rebecca's account, Tue Dec 1)
+**Files:** `output/data-analysis/results/lossless_l1.json`
+- [ ] A1 and GRASS with natural lengths on profiling batches 0 and 1 at N = 1
+Check: the KS test and the acceptance comparison of section 3 are computed and reported.
+
+### Task M6: Evaluation traces (after the freeze, Tue Dec 1 afternoon)
+**Files:** `$GRASS_SCRATCH/traces/evaluation-batchNN-16k.parquet`, `output/data-analysis/results/lengths/evaluation-batchNN.csv`
+- [ ] 20 evaluation batches traced on `mit_preemptable`, and a second independent trace of each for the placement estimate, split over the three accounts, length tables committed
+Check: no evaluation trace or length table has a time stamp before the freeze.
+
+### Task M7: Evaluation replays (Tue Dec 1 evening to Sun Dec 6; data freeze Thu Dec 10)
+**Files:** `output/data-analysis/results/engine_timing/l40s-eval/`
+- [ ] Tier 1 on 20 batches at N = 1, 2, 4; tier 2 as in section 3
+Check: every (batch, N) job has every arm's shares; failures rerun once with A1 and logged.
+
+### Task M8: Poster, presentation and report (Sydney, with Claude)
+- [ ] Poster results freeze Wed Dec 2, 18:00 Eastern: profiling-batch GPU results, simulator ablation, profile breakdown, every number labelled measured or simulated; evaluation-batch results included only if complete for N = 4
+- [ ] Presentation Thu Dec 3
+- [ ] Report from the evaluation batches, with H1 to H6 marked confirmed, rejected or incomplete, due Sun Dec 13
+
 ### Phase 1: first engine results and the presentation (Sat Nov 28 to Thu Dec 3)
 
 ### Task 9: S3R-style baseline and instrumentation (A, due Tue Dec 1)
@@ -412,6 +520,25 @@ A (engine), B (data and scheduling) and C (cost model and control) name the thre
 
 | Date | Milestone |
 |---|---|
+| Tue Nov 24 to Sun Nov 29 | Done: repository, engine fork, prompt sets, profiling traces, measured cost model, engine replays on an L40S, single-GPU headroom table |
+| Mon Nov 30 | Done: draft-length grid on the L40S, draft rule in the engine, placement and share replays, multi-GPU and placement simulations; reorientation to 1, 2 and 4 GPUs. Evening: branch merged (M1), profiling-batch replays submitted (M2) |
+| Tue Dec 1, 11:00 | Simulator predictions for the evaluation batches committed (M3) |
+| Tue Dec 1, 12:00 | Hypotheses frozen by Sydney (`status: pre-registered`); evaluation traces start (M6) |
+| Tue Dec 1, evening | Profiling-batch replays complete; profile breakdown; L1; evaluation replays start |
+| Wed Dec 2, 18:00 | Poster results freeze; poster PDF on Canvas by 23:59 |
+| **Thu Dec 3** | **Presentation** |
+| Sun Dec 6 | Evaluation replays, tier 1, complete |
+| Thu Dec 10 | Data freeze: tier 2 and reruns |
+| Sat Dec 12 | Full report draft |
+| **Sun Dec 13** | **Report submitted** |
+
+The schedule to the poster has one night of slack at most. What protects it is that the poster's GPU numbers come from profiling batches, which can run before the freeze, and that the simulator results already exist. If the profiling-batch replays are late, the poster shows N = 4 first, then N = 2.
+
+### Single-GPU milestones (Nov 24 plan, superseded)
+
+
+| Date | Milestone |
+|---|---|
 | Tue Nov 24 | Done: repository and engine fork created, interfaces on `main`, prompt sets frozen, first profiling batch and the plain-decoding cost model measured, engine built on an L40S, email to the S3R authors sent |
 | Sat Nov 28 | Hard check: the engine finishes 256 requests with 128 active and offload on an L40S |
 | Mon Nov 30 | Gate G0: workload statistics, predictor quality, measured break-even map, headroom table; A12's variant fixed. The presentation's must-have content exists |
@@ -461,6 +588,8 @@ Consequences for the plan: the limits are per account. Each of the three account
 Measured on 2026-11-24 (one L40S, stock vLLM 0.11.2): profiling batch 0, 256 responses under the 16,384 cap, took 37 minutes for 2.02M generated tokens (about 900 tokens per second), with 30 of 256 responses at the cap and no vLLM preemptions. Thirty trace batches are therefore about 19 L40S-hours.
 
 Planned runs, estimated at 12 to 19 minutes per R1 run (section 3, "Speed of iteration"; the upper end is the simulated dense run, the lower end assumes S3R's speed-up): paired wave 160 runs plus 20 warm-ups, 36 to 57 L40S-hours; tier 2 about 80 runs, 16 to 25; R3 about 3; tuning, noise pilot and the all-arm pilot about 75 runs, 15 to 24; traces 19 (measured rate); cost profiling about 5; losslessness runs and controls about 5. Total about 100 to 140 GPU-hours, perhaps 200 with reruns and debugging. The timing runs need `mit_normal_gpu`: with three accounts that is 6 GPUs, so the 20 paired jobs of 2 to 3 hours each take about 10 hours of wall time, and the 20 evaluation trace batches about two hours on `mit_preemptable` after the freeze. Splitting the paired wave by batch across accounts leaves the pairing unchanged, because every arm of a batch still runs inside one job on one GPU. Evaluation waves are submitted the evening before they are due. On one account the same runs would take about three times as long, which is why the experiments are split.
+
+**Compute from Nov 30 (1, 2 and 4 GPUs).** An N-GPU measurement needs one GPU, because the shares are replayed one after the other, so every job is a one-GPU L40S job and fits `mit_normal_gpu`. A 4-GPU job on `mit_preemptable` would measure the same thing with the shares in parallel, but can be stopped, and the shares would then sit on different cards; it is not needed. Per batch, from the simulated times (613, 321 and 177 s per share at N = 1, 2 and 4) plus about 1.5 minutes of engine start per run: N = 1 with 2 tier-1 arms about 25 minutes; N = 2 with 8 placement and draft-length combinations x 2 shares about 1 hour 50 minutes; N = 4 with 8 combinations x 4 shares about 2 hours 25 minutes (`contig` with the draft rule comes with the replay loop and is exploratory); about 4.5 hours per batch in all, in two jobs. Second traces for the placement estimate: about 37 minutes per batch, so about 6 hours for the 10 profiling batches and 12 for the 20 evaluation batches, on `mit_preemptable`, inside one 6-hour job if needed, or three jobs. Profiling batches 0 to 9: about 45 GPU-hours. Evaluation batches, tier 1: about 90 GPU-hours; tier 2 about 15. With three accounts and 2 GPUs each on `mit_normal_gpu` (6 at a time), the profiling wave takes about 6 hours of wall time and the evaluation wave about 11. Evaluation traces: 20 batches at about 37 minutes each, on up to 12 GPUs of `mit_preemptable`, about 1.5 hours.
 
 ## 7. Work allocation: three worktrees, three accounts
 
@@ -561,6 +690,18 @@ Sydney checks the course's rule on individual contributions and records how each
 
 ## Verification
 
+From Nov 30, the project is complete when:
+- [ ] Simulator predictions for every GPU arm at N = 1, 2 and 4 on the evaluation batches are committed before the first evaluation trace
+- [ ] Profiling batches 0 to 9 have all shares of every tier-1 arm at N = 1, 2 and 4 (poster)
+- [ ] Evaluation batches 0 to 19 have all shares of every tier-1 arm at N = 1, 2 and 4, each batch and N in one job, from the engine commit pinned at the freeze
+- [ ] `results/hypotheses.json` marks H1 (at N = 2 and at N = 4) and H2 to H6 as confirmed, rejected or incomplete, with statistic and interval
+- [ ] `results/lossless_l1.json` reports L1
+- [ ] The per-GPU time breakdown exists for every tier-1 arm and N, and placement time is reported against the 1% target
+- [ ] The poster (Dec 2), the presentation (Dec 3) and the report (Dec 13) label every number measured, simulated or estimated
+- [ ] Every deviation from this plan is in `knowledge/_meta/log.md`
+
+The single-GPU checklist of Nov 24 follows; its items about tier-1 arms A0 to A14, tests T1 to T3 and the tag `eval-v1` are superseded by the list above.
+
 The project is complete when:
 - [ ] `python3 scripts/lint-wiki.py` exits 0
 - [ ] 8 grade-A sources are ingested with `status: review` or `stable`
@@ -581,3 +722,11 @@ The project is complete when:
 ## Deviations Log
 
 Append to `knowledge/_meta/log.md` whenever scope, method, or data sources change after pre-registration. Reference the plan slug `grass-plan`.
+
+### 2026-11-30: reorientation to 1, 2 and 4 GPUs (before the freeze)
+
+Sydney's words (project chat and this thread, Nov 30): "what??? why were u simulating only on one gpu?? isn't the point of scheduling to do it over multiple??"; "Onnly simulate what makes sense for my compute. like if i can get 2 gpus easily with engaging do that. or if 4 is possible too"; "Can u pls reorient the plan cuz i want to do it on 2 or 4 depending on what resources are available. 1 makes no sense and is too trivial. or Maybe we can do 1, 2, AND 4 and compare the results"; "should stay pretty clsoe to the original proposal except with multiple GPUs now, and any other changes you might recommend now, tell me."
+
+What changed: the research question, H1 and the secondary hypotheses now compare 1, 2 and 4 GPUs, with request placement over GPUs as a lever; the main arms are A1, C, G-P, G-D and GRASS (section 3); the losslessness tests T1 and T2 are replaced by L1; the joint policy and within-GPU priority are simulator-only for the poster; the timeline is rebuilt around the poster on Dec 2. Why: on one GPU the rollout is memory-bound and scheduling cannot reach 5% (headroom table); several GPUs is the setting S3R's own recipe uses and where group effects across GPUs appear. What was known when it changed: the single-GPU engine replays and grids on profiling batches, and the multi-GPU and placement simulations on profiling batches; no evaluation trace existed. Eight deviations from the proposal are listed in decision 9 and await Sydney's approval. The same entry goes into `knowledge/_meta/log.md`.
+
+Revised the same evening, before the freeze, after a review by the plan thread: GRASS's placement now uses a per-prompt estimate from an independent second trace (`groups_est`) instead of the replayed answers' own mean, which is kept as a ceiling (G-P*); arms within a job run in a seeded shuffled order; H1 says that L1 only catches gross changes.

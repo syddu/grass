@@ -157,6 +157,10 @@ class SimConfig:
     # engine's "naive" phase assignment: a new request joins the phase most requests are in, a
     # restored one continues from the phase it was paused in.
     align_restored: bool = True
+    # Bring every request that starts a cycle in step, not only new and resumed ones, while at most
+    # this many requests run (0 = never). The engine fork's batch policy "adaptive" (GRASS_STEP_BELOW):
+    # phases mixed while the batch is large, in step once it has drained.
+    align_below: int = 0
     # Per-request acceptance. Request i accepts as if every survival probability were raised to the
     # power exp(acceptance_spread * z_i), z_i standard normal, so 0 gives every request the same curve
     # (the default, and the simulator's behaviour before this option). acceptance_group_share is the
@@ -314,9 +318,9 @@ def simulate(prompt_tokens: Sequence[int], lengths: Sequence[int], groups: Seque
             k_cur[idx] = k
             phase[idx] = 0
 
-    def align(r: int) -> None:
+    def align(r: int, force: bool = False) -> None:
         """Make ``r`` wait until its phase is the one most running requests of its draft length are in."""
-        if not cfg.align_cycles or k_cur[r] == 0:
+        if not (cfg.align_cycles or force) or k_cur[r] == 0:
             return
         same = np.flatnonzero((status == RUNNING) & (k_cur == k_cur[r]) & (hold == 0))
         same = same[same != r]
@@ -490,6 +494,9 @@ def simulate(prompt_tokens: Sequence[int], lengths: Sequence[int], groups: Seque
         if cfg.align_cycles:
             for r in starting[(done_prefill | dense)[starting]]:    # first cycle, or first after plain decoding
                 align(int(r))
+        if cfg.align_below and int((status == RUNNING).sum()) <= cfg.align_below:
+            for r in starting:
+                align(int(r), force=True)
         if cfg.aimd:
             u = used_after / budget if budget else 0.0
             c = cfg.aimd.update(c, u, len(pause_stack) + int(partial is not None and status[partial] == RESTORING))
