@@ -312,8 +312,8 @@ below uses one L40S. What is compared (plan, section 3):
 | C, verl's synchronous split | `contig`: a prompt's 8 answers together | `forced:6` |
 | G-P, group-aware placement | `groups_est`: whole prompts, balanced on the prompt's mean length in a second, independent trace | `forced:6` |
 | G-P*, ceiling | `groups_bal`: the same, on the replayed answers' own mean (not available in training) | both |
-| G-D, draft rule | `rr` | `forced:6:greedy:12x4,4x2` (4 drafted tokens while at most 12 requests run, 2 while at most 4) |
-| GRASS, both | `groups_est` | `forced:6:greedy:12x4,4x2` |
+| G-D, draft rule | `rr` | `forced:6:greedy:12x4,4x6` (4 drafted tokens while 5 to 12 requests run, otherwise 6) |
+| GRASS, both | `groups_est` | `forced:6:greedy:12x4,4x6` |
 
 The replay loop runs every draft-length entry with every placement, so each job also gives `contig`
 with the rule; that one is extra and exploratory. At N = 1 placement does not matter and only `rr` runs.
@@ -353,7 +353,7 @@ Set these once per shell (the same for everybody):
 
 ```bash
 export GRASS_SET=replay GRASS_TAG=mg GRASS_PLACEMENTS="rr contig groups_est groups_bal"
-export GRASS_REPLAY_ARMS="forced:6 forced:6:greedy:12x4,4x2"
+export GRASS_REPLAY_ARMS="forced:6 forced:6:greedy:12x4,4x6"
 ```
 
 Then, for each of your batches `<b>`:
@@ -385,7 +385,7 @@ GRASS_SET=replay GRASS_TAG=mg-a2 GRASS_PLACEMENTS=rr GRASS_REPLAY_ARMS="forced:6
 answers by itself, so the length distribution of the two arms can be compared):
 
 ```bash
-GRASS_SET=replay GRASS_TAG=mg-l1 GRASS_REPLAY_ARMS="natural:6 natural:6:greedy:12x4,4x2" \
+GRASS_SET=replay GRASS_TAG=mg-l1 GRASS_REPLAY_ARMS="natural:6 natural:6:greedy:12x4,4x6" \
   GRASS_BATCH_ID="0 1" GRASS_SHARDS=1 slurm/submit.sh timing slurm/engine_profile.sbatch
 ```
 
