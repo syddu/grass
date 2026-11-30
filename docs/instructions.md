@@ -367,7 +367,7 @@ GRASS_BATCH_ID=<b> GRASS_SHARDS="4"   slurm/submit.sh timing slurm/engine_profil
 
 | Who | Profiling batches | Jobs |
 |---|---|---|
-| Sydney | 0, 1, 2, 3 | 8, plus the two below |
+| Sydney | 0, 1, 2, 3 (submitted from Sydney's account by Claude; status in this file) | 8, plus the two below |
 | Alice | 4, 5, 6 | 6 |
 | Rebecca | 7, 8, 9 | 6, plus the losslessness check below |
 
