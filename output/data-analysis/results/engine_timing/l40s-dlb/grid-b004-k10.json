@@ -1,0 +1,132 @@
+{
+ "name": "grid-b004-k10",
+ "run": "grid-b004-k10",
+ "gpu": "l40s",
+ "kind": "grid",
+ "mode": "pillar",
+ "stride": 10,
+ "batch": 4,
+ "async_cpu": 1,
+ "batch_policy": "greedy",
+ "model": "Qwen/Qwen3-1.7B",
+ "num_requests": 4,
+ "ignore_eos": true,
+ "engine_arguments": {
+  "admit_policy": "offloading",
+  "batch_policy": "greedy",
+  "chunk_size": 2048,
+  "temperature": 1.0,
+  "dtype": "bfloat16",
+  "budget_ratio": 0.05,
+  "num_min_budget": 192,
+  "cuda_graph": true,
+  "async_cpu": true,
+  "tp_ranks": 1,
+  "model_name": "Qwen/Qwen3-1.7B",
+  "kv_cache": "pillar",
+  "max_batch_size": 16,
+  "mem_fraction": 0.8,
+  "clip_length": 8413,
+  "ignore_eos": true,
+  "spec_stride": 10
+ },
+ "host_kv_factor": "1.5",
+ "max_verify_kv": "262144 (engine default)",
+ "extra_graph_sizes": "",
+ "wall_seconds_with_startup": 124.39,
+ "slurm_job": "31082015",
+ "node": "node3202",
+ "grass_commit": "78ce9d228ac89274e52c46b1543eff27e6e72513",
+ "engine_commit": "c44040a49041f3a29228a49bac11c0fc7f1c4184",
+ "finished_requests": 4,
+ "prompt_tokens": [
+  110,
+  189,
+  157,
+  155
+ ],
+ "requested_output_tokens": [
+  8192,
+  8192,
+  8192,
+  8192
+ ],
+ "output_tokens": [
+  8195,
+  8197,
+  8198,
+  8195
+ ],
+ "first_stop": [
+  4530,
+  6738,
+  7228,
+  null
+ ],
+ "tokens_per_request": 8192,
+ "per_request_cycles": [
+  850,
+  1061,
+  1102,
+  972
+ ],
+ "per_request_drafted": [
+  8499,
+  10609,
+  11019,
+  9719
+ ],
+ "per_request_accepted": [
+  7344,
+  7135,
+  7095,
+  7222
+ ],
+ "per_request_first_verify_iter": [
+  11,
+  12,
+  13,
+  14
+ ],
+ "per_request_last_verify_iter": [
+  10199,
+  12732,
+  13225,
+  11666
+ ],
+ "per_request_done_iter": [
+  10199,
+  12732,
+  13225,
+  11666
+ ],
+ "iterations": 13226,
+ "engine_seconds": 88.38590731506702,
+ "windows": 207,
+ "kv_capacity_tokens": 302858,
+ "captured_graph_sizes": [
+  1,
+  2,
+  4,
+  8,
+  16,
+  32,
+  64,
+  128,
+  256,
+  384,
+  512,
+  640
+ ],
+ "padding_check": {
+  "iterations_compared": 13225,
+  "iterations_differing": 0,
+  "executed_tokens_by_rule": 98096.0,
+  "executed_tokens_by_counter": 98096.0
+ },
+ "spec_proposed": 39846.0,
+ "spec_accepted": 28796.0,
+ "max_offloaded_requests": 0,
+ "min_gpu_free_pages": 274834,
+ "min_cpu_free_pages": 454287
+}
