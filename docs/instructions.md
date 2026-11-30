@@ -310,9 +310,10 @@ below uses one L40S. What is compared (plan, section 3):
 |---|---|---|
 | A1, S3R-style baseline | `rr`: answers dealt out in order, siblings spread | `forced:6` |
 | C, verl's synchronous split | `contig`: a prompt's 8 answers together | `forced:6` |
-| G-P, group-aware placement | `groups_bal`: whole prompts, balanced on the prompt's typical length | `forced:6` |
+| G-P, group-aware placement | `groups_est`: whole prompts, balanced on the prompt's mean length in a second, independent trace | `forced:6` |
+| G-P*, ceiling | `groups_bal`: the same, on the replayed answers' own mean (not available in training) | both |
 | G-D, draft rule | `rr` | `forced:6:greedy:12x4,4x2` (4 drafted tokens while at most 12 requests run, 2 while at most 4) |
-| GRASS, both | `groups_bal` | `forced:6:greedy:12x4,4x2` |
+| GRASS, both | `groups_est` | `forced:6:greedy:12x4,4x2` |
 
 The replay loop runs every draft-length entry with every placement, so each job also gives `contig`
 with the rule; that one is extra and exploratory. At N = 1 placement does not matter and only `rr` runs.
@@ -324,8 +325,26 @@ and wait for `BUILD OK` and both `SMOKE OK` lines. The replay job checks the eng
 commit the repository pins (e90ffc2) by itself. Do not submit this round while a job of an earlier round
 still runs on your account, because that job may be using another engine commit.
 
-**Each batch is two jobs:** one for N = 1 and 2, one for N = 4, so each fits the 6-hour limit (about 1 hour
-45 minutes and 2 hours, an estimate from the simulator). All arms of one batch and one N must be in the
+**Step 1: a second trace of each of your batches** (about 40 minutes each, on `sweep`). GRASS places
+prompts using how long each prompt's answers ran in an independent trace, never the answers being
+replayed. Same prompts, other seeds, written to a separate folder:
+
+```bash
+slurm/submit.sh sweep slurm/gen_traces.sbatch profiling --batches <b> --seed-offset 1 --out $GRASS_SCRATCH/traces-est
+```
+
+When it is done:
+
+```bash
+python export_lengths.py --traces $GRASS_SCRATCH/traces-est --split profiling --out results/lengths-est
+git add results/lengths-est && git commit -m "Estimate traces: profiling batch <b> (<name>)"
+git pull --rebase origin main && git push origin HEAD:main
+```
+
+The replay jobs of step 2 stop with `no estimate table` if this file is missing.
+
+**Step 2: each batch is two jobs:** one for N = 1 and 2, one for N = 4, so each fits the 6-hour limit (about 2
+and 2.5 hours, an estimate from the simulator). The job runs the arms in a shuffled order fixed by the batch. All arms of one batch and one N must be in the
 same job: never split the arms of a batch over jobs. Use the `timing` partition first (2 jobs at a time);
 when it is full, `sweep` (4 at a time) is fine for this round, because a preempted job requeues and
 continues where it stopped.
@@ -333,7 +352,7 @@ continues where it stopped.
 Set these once per shell (the same for everybody):
 
 ```bash
-export GRASS_SET=replay GRASS_TAG=mg GRASS_PLACEMENTS="rr contig groups_bal"
+export GRASS_SET=replay GRASS_TAG=mg GRASS_PLACEMENTS="rr contig groups_est groups_bal"
 export GRASS_REPLAY_ARMS="forced:6 forced:6:greedy:12x4,4x2"
 ```
 
@@ -370,8 +389,8 @@ GRASS_SET=replay GRASS_TAG=mg-l1 GRASS_REPLAY_ARMS="natural:6 natural:6:greedy:1
   GRASS_BATCH_ID="0 1" GRASS_SHARDS=1 slurm/submit.sh timing slurm/engine_profile.sbatch
 ```
 
-**When a job is done**, check its log for one `RUN OK` line per run (N = 1 and 2: 2 + 12 = 14 runs;
-N = 4: 24 runs), then:
+**When a job is done**, check its log for one `RUN OK` line per run (N = 1 and 2: 2 + 16 = 18 runs;
+N = 4: 32 runs), then:
 
 ```bash
 git add results/engine_timing/l40s-mg* && git commit -m "Multi-GPU replays: profiling batch <b>, N=<...> (<name>)"

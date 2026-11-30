@@ -193,3 +193,11 @@ def test_replay_shares_cover_the_batch_once():
             assert len(names) == n
     with pytest.raises(ValueError):
         PE.build_requests(args(kind="replay", batch=128, shards=2, shard=2, placement="rr"), render)
+    # groups_est: whole prompts, balanced on an estimate table (here the same table, so it equals groups_bal)
+    est = [PE.build_requests(args(kind="replay", batch=128, shards=4, shard=g, placement="groups_est",
+                                  estimate_table=str(args().length_table)), render) for g in range(4)]
+    bal = [PE.build_requests(args(kind="replay", batch=128, shards=4, shard=g, placement="groups_bal"), render)
+           for g in range(4)]
+    assert [x[0] for x in est] == [x[0] for x in bal] and "placement_seconds" in est[0][1]
+    with pytest.raises(ValueError, match="estimate-table"):
+        PE.build_requests(args(kind="replay", batch=128, shards=2, shard=0, placement="groups_est"), render)
