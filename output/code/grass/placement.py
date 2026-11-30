@@ -7,6 +7,8 @@ array per GPU. Numpy only, so the cluster scripts can use it.
 ``rr``      round robin in submission order: what verl's least-requests balancer does when all
             requests arrive at once (siblings spread over the GPUs)
 ``groups``  all answers of a prompt on one GPU, prompts dealt out in order
+``groups_bal`` all answers of a prompt on one GPU, whole prompts balanced longest-first on the
+            prompt's typical length
 ``prompt``  longest-first balancing on the prompt's typical length (one number per prompt, the same
             for all its answers: what a per-prompt length estimate, e.g. from earlier epochs, gives)
 ``true``    longest-first balancing on each answer's own length (a ceiling; not available in practice)
@@ -17,7 +19,7 @@ from __future__ import annotations
 
 import numpy as np
 
-KINDS = ("rr", "groups", "prompt", "true")
+KINDS = ("rr", "groups", "groups_bal", "prompt", "true")
 
 
 def _lpt(work: np.ndarray, n: int) -> list[np.ndarray]:
@@ -44,6 +46,12 @@ def place(kind: str, n: int, prompt_tokens, lengths, groups, prompt_estimate=Non
     if kind == "groups":
         ug = np.unique(g)
         return [idx[np.isin(g, ug[k::n])] for k in range(n)]
+    if kind == "groups_bal":
+        ug = np.unique(g)
+        est = prompt_estimate or {x: float(L[g == x].mean()) for x in ug}
+        gw = np.array([sum(p[g == x] * est[x] + est[x] ** 2 / 2) for x in ug])
+        parts = _lpt(gw, n)
+        return [idx[np.isin(g, ug[part])] for part in parts]
     if kind == "prompt":
         est = prompt_estimate or {x: float(L[g == x].mean()) for x in np.unique(g)}
         e = np.array([est[x] for x in g], dtype=float)
