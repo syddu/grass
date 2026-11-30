@@ -82,7 +82,9 @@ def run_name(args) -> str:
         if getattr(args, "shards", 1) > 1:
             name += f"-n{args.shards}{args.placement}-g{args.shard}"
     policy = getattr(args, "batch_policy", "greedy")
-    return name if policy == "greedy" or args.mode == "full" else f"{name}-{policy}"
+    name = name if policy == "greedy" or args.mode == "full" else f"{name}-{policy}"
+    rule = getattr(args, "draft_rule", "")
+    return f"{name}-d{rule.replace(':', 'x')}" if rule and args.mode != "full" else name
 
 
 def load_prompts(path: Path, batch_id: int) -> list[dict]:
@@ -233,6 +235,8 @@ def main() -> None:
     ap.add_argument("--subset", default=os.environ.get("GRASS_REPLAY_SUBSET", ""),
                     help="replay only: 'P,S' replays the first P prompts with their first S responses "
                          "(R3 is 8,4), as the simulator's regimes cut a trace batch")
+    ap.add_argument("--draft-rule", default="",
+                    help="draft length by number of running requests, e.g. '12:4' (engine GRASS_DRAFT_BY_ACTIVE)")
     ap.add_argument("--shards", type=int, default=1,
                     help="replay only: the batch is split over this many GPUs; this run replays one share")
     ap.add_argument("--shard", type=int, default=0, help="replay only: which share (0 .. shards-1)")
@@ -307,6 +311,7 @@ def main() -> None:
     if log_path.exists():
         log_path.unlink()   # left by a run that was interrupted before its summary was written
     os.environ["GRASS_ITER_LOG"] = str(log_path)
+    os.environ["GRASS_DRAFT_BY_ACTIVE"] = args.draft_rule if args.mode == "pillar" else ""
     if args.batch_policy == "step" and args.mode == "pillar":
         # All requests verify in the same iteration: the verify buffer must hold the KV of the whole
         # batch (the authors' 256K faults once the pool is fuller than that), and verify passes above
@@ -330,6 +335,7 @@ def main() -> None:
         "max_verify_kv": os.environ.get("GRASS_MAX_VERIFY_KV", "262144 (engine default)"),
         "extra_graph_sizes": os.environ.get("GRASS_GRAPH_SIZES", ""),
         "subset": getattr(args, "subset", ""),
+        "draft_rule": getattr(args, "draft_rule", ""),
         "shards": getattr(args, "shards", 1), "shard": getattr(args, "shard", 0),
         "placement": getattr(args, "placement", "rr") if getattr(args, "shards", 1) > 1 else "",
         "step_below": (int(os.environ.get("GRASS_STEP_BELOW", "16")) if args.batch_policy == "adaptive" else None),
