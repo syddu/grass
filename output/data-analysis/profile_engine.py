@@ -76,6 +76,9 @@ def run_name(args) -> str:
         name = f"grid-b{args.batch:03d}-{arm}" + (f"-t{args.tokens}" if args.tokens else "")
     else:
         name = f"replay-b{args.batch_id:02d}-{args.lengths}-{arm}"
+        if getattr(args, "subset", ""):
+            p, q = (int(x) for x in args.subset.split(","))
+            name += f"-p{p:02d}s{q:02d}"
     policy = getattr(args, "batch_policy", "greedy")
     return name if policy == "greedy" or args.mode == "full" else f"{name}-{policy}"
 
@@ -119,6 +122,9 @@ def build_requests(args, render) -> tuple[list[tuple[list[int], int]], dict]:
             raise ValueError(f"only {tokens} tokens per request fit at batch size {args.batch}")
         return [(x, tokens) for x in use], {"tokens_per_request": tokens}
     rows = load_lengths(args.length_table, args.batch_id)
+    if getattr(args, "subset", ""):
+        p, q = (int(x) for x in args.subset.split(","))
+        rows = [r for r in rows if int(r["prompt_id"]) < p and int(r["sample_id"]) < q]
     mismatch = sum(int(r["prompt_tokens"]) != len(ids[int(r["prompt_id"])]) for r in rows)
     if mismatch:
         raise ValueError(f"{mismatch} of {len(rows)} prompts tokenize to a different length than in the trace: "
@@ -215,9 +221,12 @@ def main() -> None:
                     help="grid: context tokens allowed across the batch, below the engine's KV pool")
     ap.add_argument("--batch-id", type=int, default=0, help="profiling batch whose prompts are used")
     ap.add_argument("--lengths", choices=["forced", "natural"], default="forced", help="replay only")
+    ap.add_argument("--subset", default=os.environ.get("GRASS_REPLAY_SUBSET", ""),
+                    help="replay only: 'P,S' replays the first P prompts with their first S responses "
+                         "(R3 is 8,4), as the simulator's regimes cut a trace batch")
     ap.add_argument("--length-table", type=Path, default=HERE / "results" / "lengths" / "profiling-batch00.csv")
     ap.add_argument("--prompts", type=Path, default=HERE / "prompts")
-    ap.add_argument("--batch-policy", choices=["greedy", "naive", "random", "step"],
+    ap.add_argument("--batch-policy", choices=["greedy", "naive", "random", "step", "adaptive"],
                     default=os.environ.get("GRASS_BATCH_POLICY", "greedy"),
                     help="how the engine assigns the phase of the speculation cycle. greedy (the default and the "
                          "paper's scheduler): a new request gets the least-loaded phase, so every iteration has a "
@@ -307,6 +316,8 @@ def main() -> None:
         "engine_arguments": config, "host_kv_factor": os.environ.get("GRASS_HOST_KV_FACTOR", "1.5 (engine default)"),
         "max_verify_kv": os.environ.get("GRASS_MAX_VERIFY_KV", "262144 (engine default)"),
         "extra_graph_sizes": os.environ.get("GRASS_GRAPH_SIZES", ""),
+        "subset": getattr(args, "subset", ""),
+        "step_below": (int(os.environ.get("GRASS_STEP_BELOW", "16")) if args.batch_policy == "adaptive" else None),
         "wall_seconds_with_startup": round(wall, 2), "slurm_job": os.environ.get("SLURM_JOB_ID"),
         "node": os.environ.get("SLURMD_NODENAME"), "grass_commit": git_head(HERE),
         "engine_commit": git_head(Path(os.environ.get("GRASS_ENGINE_SRC", "."))),
