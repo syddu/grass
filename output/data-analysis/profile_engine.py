@@ -79,6 +79,8 @@ def run_name(args) -> str:
         if getattr(args, "subset", ""):
             p, q = (int(x) for x in args.subset.split(","))
             name += f"-p{p:02d}s{q:02d}"
+        if getattr(args, "shards", 1) > 1:
+            name += f"-n{args.shards}{args.placement}-g{args.shard}"
     policy = getattr(args, "batch_policy", "greedy")
     return name if policy == "greedy" or args.mode == "full" else f"{name}-{policy}"
 
@@ -125,6 +127,13 @@ def build_requests(args, render) -> tuple[list[tuple[list[int], int]], dict]:
     if getattr(args, "subset", ""):
         p, q = (int(x) for x in args.subset.split(","))
         rows = [r for r in rows if int(r["prompt_id"]) < p and int(r["sample_id"]) < q]
+    if getattr(args, "shards", 1) > 1:
+        from grass.placement import place
+        if not 0 <= args.shard < args.shards:
+            raise ValueError(f"shard {args.shard} of {args.shards}")
+        parts = place(args.placement, args.shards, [int(r["prompt_tokens"]) for r in rows],
+                      [min(int(r["length"]), TOKEN_CAP) for r in rows], [int(r["prompt_id"]) for r in rows])
+        rows = [rows[i] for i in parts[args.shard]]
     mismatch = sum(int(r["prompt_tokens"]) != len(ids[int(r["prompt_id"])]) for r in rows)
     if mismatch:
         raise ValueError(f"{mismatch} of {len(rows)} prompts tokenize to a different length than in the trace: "
@@ -224,6 +233,10 @@ def main() -> None:
     ap.add_argument("--subset", default=os.environ.get("GRASS_REPLAY_SUBSET", ""),
                     help="replay only: 'P,S' replays the first P prompts with their first S responses "
                          "(R3 is 8,4), as the simulator's regimes cut a trace batch")
+    ap.add_argument("--shards", type=int, default=1,
+                    help="replay only: the batch is split over this many GPUs; this run replays one share")
+    ap.add_argument("--shard", type=int, default=0, help="replay only: which share (0 .. shards-1)")
+    ap.add_argument("--placement", default="rr", help="replay only: how requests are split, grass.placement")
     ap.add_argument("--length-table", type=Path, default=HERE / "results" / "lengths" / "profiling-batch00.csv")
     ap.add_argument("--prompts", type=Path, default=HERE / "prompts")
     ap.add_argument("--batch-policy", choices=["greedy", "naive", "random", "step", "adaptive"],
@@ -317,6 +330,8 @@ def main() -> None:
         "max_verify_kv": os.environ.get("GRASS_MAX_VERIFY_KV", "262144 (engine default)"),
         "extra_graph_sizes": os.environ.get("GRASS_GRAPH_SIZES", ""),
         "subset": getattr(args, "subset", ""),
+        "shards": getattr(args, "shards", 1), "shard": getattr(args, "shard", 0),
+        "placement": getattr(args, "placement", "rr") if getattr(args, "shards", 1) > 1 else "",
         "step_below": (int(os.environ.get("GRASS_STEP_BELOW", "16")) if args.batch_policy == "adaptive" else None),
         "wall_seconds_with_startup": round(wall, 2), "slurm_job": os.environ.get("SLURM_JOB_ID"),
         "node": os.environ.get("SLURMD_NODENAME"), "grass_commit": git_head(HERE),
