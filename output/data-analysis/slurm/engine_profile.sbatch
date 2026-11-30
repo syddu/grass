@@ -22,12 +22,16 @@
 # .json exists is skipped, so a requeued or resubmitted job continues where it stopped. Jobs that
 # run at the same time must not contain the same run: give them different GRASS_STRIDES or
 # different GRASS_REPLAY_ARMS. GRASS_TAG=<word> writes to <gpu>-<word> instead.
+# GRASS_REPLAY_SUBSET="P,S" replays only the first P prompts with their first S responses (R3: "8,4",
+# with GRASS_REPLAY_BATCH=32 active at most); GRASS_BATCH_ID may then list several batches.
 # GRASS_SET may name both, "grid replay": the job then does one after the other.
 # GRASS_BATCH_POLICY picks how the engine assigns the phase of the speculation cycle; runs with
 # another value than the default get it in their name ("-step", "-naive").
 #   greedy (default)  a new request gets the least-loaded phase: a mix of drafts, verifies and
 #                     waits in every iteration, also when requests start together
 #   step              all requests in one phase, new and restored ones (engine fork, step_policy.py)
+#   adaptive          greedy while more than GRASS_STEP_BELOW (default 16) requests are active, in
+#                     step below that (engine fork, step_policy.py)
 #   naive             the engine's own "most-loaded phase": about 5 of 8 new requests end up in
 #                     step with draft length 6, restored requests keep the phase they left with
 # What each run measures is described at the top of profile_engine.py.
@@ -90,14 +94,17 @@ case "$set" in
     # Size of the host store for paused KV in a replay; see engine_env.sh for the reasoning.
     export GRASS_HOST_KV_FACTOR="$GRASS_HOST_KV_FACTOR_REPLAY"
     echo "== host KV store factor for the replay: $GRASS_HOST_KV_FACTOR"
-    bid="${GRASS_BATCH_ID:-0}"
+    for bid in ${GRASS_BATCH_ID:-0}; do
     table="$SLURM_SUBMIT_DIR/results/lengths/profiling-batch$(printf %02d "$bid").csv"
     [ -f "$table" ] || { echo "== no length table $table: export_lengths.py makes it from the traces"; exit 2; }
     for arm in ${GRASS_REPLAY_ARMS:-forced:6 forced:0 natural:6 natural:0}; do
-      lengths="${arm%%:*}"; k="${arm##*:}"
+      # "<lengths>:<draft length>" or "<lengths>:<draft length>:<batch policy>"
+      IFS=: read -r lengths k policy <<< "$arm"
       if [ "$k" = 0 ]; then mode=(--mode full); else mode=(--mode pillar --stride "$k"); fi
-      run replay "${mode[@]}" --batch 128 --lengths "$lengths" --batch-id "$bid" --length-table "$table" \
-        || { echo "== RUN FAILED: replay $arm"; status=4; }
+      if [ -n "$policy" ]; then mode+=(--batch-policy "$policy"); fi
+      run replay "${mode[@]}" --batch "${GRASS_REPLAY_BATCH:-128}" --lengths "$lengths" --batch-id "$bid" --length-table "$table" \
+        || { echo "== RUN FAILED: replay batch $bid $arm"; status=4; }
+    done
     done ;;
   *) echo "GRASS_SET must be grid, replay or both" >&2; exit 2 ;;
 esac
