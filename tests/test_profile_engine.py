@@ -175,3 +175,21 @@ def test_step_graph_sizes_cover_the_verify_pass_in_step():
     assert PE.step_graph_sizes(128, 6) == "704,768,832,896"
     assert PE.step_graph_sizes(64, 6) == ""          # 448 tokens, captured already
     assert PE.step_graph_sizes(100, 6) == "704"
+
+
+def test_replay_shares_cover_the_batch_once():
+    rows = PE.load_lengths(args().length_table, 0)
+    by_prompt = {int(r["prompt_id"]): int(r["prompt_tokens"]) for r in rows}
+    text_to_pid = {p["prompt_text"]: p["prompt_id"] for p in PE.load_prompts(DA / "prompts" / "profiling.jsonl", 0)}
+    render = lambda text: [0] * by_prompt[text_to_pid[text]]
+    full, _ = PE.build_requests(args(kind="replay", batch=128), render)
+    for placement in ("rr", "groups", "prompt", "true"):
+        for n in (2, 4):
+            shares = [PE.build_requests(args(kind="replay", batch=128, shards=n, shard=g, placement=placement), render)[0]
+                      for g in range(n)]
+            assert sum(len(s) for s in shares) == 256
+            assert sorted(x[1] for s in shares for x in s) == sorted(x[1] for x in full)
+            names = {PE.run_name(args(kind="replay", shards=n, shard=g, placement=placement, subset="")) for g in range(n)}
+            assert len(names) == n
+    with pytest.raises(ValueError):
+        PE.build_requests(args(kind="replay", batch=128, shards=2, shard=2, placement="rr"), render)

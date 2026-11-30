@@ -431,3 +431,23 @@ def test_aimd_backoff_modes():
     assert paper.update(100, 0.5, 9) == code.update(100, 0.5, 9) == 105
     with pytest.raises(ValueError):
         AIMD(c_min=80, c_max=128, backoff="both")
+
+
+def test_placement_partitions_and_balances():
+    from grass.placement import KINDS, place
+    rng = np.random.default_rng(0)
+    groups = np.repeat(np.arange(32), 8)
+    L = np.minimum(8192, rng.lognormal(8.5, 0.6, 256)).astype(int)
+    p = rng.integers(80, 300, 256)
+    for kind in KINDS:
+        for n in (1, 2, 4):
+            parts = place(kind, n, p, L, groups)
+            assert len(parts) == n
+            assert np.array_equal(np.sort(np.concatenate(parts)), np.arange(256))
+    rr = place("rr", 4, p, L, groups)
+    assert all(len(x) == 64 for x in rr) and np.array_equal(rr[1][:2], [1, 5])
+    gw = place("groups", 4, p, L, groups)
+    assert all(len(np.unique(groups[x])) == 8 for x in gw)
+    work = p * L + L ** 2 / 2
+    spread = lambda parts: max(work[x].sum() for x in parts) / min(work[x].sum() for x in parts)
+    assert spread(place("true", 4, p, L, groups)) <= spread(rr)

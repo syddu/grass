@@ -24,6 +24,9 @@
 # different GRASS_REPLAY_ARMS. GRASS_TAG=<word> writes to <gpu>-<word> instead.
 # GRASS_REPLAY_SUBSET="P,S" replays only the first P prompts with their first S responses (R3: "8,4",
 # with GRASS_REPLAY_BATCH=32 active at most); GRASS_BATCH_ID may then list several batches.
+# GRASS_SHARDS="1 2 4" replays the batch as split over 1, 2 and 4 GPUs: one run per share, one after
+# the other on this GPU (the shares do not interact, so the rollout time is the slowest share).
+# GRASS_PLACEMENTS="rr prompt" says how requests are split (grass/placement.py); default rr.
 # GRASS_SET may name both, "grid replay": the job then does one after the other.
 # GRASS_BATCH_POLICY picks how the engine assigns the phase of the speculation cycle; runs with
 # another value than the default get it in their name ("-step", "-naive").
@@ -102,8 +105,13 @@ case "$set" in
       IFS=: read -r lengths k policy <<< "$arm"
       if [ "$k" = 0 ]; then mode=(--mode full); else mode=(--mode pillar --stride "$k"); fi
       if [ -n "$policy" ]; then mode+=(--batch-policy "$policy"); fi
-      run replay "${mode[@]}" --batch "${GRASS_REPLAY_BATCH:-128}" --lengths "$lengths" --batch-id "$bid" --length-table "$table" \
-        || { echo "== RUN FAILED: replay batch $bid $arm"; status=4; }
+      for n in ${GRASS_SHARDS:-1}; do
+      for pl in $( [ "$n" = 1 ] && echo rr || echo ${GRASS_PLACEMENTS:-rr} ); do
+      for ((g = 0; g < n; g++)); do
+        run replay "${mode[@]}" --batch "${GRASS_REPLAY_BATCH:-128}" --lengths "$lengths" --batch-id "$bid" --length-table "$table" \
+          --shards "$n" --shard "$g" --placement "$pl" \
+          || { echo "== RUN FAILED: replay batch $bid $arm shards $n $pl share $g"; status=4; }
+      done; done; done
     done
     done ;;
   *) echo "GRASS_SET must be grid, replay or both" >&2; exit 2 ;;
