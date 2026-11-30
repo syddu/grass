@@ -144,7 +144,7 @@ Why these definitions:
 
 ### Where the time goes (profiling of bottlenecks)
 
-Every replay writes the engine's per-iteration log, reduced to windows of 64 iterations (`grass/engine_log.py`): running and paused requests, KV pool use, forward-pass time and the time outside it. From these, `analysis/profile_breakdown.py` (Task M4) splits each GPU's time into: forward passes; scheduling and bookkeeping outside the forward pass (including GRASS's own work); iterations with the KV pool full and requests paused or waiting (memory-bound); iterations with fewer than 16 requests running (the tail); and, at N > 1, idle time waiting for the slowest GPU. It is reported per arm and per N, averaged over batches, next to the simulator's split. If Nsight Systems is available on Engaging, one share of one batch at N = 4 is profiled with `nsys` for A1 and GRASS, to show which kernels dominate a forward pass with few and with many running requests; it is descriptive only.
+Every replay writes the engine's per-iteration log, reduced to windows of 64 iterations (`grass/engine_log.py`): running and paused requests, KV pool use, forward-pass time and the time outside it. From these, `analysis/profile_breakdown.py` (Task M4) splits each GPU's time into: forward passes; scheduling and bookkeeping outside the forward pass (including GRASS's own work); iterations with the KV pool full and requests paused or waiting (memory-bound); iterations with fewer than 16 requests running (the tail); and, at N > 1, idle time waiting for the slowest GPU. It is reported per arm and per N, averaged over batches, next to the simulator's split. Three figures come from these window logs (Sydney, Nov 30: a per-GPU time breakdown and a view of what runs on each GPU with its time and memory are enough; no kernel profiler): (1) a per-GPU timeline for one batch at N = 4, A1 against GRASS, each GPU's bar coloured by phase: KV pool full, normal, fewer than 16 running, idle waiting for the slowest GPU; (2) running requests and KV pool occupancy (share of the pool) over time per GPU, at N = 1 and N = 4; (3) stacked bars per N and arm: forward passes, bookkeeping, idle waiting for the slowest GPU. Memory is shown as KV pool occupancy, because the GPU memory each engine holds is fixed by the memory share. The logs already have what the figures need per window of 64 iterations: end time (`t_end_last`), running requests (`active_mean`), KV pool use (`kv_full_mean`, `offloaded_mean`, `gpu_free_min`) and forward and bookkeeping time (`s_forward`, `s_admit`, `s_prepare`, `s_update`, `s_tail`).
 
 ### Losslessness check L1 (part of H1)
 
@@ -382,7 +382,7 @@ Check: the prediction file's commit predates the first evaluation trace.
 ### Task M4: Where the time goes (Claude, Tue Dec 1)
 **Files:** `output/data-analysis/analysis/profile_breakdown.py`, `output/data-analysis/figures/profile-breakdown.pdf`
 - [ ] Per GPU and arm: forward passes, bookkeeping, memory-bound, tail below 16 running, idle waiting for the slowest GPU
-- [ ] Nsight Systems on one share at N = 4 for A1 and GRASS, if `nsys` is on Engaging
+- [ ] Figures: per-GPU timeline at N = 4, running requests and KV occupancy over time, stacked time bars per N and arm
 Check: the parts add up to each share's completion time within 1%.
 
 ### Task M5: Losslessness check L1 (Rebecca's account, Tue Dec 1)
