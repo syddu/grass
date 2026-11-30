@@ -26,7 +26,10 @@
 # with GRASS_REPLAY_BATCH=32 active at most); GRASS_BATCH_ID may then list several batches.
 # GRASS_SHARDS="1 2 4" replays the batch as split over 1, 2 and 4 GPUs: one run per share, one after
 # the other on this GPU (the shares do not interact, so the rollout time is the slowest share).
-# GRASS_PLACEMENTS="rr prompt" says how requests are split (grass/placement.py); default rr.
+# GRASS_PLACEMENTS="rr prompt" says how requests are split (grass/placement.py); default rr. groups_est
+# balances whole prompts on results/lengths-est/<split>-batchNN.csv, an independent trace of the batch.
+# Within a batch and N, the arms and placements run in an order shuffled with the seed 1000*batch+N.
+# GRASS_SPLIT=evaluation replays evaluation batches (only after the freeze); default profiling.
 # GRASS_SET may name both, "grid replay": the job then does one after the other.
 # GRASS_BATCH_POLICY picks how the engine assigns the phase of the speculation cycle; runs with
 # another value than the default get it in their name ("-step", "-naive").
@@ -97,23 +100,38 @@ case "$set" in
     # Size of the host store for paused KV in a replay; see engine_env.sh for the reasoning.
     export GRASS_HOST_KV_FACTOR="$GRASS_HOST_KV_FACTOR_REPLAY"
     echo "== host KV store factor for the replay: $GRASS_HOST_KV_FACTOR"
+    split="${GRASS_SPLIT:-profiling}"
     for bid in ${GRASS_BATCH_ID:-0}; do
-    table="$SLURM_SUBMIT_DIR/results/lengths/profiling-batch$(printf %02d "$bid").csv"
+    table="$SLURM_SUBMIT_DIR/results/lengths/$split-batch$(printf %02d "$bid").csv"
+    est="$SLURM_SUBMIT_DIR/results/lengths-est/$split-batch$(printf %02d "$bid").csv"
     [ -f "$table" ] || { echo "== no length table $table: export_lengths.py makes it from the traces"; exit 2; }
-    for arm in ${GRASS_REPLAY_ARMS:-forced:6 forced:0 natural:6 natural:0}; do
-      # "<lengths>:<draft length>[:<batch policy>[:<draft rule>]]", the rule written with x for ':'
-      # (e.g. forced:6:greedy:12x4 drafts 4 tokens while at most 12 requests run)
-      IFS=: read -r lengths k policy rule <<< "$arm"
-      if [ "$k" = 0 ]; then mode=(--mode full); else mode=(--mode pillar --stride "$k"); fi
-      if [ -n "$policy" ]; then mode+=(--batch-policy "$policy"); fi
-      if [ -n "$rule" ]; then mode+=(--draft-rule "${rule//x/:}"); fi
-      for n in ${GRASS_SHARDS:-1}; do
-      for pl in $( [ "$n" = 1 ] && echo rr || echo ${GRASS_PLACEMENTS:-rr} ); do
-      for ((g = 0; g < n; g++)); do
-        run replay "${mode[@]}" --batch "${GRASS_REPLAY_BATCH:-128}" --lengths "$lengths" --batch-id "$bid" --length-table "$table" \
-          --shards "$n" --shard "$g" --placement "$pl" \
-          || { echo "== RUN FAILED: replay batch $bid $arm shards $n $pl share $g"; status=4; }
-      done; done; done
+    for n in ${GRASS_SHARDS:-1}; do
+      # every (arm, placement) of this batch and N, in an order shuffled with a seed fixed by batch and N,
+      # so that drift within the job does not always favour the same arm
+      combos=()
+      for arm in ${GRASS_REPLAY_ARMS:-forced:6 forced:0 natural:6 natural:0}; do
+        for pl in $( [ "$n" = 1 ] && echo rr || echo ${GRASS_PLACEMENTS:-rr} ); do combos+=("$arm/$pl"); done
+      done
+      order=$(printf '%s\n' "${combos[@]}" | python3 -c 'import sys, random; l = sys.stdin.read().split(); random.Random(int(sys.argv[1])).shuffle(l); print(" ".join(l))' "$((1000 * bid + n))")
+      echo "== batch $bid, $n GPU(s), order: $order"
+      for combo in $order; do
+        arm="${combo%/*}"; pl="${combo##*/}"
+        # "<lengths>:<draft length>[:<batch policy>[:<draft rule>]]", the rule written with x for ':'
+        # (e.g. forced:6:greedy:12x4 drafts 4 tokens while at most 12 requests run)
+        IFS=: read -r lengths k policy rule <<< "$arm"
+        if [ "$k" = 0 ]; then mode=(--mode full); else mode=(--mode pillar --stride "$k"); fi
+        if [ -n "$policy" ]; then mode+=(--batch-policy "$policy"); fi
+        if [ -n "$rule" ]; then mode+=(--draft-rule "${rule//x/:}"); fi
+        if [ "$pl" = groups_est ]; then
+          [ -f "$est" ] || { echo "== no estimate table $est (independent trace, gen_traces.py --seed-offset 1)"; exit 2; }
+          mode+=(--estimate-table "$est")
+        fi
+        for ((g = 0; g < n; g++)); do
+          run replay "${mode[@]}" --batch "${GRASS_REPLAY_BATCH:-128}" --lengths "$lengths" --batch-id "$bid" --length-table "$table" \
+            --shards "$n" --shard "$g" --placement "$pl" \
+            || { echo "== RUN FAILED: replay batch $bid $arm shards $n $pl share $g"; status=4; }
+        done
+      done
     done
     done ;;
   *) echo "GRASS_SET must be grid, replay or both" >&2; exit 2 ;;

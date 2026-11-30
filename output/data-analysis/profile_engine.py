@@ -133,8 +133,24 @@ def build_requests(args, render) -> tuple[list[tuple[list[int], int]], dict]:
         from grass.placement import place
         if not 0 <= args.shard < args.shards:
             raise ValueError(f"shard {args.shard} of {args.shards}")
-        parts = place(args.placement, args.shards, [int(r["prompt_tokens"]) for r in rows],
-                      [min(int(r["length"]), TOKEN_CAP) for r in rows], [int(r["prompt_id"]) for r in rows])
+        kind, est = args.placement, None
+        if kind == "groups_est":
+            # whole prompts balanced on a per-prompt length estimate from an independent trace of the
+            # same prompts (gen_traces.py --seed-offset 1), never from the answers being replayed
+            table = getattr(args, "estimate_table", None)
+            if not table:
+                raise ValueError("placement groups_est needs --estimate-table")
+            est_rows = load_lengths(Path(table), args.batch_id)
+            est = {}
+            for r in est_rows:
+                est.setdefault(int(r["prompt_id"]), []).append(min(int(r["length"]), TOKEN_CAP))
+            est = {k: sum(v) / len(v) for k, v in est.items()}
+            kind = "groups_bal"
+        t_place = time.perf_counter()
+        parts = place(kind, args.shards, [int(r["prompt_tokens"]) for r in rows],
+                      [min(int(r["length"]), TOKEN_CAP) for r in rows], [int(r["prompt_id"]) for r in rows],
+                      prompt_estimate=est)
+        place_seconds = time.perf_counter() - t_place
         rows = [rows[i] for i in parts[args.shard]]
     mismatch = sum(int(r["prompt_tokens"]) != len(ids[int(r["prompt_id"])]) for r in rows)
     if mismatch:
@@ -142,7 +158,10 @@ def build_requests(args, render) -> tuple[list[tuple[list[int], int]], dict]:
                          "the chat template or tokenizer differs from the one the traces were made with")
     forced = args.lengths == "forced"
     reqs = [(ids[int(r["prompt_id"])], min(int(r["length"]), TOKEN_CAP) if forced else TOKEN_CAP) for r in rows]
-    return reqs, {"trace_lengths_under_cap": [min(int(r["length"]), TOKEN_CAP) for r in rows]}
+    info = {"trace_lengths_under_cap": [min(int(r["length"]), TOKEN_CAP) for r in rows]}
+    if getattr(args, "shards", 1) > 1:
+        info["placement_seconds"] = round(place_seconds, 6)
+    return reqs, info
 
 
 def first_stop(token_ids: list[int], stop_ids: set[int]) -> int | None:
@@ -240,7 +259,9 @@ def main() -> None:
     ap.add_argument("--shards", type=int, default=1,
                     help="replay only: the batch is split over this many GPUs; this run replays one share")
     ap.add_argument("--shard", type=int, default=0, help="replay only: which share (0 .. shards-1)")
-    ap.add_argument("--placement", default="rr", help="replay only: how requests are split, grass.placement")
+    ap.add_argument("--placement", default="rr", help="replay only: how requests are split, grass.placement, "
+                    "or groups_est (groups_bal on --estimate-table)")
+    ap.add_argument("--estimate-table", default="", help="length table of an independent trace of the same batch")
     ap.add_argument("--length-table", type=Path, default=HERE / "results" / "lengths" / "profiling-batch00.csv")
     ap.add_argument("--prompts", type=Path, default=HERE / "prompts")
     ap.add_argument("--batch-policy", choices=["greedy", "naive", "random", "step", "adaptive"],
@@ -336,6 +357,7 @@ def main() -> None:
         "extra_graph_sizes": os.environ.get("GRASS_GRAPH_SIZES", ""),
         "subset": getattr(args, "subset", ""),
         "draft_rule": getattr(args, "draft_rule", ""),
+        "estimate_table": getattr(args, "estimate_table", ""),
         "shards": getattr(args, "shards", 1), "shard": getattr(args, "shard", 0),
         "placement": getattr(args, "placement", "rr") if getattr(args, "shards", 1) > 1 else "",
         "step_below": (int(os.environ.get("GRASS_STEP_BELOW", "16")) if args.batch_policy == "adaptive" else None),
