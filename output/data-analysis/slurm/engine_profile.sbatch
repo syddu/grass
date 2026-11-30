@@ -101,10 +101,12 @@ case "$set" in
     table="$SLURM_SUBMIT_DIR/results/lengths/profiling-batch$(printf %02d "$bid").csv"
     [ -f "$table" ] || { echo "== no length table $table: export_lengths.py makes it from the traces"; exit 2; }
     for arm in ${GRASS_REPLAY_ARMS:-forced:6 forced:0 natural:6 natural:0}; do
-      # "<lengths>:<draft length>" or "<lengths>:<draft length>:<batch policy>"
-      IFS=: read -r lengths k policy <<< "$arm"
+      # "<lengths>:<draft length>[:<batch policy>[:<draft rule>]]", the rule written with x for ':'
+      # (e.g. forced:6:greedy:12x4 drafts 4 tokens while at most 12 requests run)
+      IFS=: read -r lengths k policy rule <<< "$arm"
       if [ "$k" = 0 ]; then mode=(--mode full); else mode=(--mode pillar --stride "$k"); fi
       if [ -n "$policy" ]; then mode+=(--batch-policy "$policy"); fi
+      if [ -n "$rule" ]; then mode+=(--draft-rule "${rule//x/:}"); fi
       for n in ${GRASS_SHARDS:-1}; do
       for pl in $( [ "$n" = 1 ] && echo rr || echo ${GRASS_PLACEMENTS:-rr} ); do
       for ((g = 0; g < n; g++)); do
