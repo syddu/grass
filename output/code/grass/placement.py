@@ -4,8 +4,11 @@ Each GPU runs its own engine on its share; the training step waits for the slowe
 given in submission order (siblings of a prompt adjacent). Every function returns one sorted index
 array per GPU. Numpy only, so the cluster scripts can use it.
 
-``rr``      round robin in submission order: what verl's least-requests balancer does when all
-            requests arrive at once (siblings spread over the GPUs)
+``contig``  contiguous chunks in submission order, so a prompt's answers stay on one GPU: verl's
+            synchronous rollout (``DataProto.chunk`` over the data-parallel ranks)
+``rr``      round robin in submission order, siblings spread over the GPUs: verl's asynchronous
+            agent loop, which S3R's reference recipe uses (each worker's AsyncLLMServerManager picks
+            the server with the fewest requests sent so far, a count that only grows)
 ``groups``  all answers of a prompt on one GPU, prompts dealt out in order
 ``groups_bal`` all answers of a prompt on one GPU, whole prompts balanced longest-first on the
             prompt's typical length
@@ -19,7 +22,7 @@ from __future__ import annotations
 
 import numpy as np
 
-KINDS = ("rr", "groups", "groups_bal", "prompt", "true")
+KINDS = ("contig", "rr", "groups", "groups_bal", "prompt", "true")
 
 
 def _lpt(work: np.ndarray, n: int) -> list[np.ndarray]:
@@ -41,6 +44,8 @@ def place(kind: str, n: int, prompt_tokens, lengths, groups, prompt_estimate=Non
     idx = np.arange(len(L))
     if n < 1:
         raise ValueError("need at least one GPU")
+    if kind == "contig":
+        return [x for x in np.array_split(idx, n)]
     if kind == "rr":
         return [idx[k::n] for k in range(n)]
     if kind == "groups":
