@@ -1,26 +1,26 @@
-written 2026-12-01 17:50:31 EST
+written 2026-12-01 17:52:43 EST
 watcher on login008, account sydneydu
 request file: requests 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 ENGINE_SHA=bb29cefbade1c3e2653b3a36fd12c4acb28b6351
 req-1: job 31206555 finished: FAILED 00:05:30 5:0
-req-10: job 31244494 PENDING (Priority)
-req-11: job 31244495 PENDING (Priority)
-req-12: job 31244496 PENDING (Priority)
-req-13: job 31244500 PENDING (Priority)
-req-14: job 31244501 PENDING (Priority)
-req-15: job 31244502 PENDING (Priority)
-req-16: job 31244503 PENDING (Priority)
-req-17: job 31244504 PENDING (Priority)
-req-18: job 31244601 PENDING (Priority)
-req-19: job 31249737 PENDING (Priority)
+req-10: job 31244494 PENDING (QOSMaxCpuPerUserLimit)
+req-11: job 31244495 PENDING (QOSMaxCpuPerUserLimit)
+req-12: job 31244496 PENDING (QOSMaxCpuPerUserLimit)
+req-13: job 31244500 PENDING (QOSMaxCpuPerUserLimit)
+req-14: job 31244501 PENDING (QOSMaxCpuPerUserLimit)
+req-15: job 31244502 PENDING (QOSMaxCpuPerUserLimit)
+req-16: job 31244503 PENDING (QOSMaxCpuPerUserLimit)
+req-17: job 31244504 PENDING (QOSMaxCpuPerUserLimit)
+req-18: job 31244601 PENDING (QOSMaxCpuPerUserLimit)
+req-19: job 31249737 PENDING (QOSMaxCpuPerUserLimit)
 req-2: job 31212218 finished: COMPLETED 01:23:05 0:0
-req-20: job 31249739 PENDING (Priority)
+req-20: job 31249739 PENDING (QOSMaxCpuPerUserLimit)
 req-3: job 31220573 finished: FAILED 00:18:53 6:0
 req-4: job 31231819 finished: COMPLETED 00:44:47 0:0
 req-5: job 31231985 finished: COMPLETED 00:36:32 0:0
 req-6: job 31244490 RUNNING node3006
 req-7: job 31244491 RUNNING node3507
-req-8: job 31244492 PENDING (Priority)
-req-9: job 31244493 PENDING (Priority)
+req-8: job 31244492 PENDING (QOSMaxCpuPerUserLimit)
+req-9: job 31244493 PENDING (QOSMaxCpuPerUserLimit)
 release-done: scontrol release ran: exit 0 (jobs 31160935 31189577 31189578 31189583 31189584 31189585 31189586, 15 minutes after the last test job) 
 --- all jobs of this account (id partition name state reason) ---
 31160935 mit_preemptable grass-engine-prof PENDING (Priority)
@@ -32,19 +32,19 @@ release-done: scontrol release ran: exit 0 (jobs 31160935 31189577 31189578 3118
 31189586 mit_preemptable grass-engine-prof PENDING (Dependency)
 31244490 mit_normal_gpu grass-exp-n4 RUNNING node3006
 31244491 mit_normal_gpu grass-exp-n2 RUNNING node3507
-31244492 mit_normal_gpu,mit_preemptable grass-exp-n32b0 PENDING (Priority)
-31244493 mit_normal_gpu,mit_preemptable grass-exp-n1 PENDING (Priority)
-31244494 mit_normal_gpu,mit_preemptable grass-exp-n8 PENDING (Priority)
-31244495 mit_normal_gpu,mit_preemptable grass-exp-n16b0 PENDING (Priority)
-31244496 mit_normal_gpu,mit_preemptable grass-exp-n32b1 PENDING (Priority)
-31244500 mit_normal_gpu,mit_preemptable grass-exp-n16b1 PENDING (Priority)
-31244501 mit_normal_gpu,mit_preemptable grass-exp-n16b2 PENDING (Priority)
-31244502 mit_normal_gpu,mit_preemptable grass-exp-n32b2 PENDING (Priority)
-31244503 mit_normal_gpu,mit_preemptable grass-exp-n16b3 PENDING (Priority)
-31244504 mit_normal_gpu,mit_preemptable grass-exp-n32b3 PENDING (Priority)
-31244601 mit_normal_gpu,mit_preemptable grass-pcheck PENDING (Priority)
-31249737 mit_normal_gpu,mit_preemptable grass-exp-n4r PENDING (Priority)
-31249739 mit_normal_gpu,mit_preemptable grass-exp-n2r PENDING (Priority)
+31244492 mit_normal_gpu,mit_preemptable grass-exp-n32b0 PENDING (QOSMaxCpuPerUserLimit)
+31244493 mit_normal_gpu,mit_preemptable grass-exp-n1 PENDING (QOSMaxCpuPerUserLimit)
+31244494 mit_normal_gpu,mit_preemptable grass-exp-n8 PENDING (QOSMaxCpuPerUserLimit)
+31244495 mit_normal_gpu,mit_preemptable grass-exp-n16b0 PENDING (QOSMaxCpuPerUserLimit)
+31244496 mit_normal_gpu,mit_preemptable grass-exp-n32b1 PENDING (QOSMaxCpuPerUserLimit)
+31244500 mit_normal_gpu,mit_preemptable grass-exp-n16b1 PENDING (QOSMaxCpuPerUserLimit)
+31244501 mit_normal_gpu,mit_preemptable grass-exp-n16b2 PENDING (QOSMaxCpuPerUserLimit)
+31244502 mit_normal_gpu,mit_preemptable grass-exp-n32b2 PENDING (QOSMaxCpuPerUserLimit)
+31244503 mit_normal_gpu,mit_preemptable grass-exp-n16b3 PENDING (QOSMaxCpuPerUserLimit)
+31244504 mit_normal_gpu,mit_preemptable grass-exp-n32b3 PENDING (QOSMaxCpuPerUserLimit)
+31244601 mit_normal_gpu,mit_preemptable grass-pcheck PENDING (QOSMaxCpuPerUserLimit)
+31249737 mit_normal_gpu,mit_preemptable grass-exp-n4r PENDING (QOSMaxCpuPerUserLimit)
+31249739 mit_normal_gpu,mit_preemptable grass-exp-n2r PENDING (QOSMaxCpuPerUserLimit)
 --- running times (id elapsed limit) ---
 31160935 0:00 1-00:00:00
 31189577 0:00 1-00:00:00
@@ -53,8 +53,8 @@ release-done: scontrol release ran: exit 0 (jobs 31160935 31189577 31189578 3118
 31189584 0:00 1-00:00:00
 31189585 0:00 1-00:00:00
 31189586 0:00 1-00:00:00
-31244490 46:31 3:30:00
-31244491 46:31 3:00:00
+31244490 48:43 3:30:00
+31244491 48:43 3:00:00
 31244492 0:00 4:30:00
 31244493 0:00 3:00:00
 31244494 0:00 5:00:00
