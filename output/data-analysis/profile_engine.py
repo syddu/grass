@@ -134,18 +134,18 @@ def build_requests(args, render) -> tuple[list[tuple[list[int], int]], dict]:
         if not 0 <= args.shard < args.shards:
             raise ValueError(f"shard {args.shard} of {args.shards}")
         kind, est = args.placement, None
-        if kind == "groups_est":
-            # whole prompts balanced on a per-prompt length estimate from an independent trace of the
+        if kind in ("groups_est", "prompt_est"):
+            # whole prompts (groups_est) or single answers spread longest-first (prompt_est) balanced on a per-prompt length estimate from an independent trace of the
             # same prompts (gen_traces.py --seed-offset 1), never from the answers being replayed
             table = getattr(args, "estimate_table", None)
             if not table:
-                raise ValueError("placement groups_est needs --estimate-table")
+                raise ValueError(f"placement {kind} needs --estimate-table")
             est_rows = load_lengths(Path(table), args.batch_id)
             est = {}
             for r in est_rows:
                 est.setdefault(int(r["prompt_id"]), []).append(min(int(r["length"]), TOKEN_CAP))
             est = {k: sum(v) / len(v) for k, v in est.items()}
-            kind = "groups_bal"
+            kind = "groups_bal" if kind == "groups_est" else "prompt"
         t_place = time.perf_counter()
         parts = place(kind, args.shards, [int(r["prompt_tokens"]) for r in rows],
                       [min(int(r["length"]), TOKEN_CAP) for r in rows], [int(r["prompt_id"]) for r in rows],
@@ -260,7 +260,7 @@ def main() -> None:
                     help="replay only: the batch is split over this many GPUs; this run replays one share")
     ap.add_argument("--shard", type=int, default=0, help="replay only: which share (0 .. shards-1)")
     ap.add_argument("--placement", default="rr", help="replay only: how requests are split, grass.placement, "
-                    "or groups_est (groups_bal on --estimate-table)")
+                    "or groups_est / prompt_est (groups_bal / prompt on --estimate-table)")
     ap.add_argument("--estimate-table", default="", help="length table of an independent trace of the same batch")
     ap.add_argument("--length-table", type=Path, default=HERE / "results" / "lengths" / "profiling-batch00.csv")
     ap.add_argument("--prompts", type=Path, default=HERE / "prompts")
