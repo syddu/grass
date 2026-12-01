@@ -204,8 +204,9 @@ fi
 #   s3r     draft 6, the baseline (engine built for draft 6)
 #   grass   adaptive draft length 2 to 8 or a direct step (run tag "x")
 # in an order shuffled per share. Nothing about the GPU is supplied: before each grass run the step costs
-# are fitted from the engine's own timings of every run this job has finished so far (fit_live_cost.py),
-# which stands for "the earlier rollouts on this GPU" in training. So
+# are fitted from the engine's own timings of the grass runs this job has finished so far, and before the
+# first grass run from its S3R runs (fit_live_cost.py picks them), which stands for "the earlier rollouts
+# on this GPU" in training. So
 #   - the first run of the job is S3R (nothing is known yet);
 #   - the first grass run knows the costs of drafting only and takes about 4,000 direct steps to measure
 #     what a direct step costs (adaptive_draft.py); from the second grass run on that cost is measured.

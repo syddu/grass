@@ -25,12 +25,16 @@ fitted separately). That estimate is rough (about a third too low on an L40S); o
 contains direct steps the fit is within a few percent, so the estimate corrects itself after the
 first rollout that falls back.
 
+Which runs: the method's own earlier runs on this GPU when there are any (see own_runs below);
+before its first run, the S3R runs. From S3R runs alone the direct step is never "measured".
+
 Windows with KV offloading or restoring, and windows in which a prompt is processed, are left out.
 Windows that took much longer than the fit says (the node was busy with something else) are
 dropped and the fit is repeated.
 """
 import argparse
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -42,6 +46,24 @@ MIN_WINDOWS = 30
 MIN_PLAIN_STEPS = 2000     # from here on the direct step counts as measured
 OUTLIER = 0.08             # a window more than this fraction off the fit is dropped ...
 MAX_DROPPED = 0.35         # ... unless that would drop more than this share of the windows
+MAX_DISAGREE = 0.15        # direct step: the two fits may differ by this fraction at most ...
+MAX_REL_SE = 0.05          # ... and its standard error may be this fraction at most
+
+
+OWN_RUN = re.compile(r"-a\d+-\d+p?(-|$)")     # run names of adaptive draft length: "...-k08-n4rr-g0-a2-8p-x"
+
+
+def own_runs(paths):
+    """The tables to fit: the method's own earlier runs when there are any, otherwise all tables.
+
+    The engine is built for one longest draft (6 for S3R, 8 for adaptive draft length), and a pass of
+    the larger build costs a few percent more at the same counts. Fitting runs of both builds together
+    puts that difference on whatever else differs between the runs, the direct steps, and gave a direct
+    step at a third of its real cost (Dec 1, job 31244490). So the costs of adaptive draft length come
+    from its own runs; only before its first run, when there are none, from the S3R runs.
+    """
+    own = [p for p in paths if OWN_RUN.search(Path(p).stem)]
+    return (own, True) if own else (list(paths), False)
 
 
 def load(paths):
@@ -85,12 +107,24 @@ def fit(t):
     if m["forwards"] <= 0 or m["kv"] + m["qkv"] <= 0:
         raise SystemExit(f"fit_live_cost: degenerate fit {m}; no cost file written")
     plain_steps = int(t.n_normal.sum())
+    # The direct step counts as measured when enough of them were timed and the estimate does not hang
+    # on how the fit was made: ordinary least squares over all windows must give the same cost per KV
+    # token within MAX_DISAGREE, with a standard error of at most MAX_REL_SE of it.
+    direct = m["kv"] + m["qkv"]
+    ols = np.linalg.lstsq(x, y, rcond=None)[0]
+    cov = ((y - x @ ols) ** 2).sum() / max(len(y) - x.shape[1], 1) * np.linalg.pinv(x.T @ x)
+    v = np.array([0.0, 0.0, 1.0, 1.0])
+    direct_ols, direct_se = float(v @ ols), float(np.sqrt(max(v @ cov @ v, 0.0)))
+    agree = direct_ols > 0 and abs(direct - direct_ols) <= MAX_DISAGREE * direct_ols and direct_se <= MAX_REL_SE * direct_ols
+    measured = plain_steps >= MIN_PLAIN_STEPS and bool(agree)
     notes.append(f"{plain_steps} direct-decoding steps in these runs: the cost of a direct step is "
-                 + ("measured" if plain_steps >= MIN_PLAIN_STEPS else "an estimate from the other steps"))
+                 + ("measured" if measured else "an estimate from the other steps"
+                    + ("" if plain_steps < MIN_PLAIN_STEPS else
+                       f" (two ways of fitting disagree: {1e6 * direct:.4f} and {1e6 * direct_ols:.4f} +- {1e6 * direct_se:.4f} us per KV token)")))
     pred = x[keep] @ c
     out = {
         "model": m,
-        "plain_measured": plain_steps >= MIN_PLAIN_STEPS,
+        "plain_measured": measured,
         # the same costs in the older layout (a verification of 6 drafts), for readers of the file
         "coef": {"forwards": m["forwards"], "n_draft": m["q"], "kv_draft": m["kv"] + m["qkv"],
                  "n_verify": 7 * m["q"], "kv_verify": m["kv"] + 7 * m["qkv"]},
@@ -98,7 +132,12 @@ def fit(t):
         "check": {"windows": int(keep.sum()), "windows_left_out": int((~keep).sum()), "seconds": float(y[keep].sum()),
                   "predicted_over_measured": float(pred.sum() / y[keep].sum()),
                   "median_abs_window_error": float(np.median(np.abs(pred / y[keep] - 1))),
-                  "direct_steps": plain_steps,
+                  # read by the engine as "direct steps already timed": 0 when there are enough of them but
+                  # they did not give a usable cost, so that the next run takes direct steps on purpose again
+                  "direct_steps": plain_steps if measured or plain_steps < MIN_PLAIN_STEPS else 0,
+                  "direct_steps_timed": plain_steps,
+                  "direct_us_per_kv_token": 1e6 * direct, "direct_us_per_kv_token_ols": 1e6 * direct_ols,
+                  "direct_us_per_kv_token_ols_se": 1e6 * direct_se,
                   "active_mean_range": [float(t.active_mean.min()), float(t.active_mean.max())]},
     }
     return out, notes
@@ -109,12 +148,18 @@ def main():
     ap.add_argument("tables", nargs="+", help="window tables (.csv) of earlier runs on this GPU type")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
-    out, notes = fit(load(args.tables))
-    out["source"] = "fit_live_cost.py on " + ", ".join(Path(p).name for p in args.tables)
+    tables, own = own_runs(args.tables)
+    out, notes = fit(load(tables))
+    if not own:
+        out["plain_measured"] = False      # runs of S3R hold no direct steps of the method
+    out["own_runs_only"] = own
+    notes.insert(0, f"fitted on the {len(tables)} earlier run(s) of adaptive draft length" if own
+                 else f"no run of adaptive draft length yet: fitted on the {len(tables)} S3R run(s)")
+    out["source"] = "fit_live_cost.py on " + ", ".join(Path(p).name for p in tables)
     out["notes"] = notes
     Path(args.out).write_text(json.dumps(out, indent=1) + "\n")
     m = out["model"]
-    print(f"== step costs from {len(args.tables)} run(s), {out['check']['windows']} windows, {out['check']['seconds']:.0f} s: "
+    print(f"== step costs from {len(tables)} run(s), {out['check']['windows']} windows, {out['check']['seconds']:.0f} s: "
           f"forward pass {1e3 * m['forwards']:.3f} ms; per query token {1e3 * m['q']:.4f} ms; per KV token read "
           f"{1e6 * m['kv']:.4f} us + {1e6 * m['qkv']:.4f} us per query token; direct step "
           f"{1e3 * m['q']:.4f} ms + {1e6 * (m['kv'] + m['qkv']):.4f} us/KV token; predicted/measured {out['check']['predicted_over_measured']:.3f}")
