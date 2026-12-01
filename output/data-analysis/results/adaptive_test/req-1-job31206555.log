@@ -1,0 +1,111 @@
+name, memory.total [MiB], driver_version
+NVIDIA L40S, 46068 MiB, 595.112.07
+== shared engine build at e90ffc24b992a05e5a7bb8ff6a21b586e368ad2f (not touched); engine under test 10c98da88b8f0a62c803de1ba336d71c18558a01
+== import serve.scheduler.spec_scheduler from /orcd/scratch/orcd/014/sydneydu/grass/adaptive-watch/engine/10c98da88b8f0a62c803de1ba336d71c18558a01/serve/scheduler/spec_scheduler.py
+== import serve.scheduler.adaptive_draft from /orcd/scratch/orcd/014/sydneydu/grass/adaptive-watch/engine/10c98da88b8f0a62c803de1ba336d71c18558a01/serve/scheduler/adaptive_draft.py
+== import serve.run from /orcd/scratch/orcd/014/sydneydu/grass/adaptive-watch/engine/10c98da88b8f0a62c803de1ba336d71c18558a01/serve/run.py
+== import serve.request.request from /orcd/scratch/orcd/014/sydneydu/grass/adaptive-watch/engine/10c98da88b8f0a62c803de1ba336d71c18558a01/serve/request/request.py
+/home/sydneydu/orcd/scratch/grass/engine/l40s/conda/lib/python3.12/site-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+/home/sydneydu/orcd/scratch/grass/engine/l40s/conda/lib/python3.12/site-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+== grid-b016-full-t512-temp0: 16 requests, prompt tokens 91 to 207, requested output tokens 512 to 512 (sum 8192), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 0.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'full', 'max_batch_size': 16, 'mem_fraction': 0.8, 'clip_length': 8431, 'ignore_eos': True}
+2026-12-01 12:39:57 - [INFO] - (serve.run) - Tensor parallelism with 1 ranks.
+2026-12-01 12:39:57 - [INFO] - (serve.run) - [debug]: enabled=False, torch_profiler=False
+2026-12-01 12:39:57 - [INFO] - (serve.run) - [Model]: ModelArgs(max_position_embeddings=40960, scaling_factor=1.0, low_freq_factor=None, high_freq_factor=None, vocab_size=151936, num_hidden_layers=28, num_attention_heads=16, num_key_value_heads=8, hidden_size=2048, intermediate_size=6144, head_dim=128, rope_theta=1000000, rms_norm_eps=1e-06, attention_bias=False, tie_word_embeddings=True, eos_token_id=151645, original_max_position_embeddings=None, model_name='Qwen/Qwen3-1.7B')
+2026-12-01 12:39:57 - [INFO] - (serve.run) - [Specgen]: clip_length=8431, max_position_embeddings=40960
+2026-12-01 12:39:57 - [INFO] - (root) - [Specgen Config] clip_length=8431, max_position_embeddings=40960
+2026-12-01 12:39:57 - [INFO] - (root) - [Specgen Config] All requests bounded: max_total_length (input+output) <= 8431
+2026-12-01 12:39:57 - [INFO] - (root) - GPU Size: 35.52 GB, Model Size: 3.17 GB, Available KV Memory: 32.35 GB, tokens per rank: 295K
+2026-12-01 12:39:57 - [INFO] - (serve.run) - eos_token_id: []
+2026-12-01 12:39:57 - [INFO] - (serve.utils) - model loading start
+Merging weights:   0%|          | 0/28 [00:00<?, ?it/s]Merging weights: 100%|██████████| 28/28 [00:00<00:00, 2784.53it/s]
+2026-12-01 12:40:12 - [INFO] - (serve.utils) - model loading done, elapsed 14.3755s
+2026-12-01 12:40:12 - [INFO] - (serve.utils) - model sharding start
+2026-12-01 12:40:12 - [INFO] - (serve.utils) - model sharding done, elapsed 0.0029s
+2026-12-01 12:40:12 - [WARNING] - (serve.run) - Adjust RejectionSampler.MAX_SPEC_LEN to 20 to fit the spec_stride 16
+2026-12-01 12:40:12 - [INFO] - (serve.utils) - kv_pool initialization start
+2026-12-01 12:40:12 - [INFO] - (serve.model.model) - Host KV store: 454287 pages (1.5 x GPU pool of 302858), pinned
+2026-12-01 12:40:28 - [INFO] - (serve.utils) - kv_pool initialization done, elapsed 16.8640s
+2026-12-01 12:40:28 - [INFO] - (serve.utils) - attaching kv_pool start
+2026-12-01 12:40:28 - [INFO] - (serve.utils) - attaching kv_pool done, elapsed 0.0002s
+2026-12-01 12:40:28 - [INFO] - (serve.utils) - model compilation start
+2026-12-01 12:40:28 - [INFO] - (serve.model.graph_model) - Capturing CUDA graphs for batch sizes: [1, 2, 4, 8, 16, 32, 64, 128, 256, 384, 512, 640]
+Capturing graph:   0%|          | 0/12 [00:00<?, ?it/s]Capturing graph:   0%|          | 0/12 [00:01<?, ?it/s, Used Mem: 0.025 GB]Capturing graph:   8%|▊         | 1/12 [00:01<00:11,  1.04s/it, Used Mem: 0.025 GB]Capturing graph:   8%|▊         | 1/12 [00:01<00:11,  1.04s/it, Used Mem: 0.027 GB]Capturing graph:  17%|█▋        | 2/12 [00:01<00:05,  1.79it/s, Used Mem: 0.027 GB]Capturing graph:  17%|█▋        | 2/12 [00:01<00:05,  1.79it/s, Used Mem: 0.050 GB]Capturing graph:  25%|██▌       | 3/12 [00:01<00:03,  2.49it/s, Used Mem: 0.050 GB]Capturing graph:  25%|██▌       | 3/12 [00:01<00:03,  2.49it/s, Used Mem: 0.073 GB]Capturing graph:  33%|███▎      | 4/12 [00:01<00:02,  3.22it/s, Used Mem: 0.073 GB]Capturing graph:  33%|███▎      | 4/12 [00:01<00:02,  3.22it/s, Used Mem: 0.096 GB]Capturing graph:  42%|████▏     | 5/12 [00:01<00:01,  3.58it/s, Used Mem: 0.096 GB]Capturing graph:  42%|████▏     | 5/12 [00:02<00:01,  3.58it/s, Used Mem: 0.120 GB]Capturing graph:  50%|█████     | 6/12 [00:02<00:01,  3.80it/s, Used Mem: 0.120 GB]Capturing graph:  50%|█████     | 6/12 [00:02<00:01,  3.80it/s, Used Mem: 0.143 GB]Capturing graph:  58%|█████▊    | 7/12 [00:02<00:01,  4.02it/s, Used Mem: 0.143 GB]Capturing graph:  58%|█████▊    | 7/12 [00:02<00:01,  4.02it/s, Used Mem: 0.208 GB]Capturing graph:  67%|██████▋   | 8/12 [00:02<00:00,  4.13it/s, Used Mem: 0.208 GB]Capturing graph:  67%|██████▋   | 8/12 [00:02<00:00,  4.13it/s, Used Mem: 0.315 GB]Capturing graph:  75%|███████▌  | 9/12 [00:02<00:00,  3.92it/s, Used Mem: 0.315 GB]Capturing graph:  75%|███████▌  | 9/12 [00:03<00:00,  3.92it/s, Used Mem: 0.455 GB]Capturing graph:  83%|████████▎ | 10/12 [00:03<00:00,  3.76it/s, Used Mem: 0.455 GB]Capturing graph:  83%|████████▎ | 10/12 [00:03<00:00,  3.76it/s, Used Mem: 0.656 GB]Capturing graph:  92%|█████████▏| 11/12 [00:03<00:00,  3.34it/s, Used Mem: 0.656 GB]Capturing graph:  92%|█████████▏| 11/12 [00:03<00:00,  3.34it/s, Used Mem: 0.891 GB]Capturing graph: 100%|██████████| 12/12 [00:03<00:00,  3.06it/s, Used Mem: 0.891 GB]Capturing graph: 100%|██████████| 12/12 [00:03<00:00,  3.09it/s, Used Mem: 0.891 GB]
+Capturing graph:   0%|          | 0/12 [00:00<?, ?it/s]Capturing graph:   0%|          | 0/12 [00:00<?, ?it/s, Used Mem: 0.893 GB]Capturing graph:   8%|▊         | 1/12 [00:00<00:01,  6.15it/s, Used Mem: 0.893 GB]Capturing graph:   8%|▊         | 1/12 [00:00<00:01,  6.15it/s, Used Mem: 0.895 GB]Capturing graph:  17%|█▋        | 2/12 [00:00<00:01,  5.06it/s, Used Mem: 0.895 GB]Capturing graph:  17%|█▋        | 2/12 [00:00<00:01,  5.06it/s, Used Mem: 0.919 GB]Capturing graph:  25%|██▌       | 3/12 [00:00<00:01,  4.77it/s, Used Mem: 0.919 GB]Capturing graph:  25%|██▌       | 3/12 [00:00<00:01,  4.77it/s, Used Mem: 0.942 GB]Capturing graph:  33%|███▎      | 4/12 [00:00<00:01,  4.87it/s, Used Mem: 0.942 GB]Capturing graph:  33%|███▎      | 4/12 [00:00<00:01,  4.87it/s, Used Mem: 0.965 GB]Capturing graph:  42%|████▏     | 5/12 [00:00<00:01,  5.24it/s, Used Mem: 0.965 GB]Capturing graph:  42%|████▏     | 5/12 [00:01<00:01,  5.24it/s, Used Mem: 0.988 GB]Capturing graph:  50%|█████     | 6/12 [00:01<00:01,  4.92it/s, Used Mem: 0.988 GB]Capturing graph:  50%|█████     | 6/12 [00:01<00:01,  4.92it/s, Used Mem: 1.011 GB]Capturing graph:  58%|█████▊    | 7/12 [00:01<00:01,  4.69it/s, Used Mem: 1.011 GB]Capturing graph:  58%|█████▊    | 7/12 [00:01<00:01,  4.69it/s, Used Mem: 1.076 GB]Capturing graph:  67%|██████▋   | 8/12 [00:01<00:00,  4.61it/s, Used Mem: 1.076 GB]Capturing graph:  67%|██████▋   | 8/12 [00:01<00:00,  4.61it/s, Used Mem: 1.183 GB]Capturing graph:  75%|███████▌  | 9/12 [00:01<00:00,  4.25it/s, Used Mem: 1.183 GB]Capturing graph:  75%|███████▌  | 9/12 [00:02<00:00,  4.25it/s, Used Mem: 1.323 GB]Capturing graph:  83%|████████▎ | 10/12 [00:02<00:00,  3.83it/s, Used Mem: 1.323 GB]Capturing graph:  83%|████████▎ | 10/12 [00:02<00:00,  3.83it/s, Used Mem: 1.525 GB]Capturing graph:  92%|█████████▏| 11/12 [00:02<00:00,  3.55it/s, Used Mem: 1.525 GB]Capturing graph:  92%|█████████▏| 11/12 [00:02<00:00,  3.55it/s, Used Mem: 1.760 GB]Capturing graph: 100%|██████████| 12/12 [00:02<00:00,  3.16it/s, Used Mem: 1.760 GB]Capturing graph: 100%|██████████| 12/12 [00:02<00:00,  4.03it/s, Used Mem: 1.760 GB]
+2026-12-01 12:40:35 - [INFO] - (serve.model.graph_model) - CUDA graph construction finished.
+2026-12-01 12:40:35 - [INFO] - (serve.utils) - model compilation done, elapsed 6.8676s
+2026-12-01 12:40:35 - [INFO] - (serve.run) - Running BaseScheduler with args: {'model_name': 'Qwen/Qwen3-1.7B', 'max_batch_size': 16, 'num_requests': 16, 'admit_policy': 'offloading', 'tp_ranks': 1, 'kv_cache': 'full', 'eos_token_id': [], 'enable_wandb': False, 'async_cpu': True, 'enable_cuda_graph': True, 'chunk_size': 2048, 'batch_policy': 'greedy', 'trace_name': 'grid-b016-full-t512-temp0', 'temperature': 0.0, 'enable_torch_profiler': False, 'profiler_result_dir': '/home/sydneydu/orcd/scratch/grass/runs/adaptive_test/req-1/grid-b016-full-t512-temp0/engine'}
+Specgen inference:   0%|          | 0/16 [00:00<?, ?it/s]2026-12-01 12:40:37 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 99, batch size 16, GEMM bsz 16, KV-Cache Utils: 1.23%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 12:40:37 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 199, batch size 16, GEMM bsz 16, KV-Cache Utils: 1.76%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 12:40:38 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 299, batch size 16, GEMM bsz 16, KV-Cache Utils: 2.29%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 12:40:39 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 399, batch size 16, GEMM bsz 16, KV-Cache Utils: 2.82%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 12:40:39 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 499, batch size 16, GEMM bsz 16, KV-Cache Utils: 3.34%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+Specgen inference:   6%|▋         | 1/16 [00:04<01:03,  4.23s/it]Specgen inference:  69%|██████▉   | 11/16 [00:04<00:01,  3.49it/s]Specgen inference: 100%|██████████| 16/16 [00:04<00:00,  3.63it/s]
+2026-12-01 12:40:40 - [INFO] - (serve.scheduler.scheduler) - GRASS iteration log: 529 rows written to /home/sydneydu/orcd/scratch/grass/runs/adaptive_test/req-1/grid-b016-full-t512-temp0/iter_log.npz
+2026-12-01 12:40:40 - [INFO] - (serve.run) - Benchmarking Results:
++-----------------------------+---------------------+
+| Metric                      | Value               |
++=============================+=====================+
+| time (s)                    | 4.4123              |
++-----------------------------+---------------------+
+| Finished Requests           | 16                  |
++-----------------------------+---------------------+
+| Total Input Tokens          | 2266                |
++-----------------------------+---------------------+
+| Total Output Tokens         | 8224                |
++-----------------------------+---------------------+
+| Avg. Input Tokens           | 141.62              |
++-----------------------------+---------------------+
+| Avg. Output Tokens          | 514.00              |
++-----------------------------+---------------------+
+| Input Throughput (tok/s)    | 513.56              |
++-----------------------------+---------------------+
+| Output Throughput (tok/s)   | 1863.88             |
++-----------------------------+---------------------+
+| Total Throughput (tok/s)    | 2377.45             |
++-----------------------------+---------------------+
+| Graph Captured Tokens       | 10474               |
++-----------------------------+---------------------+
+| Graph Padded Tokens         | 977                 |
++-----------------------------+---------------------+
+| Graph Captured Ratio        | 100.00              |
++-----------------------------+---------------------+
+| Graph Padded Ratio          | 9.33                |
++-----------------------------+---------------------+
+| Accepted Speculative Tokens | N/A (BaseScheduler) |
++-----------------------------+---------------------+
+| Total Speculative Tokens    | N/A (BaseScheduler) |
++-----------------------------+---------------------+
+| Acceptance Rate             | N/A (BaseScheduler) |
++-----------------------------+---------------------+
+== grid-b016-full-t512-temp0: RUN OK  4.4 s in the engine loop, 529 iterations, 8208 output tokens, acceptance nan, most requests offloaded at once 0
+/home/sydneydu/orcd/scratch/grass/engine/l40s/conda/lib/python3.12/site-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+/home/sydneydu/orcd/scratch/grass/engine/l40s/conda/lib/python3.12/site-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+== grid-b016-k06-t512-temp0: 16 requests, prompt tokens 91 to 207, requested output tokens 512 to 512 (sum 8192), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 0.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 16, 'mem_fraction': 0.8, 'clip_length': 8431, 'ignore_eos': True, 'spec_stride': 6}
+2026-12-01 12:40:58 - [INFO] - (serve.run) - Tensor parallelism with 1 ranks.
+2026-12-01 12:40:58 - [INFO] - (serve.run) - [debug]: enabled=False, torch_profiler=False
+2026-12-01 12:40:58 - [INFO] - (serve.run) - [Model]: ModelArgs(max_position_embeddings=40960, scaling_factor=1.0, low_freq_factor=None, high_freq_factor=None, vocab_size=151936, num_hidden_layers=28, num_attention_heads=16, num_key_value_heads=8, hidden_size=2048, intermediate_size=6144, head_dim=128, rope_theta=1000000, rms_norm_eps=1e-06, attention_bias=False, tie_word_embeddings=True, eos_token_id=151645, original_max_position_embeddings=None, model_name='Qwen/Qwen3-1.7B')
+2026-12-01 12:40:58 - [INFO] - (serve.run) - [Specgen]: clip_length=8431, max_position_embeddings=40960
+2026-12-01 12:40:58 - [INFO] - (root) - [Specgen Config] clip_length=8431, max_position_embeddings=40960
+2026-12-01 12:40:58 - [INFO] - (root) - [Specgen Config] All requests bounded: max_total_length (input+output) <= 8431
+2026-12-01 12:40:58 - [INFO] - (root) - GPU Size: 35.52 GB, Model Size: 3.17 GB, Available KV Memory: 32.35 GB, tokens per rank: 295K
+2026-12-01 12:40:58 - [INFO] - (serve.run) - eos_token_id: []
+2026-12-01 12:40:58 - [INFO] - (serve.utils) - model loading start
+Merging weights:   0%|          | 0/28 [00:00<?, ?it/s]Merging weights: 100%|██████████| 28/28 [00:00<00:00, 2868.04it/s]
+2026-12-01 12:41:11 - [INFO] - (serve.utils) - model loading done, elapsed 13.0222s
+2026-12-01 12:41:11 - [INFO] - (serve.utils) - model sharding start
+2026-12-01 12:41:11 - [INFO] - (serve.utils) - model sharding done, elapsed 0.0030s
+2026-12-01 12:41:11 - [INFO] - (serve.utils) - kv_pool initialization start
+2026-12-01 12:41:11 - [INFO] - (serve.model.model) - Host KV store: 454287 pages (1.5 x GPU pool of 302858), pinned
+2026-12-01 12:41:28,406 - INFO - backend.py:315 - flashinfer.jit: RAFT_INCLUDE_DIR: /home/sydneydu/orcd/scratch/grass/engine/l40s/conda/include
+2026-12-01 12:42:11 - [INFO] - (serve.utils) - kv_pool initialization done, elapsed 59.9590s
+2026-12-01 12:42:11 - [INFO] - (serve.utils) - attaching kv_pool start
+2026-12-01 12:42:11 - [INFO] - (serve.utils) - attaching kv_pool done, elapsed 0.0002s
+2026-12-01 12:42:11 - [INFO] - (serve.utils) - model compilation start
+2026-12-01 12:42:11 - [INFO] - (serve.model.graph_model) - Capturing CUDA graphs for batch sizes: [1, 2, 4, 8, 16, 32, 64, 128, 256, 384, 512, 640]
+Capturing graph:   0%|          | 0/12 [00:00<?, ?it/s]Capturing graph:   0%|          | 0/12 [00:00<?, ?it/s, Used Mem: 0.025 GB]Capturing graph:   8%|▊         | 1/12 [00:00<00:08,  1.34it/s, Used Mem: 0.025 GB]
