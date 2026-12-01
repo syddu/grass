@@ -8,6 +8,7 @@ them here. Tasks come from [`../instructions.md`](../instructions.md), not from 
 |---|---|
 | `grass-plan.md` | The research plan: hypotheses, regimes and arms, every task with its date, compute, who runs what. Its status section at the top says where the project stands |
 | `grass-design.md` | The design the plan was built from: why each lever should help, the alternatives considered, the losslessness protocol |
+| `grass-joint-design.md` | Dec 1 design of the joint algorithm (placement and per-GPU draft length from one cost model): three candidates, simulated gains at 1 to 32 GPUs, recommendation. Draft until Sydney signs off |
 | `literaturguide.md` | Graded reading list with one paragraph per source and the open questions |
 | `engine-notes.md` | What the public SparseSpec engine does, read from its code, and what has been run on Engaging |
 | `s3r-reference-code.md` | What the S3R author's reference implementation contains (read, not run), and what it settles for the baseline |

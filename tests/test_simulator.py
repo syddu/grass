@@ -451,3 +451,31 @@ def test_placement_partitions_and_balances():
     work = p * L + L ** 2 / 2
     spread = lambda parts: max(work[x].sum() for x in parts) / min(work[x].sum() for x in parts)
     assert spread(place("true", 4, p, L, groups)) <= spread(rr)
+
+
+def test_given_acceptance_follows_the_request_across_splits():
+    """With acc_power and uniforms passed in, a request draws the same acceptance whichever engine it is on."""
+    from grass.policies import ComposedPolicy, admit_group_order, make_fixed_k, pause_smallest_kv
+    cfg = SimConfig(limit=8, kv_budget=0, cost=CostModel(1e-3, 1e-5, 1e-8, True, "test", "test", "test"),
+                    acceptance=AcceptanceModel.geometric(0.8))
+    pol = ComposedPolicy("k", admit_group_order, pause_smallest_kv, make_fixed_k(4))
+    p, l, g = np.full(4, 10), np.array([300, 200, 400, 250]), np.arange(4)
+    power = np.array([0.5, 1.0, 2.0, 1.0])
+    u = np.random.default_rng(0).random((4, 401), dtype=np.float32)
+    whole = simulate(p, l, g, pol, cfg, acc_power=power, uniforms=u)
+    part = simulate(p[[2, 0]], l[[2, 0]], g[[2, 0]], pol, cfg, acc_power=power[[2, 0]], uniforms=u[[2, 0]])
+    assert list(part.accepted) == [whole.accepted[2], whole.accepted[0]]
+    assert whole.accepted[0] / whole.drafted[0] > whole.accepted[2] / whole.drafted[2]   # lower power accepts more
+
+
+def test_short_draft_penalty_adds_time_only_at_that_draft_length():
+    import dataclasses
+    from grass.policies import ComposedPolicy, admit_group_order, make_fixed_k, pause_smallest_kv
+    cfg = SimConfig(limit=4, kv_budget=0, cost=CostModel(1e-3, 1e-5, 1e-8, True, "test", "test", "test"),
+                    acceptance=AcceptanceModel.geometric(0.8))
+    pen = dataclasses.replace(cfg, short_draft_s=((4, 1e-3),))
+    p, l, g = np.full(2, 10), np.array([200, 100]), np.arange(2)
+    for k, slower in ((4, True), (6, False)):
+        pol = ComposedPolicy("k", admit_group_order, pause_smallest_kv, make_fixed_k(k))
+        a, b = simulate(p, l, g, pol, cfg), simulate(p, l, g, pol, pen)
+        assert (b.makespan_s > a.makespan_s) == slower and a.iterations == b.iterations

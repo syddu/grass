@@ -171,6 +171,10 @@ class SimConfig:
     acceptance_group_share: float = 0.0
     seed: int = 0
     max_iterations: int = 5_000_000
+    # Extra seconds per iteration while the shortest draft length among the speculating requests is k,
+    # as ((k, seconds), ...). An empirical correction: the engine cost was fitted on plain decoding and
+    # draft length 6 only, and it underpredicts the L40S grid runs at draft lengths 2 and 4.
+    short_draft_s: tuple = ()
 
 
 @dataclass
@@ -245,9 +249,12 @@ class SimResult:
 
 
 def simulate(prompt_tokens: Sequence[int], lengths: Sequence[int], groups: Sequence[int],
-             policy: Policy, cfg: SimConfig, log: bool = False) -> SimResult:
+             policy: Policy, cfg: SimConfig, log: bool = False, *, acc_power=None,
+             uniforms=None) -> SimResult:
     """Run one batch. ``lengths`` are the true response lengths under ``cfg.token_cap``; requests are
-    given in the trainer's submission order."""
+    given in the trainer's submission order. ``acc_power`` (one positive number per request) and
+    ``uniforms`` (one row of draws per request) replace the internal draws, so that a request keeps its
+    acceptance when a batch is split over several engines in different ways."""
     prompt = np.asarray(prompt_tokens, dtype=np.int64)
     length = np.asarray(lengths, dtype=np.int64)
     group = np.asarray(groups, dtype=np.int64)
@@ -261,9 +268,15 @@ def simulate(prompt_tokens: Sequence[int], lengths: Sequence[int], groups: Seque
 
     rng = np.random.default_rng(cfg.seed)
     # one uniform per (request, token position): common random numbers across policies
-    uniforms = rng.random((n, int(length.max()) + 1), dtype=np.float32)
-    acc_power = None
-    if cfg.acceptance_spread > 0:
+    if uniforms is None:
+        uniforms = rng.random((n, int(length.max()) + 1), dtype=np.float32)
+    elif uniforms.shape[0] != n or uniforms.shape[1] < int(length.max()) + 1:
+        raise ValueError("uniforms must have one row per request and a column per token position")
+    if acc_power is not None:
+        acc_power = np.asarray(acc_power, dtype=float)
+        if acc_power.shape != (n,) or np.any(acc_power <= 0):
+            raise ValueError("acc_power must be one positive number per request")
+    elif cfg.acceptance_spread > 0:
         # a separate stream, so that the uniforms stay common random numbers whatever the spread
         hrng = np.random.default_rng([cfg.seed, 1])
         share = float(np.clip(cfg.acceptance_group_share, 0.0, 1.0))
@@ -436,6 +449,10 @@ def simulate(prompt_tokens: Sequence[int], lengths: Sequence[int], groups: Seque
         else:
             dt = ((iter_time(cfg.cost, query, kv_read) if query else cfg.cost.theta0)
                   + moved * cfg.transfer_s_per_token)
+        if cfg.short_draft_s:
+            spec = run & (k_cur > 0)
+            if spec.any():
+                dt += dict(cfg.short_draft_s).get(int(k_cur[spec].min()), 0.0)
         # what paused and half-restored requests hold in host memory during this iteration
         out = (status == PAUSED) | (status == RESTORING)
         host_used = int((ctx[out] - restored[out]).sum())
