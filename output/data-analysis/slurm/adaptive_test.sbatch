@@ -144,19 +144,23 @@ if [[ "$stages" == *" speed "* ]]; then
 fi
 
 # --- speed2: the fallback with a measured cost of the direct step ---------------------------------------
-# A run of S3R contains no direct decoding, so the "speed" stage cannot know what a direct step costs and
-# hardly ever falls back. Here the step costs are fitted from S3R and direct-decoding-only runs of the
+# A run of S3R contains no direct decoding, so from S3R alone the cost of a direct step is not known and
+# the engine keeps drafting. Here the step costs are fitted from S3R and direct-decoding-only runs of the
 # same shares on this GPU (both are ordinary runs; nothing is taken from a stored file):
-#   s3r, plain   the two references, first
+#   s3r, plain   the two references, first (plain only for the shares ADAPT_PLAIN_SHARES, default all)
 #   fb3          adaptive 2 to 8 or a direct step, with those costs
 #   adapt3       adaptive 2 to 8 without direct decoding, with those costs
 #   s3r-r2       S3R a second time (run-to-run difference)
 if [[ "$stages" == *" speed2 "* ]]; then
-  for g in $shares; do arm s3r "$g"; arm plain "$g"; done
+  plain_shares="${ADAPT_PLAIN_SHARES:-$shares}"
+  for g in $shares; do
+    arm s3r "$g"
+    [[ " $plain_shares " == *" $g "* ]] && arm plain "$g"
+  done
   [ -f "$out/cost3.json" ] || python "$da/fit_live_cost.py" --out "$out/cost3.json" \
-      $(for g in $shares; do echo "$out/$base-k06-n${n}rr-g$g.csv" "$out/$base-full-n${n}rr-g$g.csv"; done) \
+      $(for g in $shares; do for f in "$out/$base-k06-n${n}rr-g$g.csv" "$out/$base-full-n${n}rr-g$g.csv"; do [ -f "$f" ] && echo "$f"; done; done) \
     || { echo "== NO STEP COSTS from the S3R and direct-decoding runs; nothing more to run"; exit 6; }
-  grep -q '"plain"' "$out/cost3.json" || echo "== WARNING: no direct-step cost was fitted; fb3 will hardly fall back"
+  grep -q '"plain_measured": true' "$out/cost3.json" || echo "== WARNING: the direct step was not measured; fb3 will hardly fall back"
   for g in $shares; do
     order=$(python3 -c 'import sys, random; l = "fb3 adapt3 s3r-r2".split(); random.Random(int(sys.argv[1])).shuffle(l); print(" ".join(l))' "$((2000 * bid + 37 * n + g))")
     echo "== share $g, order: $order"

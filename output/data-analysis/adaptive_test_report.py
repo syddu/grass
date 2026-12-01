@@ -188,7 +188,7 @@ def speed(out):
     for name in ("cost1.json", "cost2.json", "cost3.json"):
         if (out / name).exists():
             c = json.loads((out / name).read_text())
-            print(f"{name}: " + ", ".join(f"{k} {v:.4g}" for k, v in c["coef"].items()) + f"; plain {c.get('plain')}; "
+            print(f"{name}: " + ", ".join(f"{k} {v:.4g}" for k, v in (c.get("model") or c["coef"]).items()) + f"; plain {c.get('plain')}; "
                   f"predicted/measured {c['check']['predicted_over_measured']:.3f}; {'; '.join(c.get('notes', []))}")
 
 
