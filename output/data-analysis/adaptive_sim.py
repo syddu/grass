@@ -28,6 +28,7 @@ Draft policies (the draft length of an answer is chosen at the start of each cyc
   fixed      6 always: S3R.
   schedule   4 while 5 to 12 answers run on the GPU, otherwise 6: the earlier shortcut, as a check
              against its measured result.
+  adaptive_oneway  as adaptive_run, but an answer that chose plain decoding (draft length 0) never drafts again.
   adaptive_run  as "adaptive" below, but an answer starts from the acceptance of all rounds finished so far
              on its GPU in the same rollout instead of the profiling average, and drafts 6 while there are none.
   adaptive   argmin over k of [share * fixed * (k + 2) + work(k, context)] / expected tokens(k, a),
@@ -71,7 +72,7 @@ CAP = 8192
 EPOCH = 128          # iterations between two plans of the joint policy
 HALF_LIFE = 32       # cycles; chosen on the profiling batches (Sydney, 2026-12-01): one-step-ahead prediction of the next cycle is best at 16 to 32, the simulated gain is flat from 16 to 128
 PLAIN_FORMULA = True  # the controller expects 1 + a + ... + a^k tokens per cycle (Sydney, 2026-12-01); False: exponents by position
-PRIOR_TOKENS = 30    # weight of the profiling average in the controller's estimate
+PRIOR_TOKENS = 32    # weight of the starting value in the estimate, in guesses (Sydney, 2026-12-01; next-round prediction on the profiling records is best near 30, flat from 10 to 100)
 BLOCK = 64           # cycles per block of the measured acceptance
 KMAX = 10
 CRITICAL = 0.9       # "critical": predicted remaining iterations at least this share of the GPU's largest
@@ -84,12 +85,14 @@ ARMS = {  # name: (placement, draft policy, candidate draft lengths)
     "adaptive alone, k <= 8, start from the run's average":  ("rr", "adaptive_run", (2, 3, 4, 5, 6, 7, 8)),
     "adaptive alone, 1 to 8":                               ("rr", "adaptive_run", (1, 2, 3, 4, 5, 6, 7, 8)),
     "adaptive alone, plain decoding or 2 to 8":             ("rr", "adaptive_run", (0, 2, 3, 4, 5, 6, 7, 8)),
+    "adaptive alone, plain decoding or 2 to 8, no way back": ("rr", "adaptive_oneway", (0, 2, 3, 4, 5, 6, 7, 8)),
     "plain decoding always":                                ("rr", "plain", (0,)),
     "group-aware scheduling alone (draft 6)":               ("prompt_est", "fixed", (6,)),
     "both independently, k <= 6":                           ("prompt_est", "adaptive", (2, 3, 4, 5, 6)),
     "both independently, k <= 8":                           ("prompt_est", "adaptive", (2, 3, 4, 5, 6, 7, 8)),
     "both independently, k <= 8, start from the run's average": ("prompt_est", "adaptive_run", (2, 3, 4, 5, 6, 7, 8)),
     "both independently, plain decoding or 2 to 8":         ("prompt_est", "adaptive_run", (0, 2, 3, 4, 5, 6, 7, 8)),
+    "both independently, plain decoding or 2 to 8, no way back": ("prompt_est", "adaptive_oneway", (0, 2, 3, 4, 5, 6, 7, 8)),
     "joint draft on S3R placement, k <= 8":                 ("rr", "joint", (2, 3, 4, 5, 6, 7, 8)),
     "GRASS (joint), k <= 6":                                ("prompt_est", "joint", (2, 3, 4, 5, 6)),
     "GRASS (joint), k <= 8":                                ("prompt_est", "joint", (2, 3, 4, 5, 6, 7, 8)),
@@ -191,6 +194,7 @@ def simulate(parts, policy, ks, prompt, length, acc, start, uniforms, cum, a0, e
     acc_s = np.zeros(n); rej_s = np.zeros(n)
     g_acc = np.zeros(len(parts)); g_rej = np.zeros(len(parts))   # per GPU, all rounds of this rollout so far
     idle = np.zeros(len(parts))
+    locked = np.zeros(n, dtype=bool)
     decay = 0.5 ** (1.0 / HALF_LIFE)
     truth_cum = cum                     # the simulated acceptance keeps the measured pattern by position
     if PLAIN_FORMULA:
@@ -245,7 +249,7 @@ def simulate(parts, policy, ks, prompt, length, acc, start, uniforms, cum, a0, e
                 k = np.zeros(len(m), dtype=int)
             elif policy == "schedule":
                 k = np.where((running[gpu[m]] >= 5) & (running[gpu[m]] <= 12), 4, 6)
-            elif policy == "adaptive_run":
+            elif policy in ("adaptive_run", "adaptive_oneway"):
                 # no number from other batches: an answer starts from the acceptance of all rounds finished so
                 # far on its GPU in this rollout; while there are none, draft 6 as S3R does
                 seen = g_acc[gpu[m]] + g_rej[gpu[m]]
@@ -256,6 +260,9 @@ def simulate(parts, policy, ks, prompt, length, acc, start, uniforms, cum, a0, e
                 cost = np.stack([(share * FIXED * passes(kk, alone) + work(kk, ctx)) / expected_tokens(kk, a_m, cum)
                                  for kk in ks], 1)
                 k = np.where(seen > 0, ks[cost.argmin(1)], 6)
+                if policy == "adaptive_oneway":      # an answer that went to plain decoding stays there
+                    k = np.where(locked[m], 0, k)
+                    locked[m] |= k == 0
             elif policy in ("adaptive", "selfish", "critical", "critical_true"):
                 share = 1.0 if policy == "selfish" else 1.0 / np.maximum(running[gpu[m]], 1)
                 if policy.startswith("critical"):
