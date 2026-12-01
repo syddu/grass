@@ -81,3 +81,12 @@
 == replay-b00-forced-k08-n32rr-g0-a2-8-c1: RUN OK  80.5 s in the engine loop, 11552 iterations, 45582 output tokens, acceptance 0.802, most requests offloaded at once 0
 == replay-b00-forced-k08-n32rr-g0-a2-8-nocost: 8 requests, prompt tokens 78 to 207, requested output tokens 2178 to 8192 (sum 45539), ignore_eos=True
 == engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8431, 'ignore_eos': True, 'spec_stride': 8}
+== adaptive draft length: rounds per draft length (index 0 = direct steps) [0, 0, 0, 0, 0, 0, 7858, 0, 0]
+== replay-b00-forced-k08-n32rr-g0-a2-8-nocost: RUN OK  78.5 s in the engine loop, 11232 iterations, 45561 output tokens, acceptance 0.800, most requests offloaded at once 0
+== share 1, order: s3r8 adapt s3r-r2 fb2 plain
+== replay-b00-forced-k08-n32rr-g1-a2-8-nocost: 8 requests, prompt tokens 78 to 207, requested output tokens 1842 to 8192 (sum 43318), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8431, 'ignore_eos': True, 'spec_stride': 8}
+== adaptive draft length: rounds per draft length (index 0 = direct steps) [0, 0, 0, 0, 0, 0, 7571, 0, 0]
+== replay-b00-forced-k08-n32rr-g1-a2-8-nocost: RUN OK  81.7 s in the engine loop, 11840 iterations, 43348 output tokens, acceptance 0.787, most requests offloaded at once 0
+== replay-b00-forced-k08-n32rr-g1-a2-8-c1: 8 requests, prompt tokens 78 to 207, requested output tokens 1842 to 8192 (sum 43318), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8431, 'ignore_eos': True, 'spec_stride': 8}
