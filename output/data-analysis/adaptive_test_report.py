@@ -1,4 +1,4 @@
-# Usage: python adaptive_test_report.py check|speed <result directory>
+# Usage: python adaptive_test_report.py check|speed|exp <result directory> [more directories for exp]
 """Reads the result files of slurm/adaptive_test.sbatch (the quick GPU test of adaptive draft length).
 
 check   Compares output token ids of the 16-request runs at temperature 0. Greedy speculative decoding
@@ -11,6 +11,9 @@ check   Compares output token ids of the 16-request runs at temperature 0. Greed
         first difference of the adaptive runs is a rounding tie and their mean agreeing prefix is at
         least 70% of S3R's.
 speed   One line per share and arm: engine seconds, change against S3R, what the adaptive runs chose.
+exp     The experiment (stage exp; one or more result directories): per batch and GPU count the rollout
+        time and the GPU seconds of S3R and of adaptive draft length with direct decoding, then a summary
+        by GPU count.
 """
 import json
 import sys
@@ -192,5 +195,70 @@ def speed(out):
                   f"predicted/measured {c['check']['predicted_over_measured']:.3f}; {'; '.join(c.get('notes', []))}")
 
 
+def exp(*dirs):
+    """The experiment (stage exp of the job): S3R against adaptive draft length with direct decoding."""
+    runs = {}       # (batch, n, share, arm) -> summary
+    for out in dirs:
+        for p in sorted(Path(out).glob("replay-*.json")):
+            d = json.loads(p.read_text())
+            if "engine_seconds" not in d or d.get("lengths", "forced") != "forced":
+                continue
+            b = int(p.stem.split("-b")[1][:2])
+            if d.get("mode") == "pillar" and d.get("stride") == 6 and not d.get("adaptive") and p.stem.endswith(("-k06", f"-g{d.get('shard', 0)}")):
+                arm = "s3r"
+            elif d.get("adaptive") == "2-8+plain" and p.stem.endswith("-x"):
+                arm = "grass"
+            else:
+                continue
+            c = d.get("adaptive_cost")
+            d["state"] = "" if arm == "s3r" else "no costs yet" if c is None else "measured" if c.get("plain_measured") else "first"
+            runs[(b, int(d.get("shards", 1)), int(d.get("shard", 0)), arm)] = d
+    if not runs:
+        print("no finished runs of the experiment"); return
+    print("Adaptive draft length with direct decoding (GRASS run) against S3R, same share on the same GPU in the same job.")
+    print("Positive = faster than S3R. 'first' = shares on which the costs were still being learned: no step costs")
+    print("yet (the run drafts 6 as S3R) or the direct step not yet measured (the run takes direct steps to measure it).")
+    print("Rollout time of a batch on N GPUs = its slowest share. GPU seconds = sum over the shares.\n")
+    per_n = {}
+    for b, n in sorted({(b, n) for b, n, _, _ in runs}, key=lambda x: (x[1], x[0])):
+        both = [g for g in range(n) if (b, n, g, "s3r") in runs and (b, n, g, "grass") in runs]
+        if not both:
+            continue
+        s = np.array([runs[(b, n, g, "s3r")]["engine_seconds"] for g in both])
+        a = np.array([runs[(b, n, g, "grass")]["engine_seconds"] for g in both])
+        state = [runs[(b, n, g, "grass")]["state"] for g in both]
+        direct = sum(sum(runs[(b, n, g, "grass")].get("per_request_plain_steps", [])) for g in both)
+        tokens = sum(sum(runs[(b, n, g, "grass")].get("output_tokens", [])) for g in both)
+        first = [g for g, st in zip(both, state) if st != "measured"]
+
+        def acc(arm):   # share of drafted tokens that were accepted, over the shares
+            rs = [runs[(b, n, g, arm)] for g in both]
+            return sum(r.get("spec_accepted", 0) for r in rs) / max(sum(r.get("spec_proposed", 0) for r in rs), 1)
+
+        complete = len(both) == n
+        line = (f"batch {b}, {n:2d} GPU(s): {len(both):2d} of {n} shares; "
+                + (f"rollout {s.max():6.1f} s -> {a.max():6.1f} s ({100 * (s.max() / a.max() - 1):+5.1f}%); " if complete else "rollout incomplete; ")
+                + f"GPU seconds {s.sum():7.1f} -> {a.sum():7.1f} ({100 * (s.sum() / a.sum() - 1):+5.1f}%); "
+                + f"{100 * direct / max(tokens, 1):4.1f}% of tokens direct; drafts accepted {acc('s3r'):.3f} -> {acc('grass'):.3f}"
+                + (f"; first: shares {first}" if first else ""))
+        print(line)
+        e = per_n.setdefault(n, dict(roll=[], gpu=[], share=[], share_first=[], nodes=set()))
+        if complete:
+            e["roll"].append(100 * (s.max() / a.max() - 1)); e["gpu"].append(100 * (s.sum() / a.sum() - 1))
+        for x, y, st in zip(s, a, state):
+            (e["share"] if st == "measured" else e["share_first"]).append(100 * (x / y - 1))
+        e["nodes"].update(runs[(b, n, g, "s3r")].get("node", "?") for g in both)
+    print("\nBy GPU count (mean over complete batches; shares: mean and standard error of the per-share change)")
+    for n, e in sorted(per_n.items()):
+        def ms(v):
+            v = np.array(v)
+            return "none" if not len(v) else f"{v.mean():+5.1f}% +- {v.std(ddof=1) / np.sqrt(len(v)) if len(v) > 1 else float('nan'):.1f} ({len(v)} shares)"
+        roll = f"rollout {np.mean(e['roll']):+5.1f}% (per batch {', '.join(f'{x:+.1f}' for x in e['roll'])}); GPU seconds {np.mean(e['gpu']):+5.1f}%" if e["roll"] else "no complete batch yet"
+        print(f"  {n:2d} GPU(s): {roll}; shares with measured costs {ms(e['share'])}; first shares {ms(e['share_first'])}; nodes {', '.join(sorted(e['nodes']))}")
+
+
 if __name__ == "__main__":
-    {"check": check, "speed": speed}[sys.argv[1]](Path(sys.argv[2]))
+    if sys.argv[1] == "exp":
+        exp(*sys.argv[2:])
+    else:
+        {"check": check, "speed": speed}[sys.argv[1]](Path(sys.argv[2]))

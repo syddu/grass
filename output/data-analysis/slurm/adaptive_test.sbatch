@@ -12,7 +12,8 @@
 #   ADAPT_OUT         directory for the small result files (the watcher commits them)
 # and optionally
 #   ADAPT_BATCH=0  ADAPT_SHARDS=32  ADAPT_SHARES="0 1 2 3"   which shares of which split are replayed
-#   ADAPT_STAGES="check speed"                               what to run (check, speed, speed2)
+#   ADAPT_STAGES="check speed"                               what to run (check, speed, speed2, exp)
+#   ADAPT_BATCHES="0 1 2 3"  ADAPT_NS="4"                    stage exp: batches and GPU counts (all shares)
 #
 # check  16 requests x 512 tokens at temperature 0 (greedy), where speculation must give the same text as
 #        direct decoding up to rounding: direct decoding, S3R (draft 6), adaptive with a forced pattern that
@@ -168,5 +169,53 @@ if [[ "$stages" == *" speed2 "* ]]; then
   done
   python "$da/adaptive_test_report.py" speed "$out" | tee "$out/speed.txt" || true
 fi
-ls "$out" | head -150
+# --- exp: the experiment. S3R against adaptive draft length with direct decoding, share by share --------
+# For every batch in ADAPT_BATCHES and every GPU count in ADAPT_NS, every share of the batch (S3R's split,
+# forced lengths, temperature 1, at most 128 running) is replayed twice on this GPU:
+#   s3r     draft 6, the baseline (engine built for draft 6)
+#   grass   adaptive draft length 2 to 8 or a direct step (run tag "x")
+# in an order shuffled per share. Nothing about the GPU is supplied: before each grass run the step costs
+# are fitted from the engine's own timings of every run this job has finished so far (fit_live_cost.py),
+# which stands for "the earlier rollouts on this GPU" in training. So
+#   - the first run of the job is S3R (nothing is known yet);
+#   - the first grass run knows the costs of drafting only and takes about 4,000 direct steps to measure
+#     what a direct step costs (adaptive_draft.py); from the second grass run on that cost is measured.
+# The cost file of each grass run is kept (cost-b<batch>-n<N>-g<share>.json) and recorded in the run's .json,
+# so the report can tell the first rollouts from the later ones. A requeued job continues where it stopped.
+if [[ "$stages" == *" exp "* ]]; then
+  export GRASS_HOST_KV_FACTOR="$GRASS_HOST_KV_FACTOR_REPLAY"
+  for bid in ${ADAPT_BATCHES:-0}; do
+    b2="$(printf %02d "$bid")"
+    table="$da/results/lengths/profiling-batch$b2.csv"
+    [ -f "$table" ] || { echo "== no length table $table"; exit 2; }
+    for n in ${ADAPT_NS:-4}; do
+      for ((g = 0; g < n; g++)); do
+        order=$(python3 -c 'import sys, random; l = "s3r grass".split(); random.Random(int(sys.argv[1])).shuffle(l); print(" ".join(l))' "$((3000 * bid + 37 * n + g))")
+        ls "$out"/replay-*.csv >/dev/null 2>&1 || order="s3r grass"
+        echo "== batch $bid, $n GPU(s), share $g, order: $order"
+        for a in $order; do
+          common=(replay --batch 128 --lengths forced --batch-id "$bid" --length-table "$table" --shards "$n" --shard "$g"
+                  --placement rr --kv-token-budget "$GRASS_KV_TOKEN_BUDGET")
+          if [ "$a" = s3r ]; then
+            run "${common[@]}" --mode pillar --stride 6 || { echo "== RUN FAILED: s3r batch $bid N $n share $g"; status=4; }
+          else
+            cost="$out/cost-b$b2-n$n-g$g.json"
+            if [ "$n" -gt 1 ]; then done_json="$out/replay-b$b2-forced-k08-n${n}rr-g$g-a2-8p-x.json"
+            else done_json="$out/replay-b$b2-forced-k08-a2-8p-x.json"; fi
+            if [ ! -f "$done_json" ] && [ ! -f "$cost" ]; then
+              python "$da/fit_live_cost.py" --out "$cost" "$out"/replay-*.csv \
+                || echo "== NO STEP COSTS for batch $bid N $n share $g: this run drafts 6 tokens per round, as S3R"
+            fi
+            extra=(); [ -f "$cost" ] && extra=(--adaptive-cost "$cost")
+            run "${common[@]}" --mode pillar --stride 8 --adaptive "2-8+plain" ${extra[@]+"${extra[@]}"} --run-tag x \
+              || { echo "== RUN FAILED: grass batch $bid N $n share $g"; status=4; }
+          fi
+        done
+      done
+      python "$da/adaptive_test_report.py" exp "$out" > "$out/exp.txt" 2>&1 || true
+      tail -n 12 "$out/exp.txt"
+    done
+  done
+fi
+ls "$out" | head -400
 exit $status

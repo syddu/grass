@@ -8,55 +8,63 @@
 #   SBATCH_ARGS   partition and time, e.g. "-p mit_normal_gpu -t 02:00:00"
 #   JOB_ENV       settings for slurm/adaptive_test.sbatch, e.g. "ADAPT_SHARDS=32 ADAPT_SHARES='0 1'". The job
 #                 writes its small result files to $WATCH_ROOT/results/req-<REQ_ID>/ (ADAPT_OUT).
+#   REQ_LIST      optional: several request ids at once, "6 7 8"; request <id> uses SBATCH_ARGS_<id> and
+#                 JOB_ENV_<id> where set, otherwise SBATCH_ARGS and JOB_ENV
 #   RELEASE_JOBS  optional: job ids of the other experiments that were held for the test. `scontrol release`
 #                 is run on them once: with RELEASE_NOW=1 as soon as no test job is left, otherwise
 #                 RELEASE_IDLE_MIN minutes after the last test job ended
 # At most MAX_SUBMITS test jobs are ever submitted by one watcher. Nothing is cancelled or deleted.
 set -u
-MAX_SUBMITS=8
+MAX_SUBMITS=40
 root="$WATCH_ROOT"; state="$root/state"; clone="$WATCH_CLONE"
 da="$clone/output/data-analysis"
 out="$da/results/adaptive_test"
 mkdir -p "$out" "$state" "$root/logs"
 say() { echo "[$(date '+%m-%d %H:%M:%S')] $*"; }
 
-REQ_ID=""; ENGINE_SHA=""; SBATCH_ARGS=""; JOB_ENV=""; RELEASE_JOBS=""; RELEASE_NOW=0; RELEASE_IDLE_MIN=""
+REQ_ID=""; REQ_LIST=""; ENGINE_SHA=""; SBATCH_ARGS=""; JOB_ENV=""; RELEASE_JOBS=""; RELEASE_NOW=0; RELEASE_IDLE_MIN=""
 req="$da/slurm/adaptive_request.env"
 # shellcheck disable=SC1090
 [ -f "$req" ] && source "$req"
 
-# --- submit a new request ----------------------------------------------------------------------------
-if [ -n "$REQ_ID" ] && [ ! -e "$state/req-$REQ_ID.job" ] && [ ! -e "$state/req-$REQ_ID.failed" ]; then
+# --- submit new requests ------------------------------------------------------------------------------
+# REQ_LIST="6 7 8" submits several jobs from one request file; request <id> takes SBATCH_ARGS_<id> and
+# JOB_ENV_<id> where they are set, otherwise SBATCH_ARGS and JOB_ENV. Without REQ_LIST: the one REQ_ID.
+for rid in ${REQ_LIST:-$REQ_ID}; do
+  [ -e "$state/req-$rid.job" ] || [ -e "$state/req-$rid.failed" ] && continue
+  v="SBATCH_ARGS_$rid"; sargs="${!v:-$SBATCH_ARGS}"
+  v="JOB_ENV_$rid"; jenv="${!v:-$JOB_ENV}"
   n=$(ls "$state" | grep -c '^req-.*\.job$')
   if [ "$n" -ge "$MAX_SUBMITS" ]; then
-    say "request $REQ_ID not submitted: $n test jobs already submitted (limit $MAX_SUBMITS)"
-    touch "$state/req-$REQ_ID.failed"
-  else
-    eng="$root/engine/$ENGINE_SHA"
-    if [ ! -d "$eng/.git" ]; then
-      url="$(git -C "$clone" config -f .gitmodules submodule.output/code/SparseSpec.url)"
-      mkdir -p "$root/engine"
-      git clone -q "$url" "$eng.tmp" && git -C "$eng.tmp" checkout -q --detach "$ENGINE_SHA" && mv "$eng.tmp" "$eng"
-    fi
-    if [ "$(git -C "$eng" rev-parse HEAD 2>/dev/null)" != "$ENGINE_SHA" ]; then
-      say "request $REQ_ID: could not get engine commit $ENGINE_SHA"
-      mv "$eng.tmp" "$eng.broken-$(date +%s)" 2>/dev/null
-      echo "engine commit $ENGINE_SHA not found" > "$state/req-$REQ_ID.failed"
-    else
-      # shellcheck disable=SC2086
-      jid=$(cd "$da" && eval "env ADAPT_ENGINE_SRC='$eng' ADAPT_REQ='$REQ_ID' ADAPT_OUT='$root/results/req-$REQ_ID' $JOB_ENV \
-            sbatch --parsable $SBATCH_ARGS -o '$root/logs/adaptive-test-%j.out' slurm/adaptive_test.sbatch" 2>"$state/sbatch.err")
-      jid="${jid%%;*}"
-      if [[ "$jid" =~ ^[0-9]+$ ]]; then
-        echo "$jid" > "$state/req-$REQ_ID.job"
-        say "request $REQ_ID submitted as job $jid (engine $ENGINE_SHA)"
-      else
-        say "request $REQ_ID: sbatch failed: $(cat "$state/sbatch.err")"
-        cp "$state/sbatch.err" "$state/req-$REQ_ID.failed"
-      fi
-    fi
+    say "request $rid not submitted: $n jobs already submitted (limit $MAX_SUBMITS)"
+    touch "$state/req-$rid.failed"
+    continue
   fi
-fi
+  eng="$root/engine/$ENGINE_SHA"
+  if [ ! -d "$eng/.git" ]; then
+    url="$(git -C "$clone" config -f .gitmodules submodule.output/code/SparseSpec.url)"
+    mkdir -p "$root/engine"
+    rm -rf "$eng.tmp"
+    git clone -q "$url" "$eng.tmp" && git -C "$eng.tmp" checkout -q --detach "$ENGINE_SHA" && mv "$eng.tmp" "$eng"
+  fi
+  if [ "$(git -C "$eng" rev-parse HEAD 2>/dev/null)" != "$ENGINE_SHA" ]; then
+    say "request $rid: could not get engine commit $ENGINE_SHA"
+    mv "$eng.tmp" "$eng.broken-$(date +%s)" 2>/dev/null
+    echo "engine commit $ENGINE_SHA not found" > "$state/req-$rid.failed"
+    continue
+  fi
+  # shellcheck disable=SC2086
+  jid=$(cd "$da" && eval "env ADAPT_ENGINE_SRC='$eng' ADAPT_REQ='$rid' ADAPT_OUT='$root/results/req-$rid' $jenv \
+        sbatch --parsable $sargs -o '$root/logs/adaptive-test-%j.out' slurm/adaptive_test.sbatch" 2>"$state/sbatch.err")
+  jid="${jid%%;*}"
+  if [[ "$jid" =~ ^[0-9]+$ ]]; then
+    echo "$jid" > "$state/req-$rid.job"
+    say "request $rid submitted as job $jid (engine $ENGINE_SHA): $jenv"
+  else
+    say "request $rid: sbatch failed: $(cat "$state/sbatch.err")"
+    cp "$state/sbatch.err" "$state/req-$rid.failed"
+  fi
+done
 
 # --- follow the test jobs ----------------------------------------------------------------------------
 # "body" holds job states without running times, so that it changes only when something happened.
@@ -64,7 +72,7 @@ active=0
 body="$state/status.body.new"
 {
   echo "watcher on $(cat "$root/host" 2>/dev/null), account $USER"
-  echo "request file: REQ_ID=${REQ_ID:-none} ENGINE_SHA=${ENGINE_SHA:-none}"
+  echo "request file: requests ${REQ_LIST:-${REQ_ID:-none}} ENGINE_SHA=${ENGINE_SHA:-none}"
   for f in "$state"/req-*.failed; do
     [ -e "$f" ] || continue
     echo "$(basename "$f" .failed): NOT SUBMITTED: $(head -c 400 "$f")"
