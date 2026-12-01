@@ -34,6 +34,8 @@
 # is forced:6:greedy:joint. GRASS_COMBOS="<arm>/<placement> ..." lists the runs of a batch and N
 # explicitly instead of every arm with every placement (N = 1 then needs its own job), e.g.
 # "forced:6/rr forced:6:greedy:12x4,4x6/prompt_est forced:6:greedy:joint/joint_est".
+# GRASS_LENGTH_DIR=results/lengths-est replays the independent estimate trace instead of the batch's own
+# (with its own GRASS_TAG): the 1-GPU run at draft length 6 is what acceptance_table.py reads.
 # Within a batch and N, the arms and placements run in an order shuffled with the seed 1000*batch+N.
 # GRASS_SPLIT=evaluation replays evaluation batches (only after the freeze); default profiling.
 # GRASS_SET may name both, "grid replay": the job then does one after the other.
@@ -115,7 +117,7 @@ case "$set" in
     echo "== host KV store factor for the replay: $GRASS_HOST_KV_FACTOR"
     split="${GRASS_SPLIT:-profiling}"
     for bid in ${GRASS_BATCH_ID:-0}; do
-    table="$SLURM_SUBMIT_DIR/results/lengths/$split-batch$(printf %02d "$bid").csv"
+    table="$SLURM_SUBMIT_DIR/${GRASS_LENGTH_DIR:-results/lengths}/$split-batch$(printf %02d "$bid").csv"
     est="$SLURM_SUBMIT_DIR/results/lengths-est/$split-batch$(printf %02d "$bid").csv"
     acc="$SLURM_SUBMIT_DIR/results/acceptance-est/$split-batch$(printf %02d "$bid").csv"
     [ -f "$table" ] || { echo "== no length table $table: export_lengths.py makes it from the traces"; exit 2; }
