@@ -201,3 +201,9 @@ def test_replay_shares_cover_the_batch_once():
     assert [x[0] for x in est] == [x[0] for x in bal] and "placement_seconds" in est[0][1]
     with pytest.raises(ValueError, match="estimate-table"):
         PE.build_requests(args(kind="replay", batch=128, shards=2, shard=0, placement="groups_est"), render)
+    # prompt_est: single answers spread longest-first on the estimate table (same table: equals prompt)
+    pe = [PE.build_requests(args(kind="replay", batch=128, shards=16, shard=g, placement="prompt_est",
+                                 estimate_table=str(args().length_table)), render) for g in range(16)]
+    pr = [PE.build_requests(args(kind="replay", batch=128, shards=16, shard=g, placement="prompt"), render)
+          for g in range(16)]
+    assert [x[0] for x in pe] == [x[0] for x in pr]

@@ -27,7 +27,8 @@
 # GRASS_SHARDS="1 2 4" replays the batch as split over 1, 2 and 4 GPUs: one run per share, one after
 # the other on this GPU (the shares do not interact, so the rollout time is the slowest share).
 # GRASS_PLACEMENTS="rr prompt" says how requests are split (grass/placement.py); default rr. groups_est
-# balances whole prompts on results/lengths-est/<split>-batchNN.csv, an independent trace of the batch.
+# balances whole prompts on results/lengths-est/<split>-batchNN.csv, an independent trace of the batch;
+# prompt_est spreads single answers longest-first on the same per-prompt estimate (siblings split).
 # Within a batch and N, the arms and placements run in an order shuffled with the seed 1000*batch+N.
 # GRASS_SPLIT=evaluation replays evaluation batches (only after the freeze); default profiling.
 # GRASS_SET may name both, "grid replay": the job then does one after the other.
@@ -129,7 +130,7 @@ case "$set" in
         if [ "$k" = 0 ]; then mode=(--mode full); else mode=(--mode pillar --stride "$k"); fi
         if [ -n "$policy" ]; then mode+=(--batch-policy "$policy"); fi
         if [ -n "$rule" ]; then mode+=(--draft-rule "${rule//x/:}"); fi
-        if [ "$pl" = groups_est ]; then
+        if [ "$pl" = groups_est ] || [ "$pl" = prompt_est ]; then
           [ -f "$est" ] || { echo "== no estimate table $est (independent trace, gen_traces.py --seed-offset 1)"; exit 2; }
           mode+=(--estimate-table "$est")
         fi
