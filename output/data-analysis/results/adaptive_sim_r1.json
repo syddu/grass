@@ -3,8 +3,8 @@
   "batch":0,
   "gpus":8,
   "arm":"S3R (dealt in turn, draft 6)",
-  "seconds":138.627173034,
-  "mean_gpu":129.4575141086,
+  "seconds":137.0281100455,
+  "mean_gpu":128.5951841636,
   "used":{
    "6":285175
   }
@@ -13,8 +13,8 @@
   "batch":0,
   "gpus":8,
   "arm":"schedule 12:4 (the earlier shortcut)",
-  "seconds":138.5436546643,
-  "mean_gpu":129.4586246069,
+  "seconds":136.9078316071,
+  "mean_gpu":128.6116113572,
   "used":{
    "4":12080,
    "6":275814
@@ -24,8 +24,8 @@
   "batch":0,
   "gpus":8,
   "arm":"adaptive draft length, each answer for itself",
-  "seconds":130.295198523,
-  "mean_gpu":125.9703708484,
+  "seconds":129.0819345066,
+  "mean_gpu":125.4159064788,
   "used":{
    "2":3236,
    "3":81950,
@@ -38,8 +38,8 @@
   "batch":0,
   "gpus":8,
   "arm":"adaptive draft length alone, k <= 6",
-  "seconds":129.9576736146,
-  "mean_gpu":125.2264986785,
+  "seconds":128.5914243945,
+  "mean_gpu":124.5242281994,
   "used":{
    "2":153,
    "3":2361,
@@ -52,8 +52,8 @@
   "batch":0,
   "gpus":8,
   "arm":"adaptive draft length alone, k <= 8",
-  "seconds":127.7739788321,
-  "mean_gpu":123.2195751362,
+  "seconds":126.5425165306,
+  "mean_gpu":122.6513257409,
   "used":{
    "2":150,
    "3":2183,
@@ -68,24 +68,68 @@
   "batch":0,
   "gpus":8,
   "arm":"adaptive alone, k <= 8, start from the run's average",
-  "seconds":127.8939459128,
-  "mean_gpu":123.1951714546,
+  "seconds":126.2654319736,
+  "mean_gpu":122.5071635522,
   "used":{
-   "2":133,
-   "3":783,
-   "4":11239,
-   "5":43898,
+   "2":908,
+   "3":352,
+   "4":11202,
+   "5":43841,
    "6":65584,
    "7":53284,
-   "8":91266
+   "8":91234
+  }
+ },
+ {
+  "batch":0,
+  "gpus":8,
+  "arm":"adaptive alone, 1 to 8",
+  "seconds":126.0338383166,
+  "mean_gpu":122.4579226926,
+  "used":{
+   "1":885,
+   "2":273,
+   "3":352,
+   "4":11202,
+   "5":43841,
+   "6":65584,
+   "7":53284,
+   "8":91234
+  }
+ },
+ {
+  "batch":0,
+  "gpus":8,
+  "arm":"adaptive alone, plain decoding or 2 to 8",
+  "seconds":122.5265990187,
+  "mean_gpu":119.3805065114,
+  "used":{
+   "0":288330,
+   "2":17,
+   "3":45,
+   "4":5565,
+   "5":35311,
+   "6":56236,
+   "7":46272,
+   "8":76841
+  }
+ },
+ {
+  "batch":0,
+  "gpus":8,
+  "arm":"plain decoding always",
+  "seconds":181.1445878373,
+  "mean_gpu":167.9904161703,
+  "used":{
+   "0":1625529
   }
  },
  {
   "batch":0,
   "gpus":8,
   "arm":"group-aware scheduling alone (draft 6)",
-  "seconds":138.627173034,
-  "mean_gpu":129.4575141086,
+  "seconds":137.0281100455,
+  "mean_gpu":128.5951841636,
   "used":{
    "6":285175
   }
@@ -94,8 +138,8 @@
   "batch":0,
   "gpus":8,
   "arm":"both independently, k <= 6",
-  "seconds":129.9576736146,
-  "mean_gpu":125.2264986785,
+  "seconds":128.5914243945,
+  "mean_gpu":124.5242281994,
   "used":{
    "2":153,
    "3":2361,
@@ -108,8 +152,8 @@
   "batch":0,
   "gpus":8,
   "arm":"both independently, k <= 8",
-  "seconds":127.7739788321,
-  "mean_gpu":123.2195751362,
+  "seconds":126.5425165306,
+  "mean_gpu":122.6513257409,
   "used":{
    "2":150,
    "3":2183,
@@ -124,24 +168,41 @@
   "batch":0,
   "gpus":8,
   "arm":"both independently, k <= 8, start from the run's average",
-  "seconds":127.8939459128,
-  "mean_gpu":123.1951714546,
+  "seconds":126.2654319736,
+  "mean_gpu":122.5071635522,
   "used":{
-   "2":133,
-   "3":783,
-   "4":11239,
-   "5":43898,
+   "2":908,
+   "3":352,
+   "4":11202,
+   "5":43841,
    "6":65584,
    "7":53284,
-   "8":91266
+   "8":91234
+  }
+ },
+ {
+  "batch":0,
+  "gpus":8,
+  "arm":"both independently, plain decoding or 2 to 8",
+  "seconds":122.5265990187,
+  "mean_gpu":119.3805065114,
+  "used":{
+   "0":288330,
+   "2":17,
+   "3":45,
+   "4":5565,
+   "5":35311,
+   "6":56236,
+   "7":46272,
+   "8":76841
   }
  },
  {
   "batch":0,
   "gpus":8,
   "arm":"joint draft on S3R placement, k <= 8",
-  "seconds":140.2947590116,
-  "mean_gpu":133.4340910518,
+  "seconds":137.7828209837,
+  "mean_gpu":131.8664272887,
   "used":{
    "2":158,
    "3":5515,
@@ -156,8 +217,8 @@
   "batch":0,
   "gpus":8,
   "arm":"GRASS (joint), k <= 6",
-  "seconds":135.8936887023,
-  "mean_gpu":128.985238304,
+  "seconds":133.8412515332,
+  "mean_gpu":127.8027894274,
   "used":{
    "2":128,
    "3":5526,
@@ -170,8 +231,8 @@
   "batch":0,
   "gpus":8,
   "arm":"GRASS (joint), k <= 8",
-  "seconds":140.2947590116,
-  "mean_gpu":133.4340910518,
+  "seconds":137.7828209837,
+  "mean_gpu":131.8664272887,
   "used":{
    "2":158,
    "3":5515,
@@ -186,8 +247,8 @@
   "batch":0,
   "gpus":8,
   "arm":"GRASS (joint), steps placement, k <= 8",
-  "seconds":140.3744046785,
-  "mean_gpu":133.427908311,
+  "seconds":137.8624666506,
+  "mean_gpu":131.8617762174,
   "used":{
    "2":158,
    "3":5460,
@@ -203,7 +264,7 @@
   "gpus":8,
   "arm":"GRASS with true remaining lengths (ceiling), k <= 8",
   "seconds":124.0986783741,
-  "mean_gpu":120.4051939161,
+  "mean_gpu":120.3837505427,
   "used":{
    "2":1528,
    "3":13152,
@@ -218,8 +279,8 @@
   "batch":0,
   "gpus":8,
   "arm":"one draft length per GPU (as TurboSpec), k <= 6",
-  "seconds":135.7058125202,
-  "mean_gpu":128.6894117269,
+  "seconds":133.438941617,
+  "mean_gpu":127.5513812667,
   "used":{
    "2":159,
    "3":7712,
@@ -232,8 +293,8 @@
   "batch":0,
   "gpus":8,
   "arm":"critical-path draft on S3R placement, k <= 6",
-  "seconds":130.8503842638,
-  "mean_gpu":126.1175650317,
+  "seconds":129.4963884,
+  "mean_gpu":125.3532619366,
   "used":{
    "2":346,
    "3":14430,
@@ -246,8 +307,8 @@
   "batch":0,
   "gpus":8,
   "arm":"GRASS (critical path), k <= 6",
-  "seconds":130.8503842638,
-  "mean_gpu":126.1175650317,
+  "seconds":129.4963884,
+  "mean_gpu":125.3532619366,
   "used":{
    "2":346,
    "3":14430,
@@ -260,8 +321,8 @@
   "batch":0,
   "gpus":8,
   "arm":"GRASS (critical path), k <= 8",
-  "seconds":129.09756252,
-  "mean_gpu":124.3594991616,
+  "seconds":127.890606931,
+  "mean_gpu":123.7330463242,
   "used":{
    "2":352,
    "3":14328,
@@ -276,8 +337,8 @@
   "batch":0,
   "gpus":8,
   "arm":"GRASS (critical path), true lengths, k <= 8",
-  "seconds":123.5817972067,
-  "mean_gpu":120.3813026848,
+  "seconds":123.281589979,
+  "mean_gpu":120.257237453,
   "used":{
    "2":2770,
    "3":34704,
@@ -292,8 +353,8 @@
   "batch":0,
   "gpus":16,
   "arm":"S3R (dealt in turn, draft 6)",
-  "seconds":113.1832383113,
-  "mean_gpu":102.4537775587,
+  "seconds":111.0940410735,
+  "mean_gpu":101.7101520022,
   "used":{
    "6":285175
   }
@@ -302,8 +363,8 @@
   "batch":0,
   "gpus":16,
   "arm":"schedule 12:4 (the earlier shortcut)",
-  "seconds":111.0945296338,
-  "mean_gpu":102.091453654,
+  "seconds":109.2565261987,
+  "mean_gpu":101.4596399732,
   "used":{
    "4":109246,
    "6":200707
@@ -313,8 +374,8 @@
   "batch":0,
   "gpus":16,
   "arm":"adaptive draft length, each answer for itself",
-  "seconds":102.0972223161,
-  "mean_gpu":98.4655442335,
+  "seconds":101.6218528891,
+  "mean_gpu":98.0217429874,
   "used":{
    "2":3236,
    "3":81950,
@@ -327,8 +388,8 @@
   "batch":0,
   "gpus":16,
   "arm":"adaptive draft length alone, k <= 6",
-  "seconds":101.8088667504,
-  "mean_gpu":98.4008803391,
+  "seconds":101.278770711,
+  "mean_gpu":97.9034706595,
   "used":{
    "2":134,
    "3":5118,
@@ -341,8 +402,8 @@
   "batch":0,
   "gpus":16,
   "arm":"adaptive draft length alone, k <= 8",
-  "seconds":101.2759469474,
-  "mean_gpu":97.7368837321,
+  "seconds":100.445914519,
+  "mean_gpu":97.267044104,
   "used":{
    "2":134,
    "3":4978,
@@ -357,24 +418,68 @@
   "batch":0,
   "gpus":16,
   "arm":"adaptive alone, k <= 8, start from the run's average",
-  "seconds":101.3089557108,
-  "mean_gpu":97.7274245502,
+  "seconds":100.354300313,
+  "mean_gpu":97.1699868323,
   "used":{
-   "2":135,
-   "3":3915,
-   "4":37203,
-   "5":79917,
+   "2":1506,
+   "3":3277,
+   "4":37055,
+   "5":79852,
    "6":68362,
    "7":41474,
-   "8":53402
+   "8":53315
+  }
+ },
+ {
+  "batch":0,
+  "gpus":16,
+  "arm":"adaptive alone, 1 to 8",
+  "seconds":100.354300313,
+  "mean_gpu":97.1432188066,
+  "used":{
+   "1":1478,
+   "2":457,
+   "3":3277,
+   "4":37055,
+   "5":79852,
+   "6":68362,
+   "7":41474,
+   "8":53315
+  }
+ },
+ {
+  "batch":0,
+  "gpus":16,
+  "arm":"adaptive alone, plain decoding or 2 to 8",
+  "seconds":98.095961264,
+  "mean_gpu":93.7051905146,
+  "used":{
+   "0":569598,
+   "2":123,
+   "3":75,
+   "4":13167,
+   "5":48942,
+   "6":50366,
+   "7":30764,
+   "8":37984
+  }
+ },
+ {
+  "batch":0,
+  "gpus":16,
+  "arm":"plain decoding always",
+  "seconds":122.2856238558,
+  "mean_gpu":109.0900816517,
+  "used":{
+   "0":1625529
   }
  },
  {
   "batch":0,
   "gpus":16,
   "arm":"group-aware scheduling alone (draft 6)",
-  "seconds":116.078106651,
-  "mean_gpu":101.9023765282,
+  "seconds":114.4790436625,
+  "mean_gpu":101.3705042841,
   "used":{
    "6":285175
   }
@@ -383,8 +488,8 @@
   "batch":0,
   "gpus":16,
   "arm":"both independently, k <= 6",
-  "seconds":105.0035857072,
-  "mean_gpu":98.3195734972,
+  "seconds":103.8456435431,
+  "mean_gpu":97.9263173456,
   "used":{
    "2":132,
    "3":4068,
@@ -397,8 +502,8 @@
   "batch":0,
   "gpus":16,
   "arm":"both independently, k <= 8",
-  "seconds":104.0967649797,
-  "mean_gpu":97.653739181,
+  "seconds":102.9388228157,
+  "mean_gpu":97.2834580723,
   "used":{
    "2":132,
    "3":3990,
@@ -413,24 +518,41 @@
   "batch":0,
   "gpus":16,
   "arm":"both independently, k <= 8, start from the run's average",
-  "seconds":104.0459473063,
-  "mean_gpu":97.6720752783,
+  "seconds":102.7790735647,
+  "mean_gpu":97.2330376774,
   "used":{
-   "2":131,
-   "3":2997,
-   "4":37670,
-   "5":81423,
-   "6":69400,
-   "7":40910,
-   "8":52111
+   "2":1165,
+   "3":2465,
+   "4":37584,
+   "5":81365,
+   "6":69395,
+   "7":40906,
+   "8":52066
+  }
+ },
+ {
+  "batch":0,
+  "gpus":16,
+  "arm":"both independently, plain decoding or 2 to 8",
+  "seconds":96.8287335377,
+  "mean_gpu":93.7057293012,
+  "used":{
+   "0":548079,
+   "2":254,
+   "3":113,
+   "4":15499,
+   "5":52260,
+   "6":51183,
+   "7":31038,
+   "8":36407
   }
  },
  {
   "batch":0,
   "gpus":16,
   "arm":"joint draft on S3R placement, k <= 8",
-  "seconds":113.0093809537,
-  "mean_gpu":105.0449735181,
+  "seconds":110.4913162477,
+  "mean_gpu":103.9689756738,
   "used":{
    "2":320,
    "3":7968,
@@ -445,8 +567,8 @@
   "batch":0,
   "gpus":16,
   "arm":"GRASS (joint), k <= 6",
-  "seconds":113.1867038907,
-  "mean_gpu":101.4648398612,
+  "seconds":111.158773434,
+  "mean_gpu":100.5760886169,
   "used":{
    "2":159,
    "3":6585,
@@ -459,8 +581,8 @@
   "batch":0,
   "gpus":16,
   "arm":"GRASS (joint), k <= 8",
-  "seconds":118.4901937846,
-  "mean_gpu":105.712398429,
+  "seconds":116.0885359628,
+  "mean_gpu":104.5364591479,
   "used":{
    "2":159,
    "3":7687,
@@ -475,8 +597,8 @@
   "batch":0,
   "gpus":16,
   "arm":"GRASS (joint), steps placement, k <= 8",
-  "seconds":118.399772281,
-  "mean_gpu":105.7724655345,
+  "seconds":115.2751664415,
+  "mean_gpu":104.5605320195,
   "used":{
    "2":287,
    "3":7770,
@@ -491,8 +613,8 @@
   "batch":0,
   "gpus":16,
   "arm":"GRASS with true remaining lengths (ceiling), k <= 8",
-  "seconds":101.9679028557,
-  "mean_gpu":96.4842038245,
+  "seconds":101.9066360746,
+  "mean_gpu":96.407620348,
   "used":{
    "2":1817,
    "3":20443,
@@ -507,8 +629,8 @@
   "batch":0,
   "gpus":16,
   "arm":"one draft length per GPU (as TurboSpec), k <= 6",
-  "seconds":108.5245929074,
-  "mean_gpu":101.3433525221,
+  "seconds":105.8533612484,
+  "mean_gpu":100.4300945653,
   "used":{
    "2":191,
    "3":8244,
@@ -521,8 +643,8 @@
   "batch":0,
   "gpus":16,
   "arm":"critical-path draft on S3R placement, k <= 6",
-  "seconds":102.0314505972,
-  "mean_gpu":98.6308330929,
+  "seconds":101.8430183819,
+  "mean_gpu":98.0633495324,
   "used":{
    "2":327,
    "3":18148,
@@ -535,8 +657,8 @@
   "batch":0,
   "gpus":16,
   "arm":"GRASS (critical path), k <= 6",
-  "seconds":105.4303173088,
-  "mean_gpu":98.5860616086,
+  "seconds":104.2723751447,
+  "mean_gpu":98.0675914729,
   "used":{
    "2":315,
    "3":16193,
@@ -549,8 +671,8 @@
   "batch":0,
   "gpus":16,
   "arm":"GRASS (critical path), k <= 8",
-  "seconds":104.748687274,
-  "mean_gpu":98.0219280464,
+  "seconds":103.5662383975,
+  "mean_gpu":97.5252842016,
   "used":{
    "2":317,
    "3":16000,
@@ -565,8 +687,8 @@
   "batch":0,
   "gpus":16,
   "arm":"GRASS (critical path), true lengths, k <= 8",
-  "seconds":102.4350034862,
-  "mean_gpu":96.2978893023,
+  "seconds":101.7733222495,
+  "mean_gpu":96.0746484684,
   "used":{
    "2":2895,
    "3":39680,
@@ -581,8 +703,8 @@
   "batch":0,
   "gpus":32,
   "arm":"S3R (dealt in turn, draft 6)",
-  "seconds":102.8943228801,
-  "mean_gpu":87.314554557,
+  "seconds":100.8051256423,
+  "mean_gpu":86.6775714915,
   "used":{
    "6":285175
   }
@@ -591,8 +713,8 @@
   "batch":0,
   "gpus":32,
   "arm":"schedule 12:4 (the earlier shortcut)",
-  "seconds":97.1401274513,
-  "mean_gpu":85.5712418982,
+  "seconds":95.6881047376,
+  "mean_gpu":85.0912549595,
   "used":{
    "4":326173,
    "6":33877
@@ -602,8 +724,8 @@
   "batch":0,
   "gpus":32,
   "arm":"adaptive draft length, each answer for itself",
-  "seconds":90.9223821566,
-  "mean_gpu":83.8741589415,
+  "seconds":89.5316262241,
+  "mean_gpu":83.4142751653,
   "used":{
    "2":3236,
    "3":81950,
@@ -616,8 +738,8 @@
   "batch":0,
   "gpus":32,
   "arm":"adaptive draft length alone, k <= 6",
-  "seconds":90.8331165287,
-  "mean_gpu":83.9950478596,
+  "seconds":89.4729939868,
+  "mean_gpu":83.5257826076,
   "used":{
    "2":164,
    "3":17812,
@@ -630,8 +752,8 @@
   "batch":0,
   "gpus":32,
   "arm":"adaptive draft length alone, k <= 8",
-  "seconds":90.7622221368,
-  "mean_gpu":83.8104237549,
+  "seconds":89.4020995949,
+  "mean_gpu":83.3482424744,
   "used":{
    "2":164,
    "3":17787,
@@ -646,24 +768,68 @@
   "batch":0,
   "gpus":32,
   "arm":"adaptive alone, k <= 8, start from the run's average",
-  "seconds":90.8313002062,
-  "mean_gpu":83.8626927699,
+  "seconds":89.292146636,
+  "mean_gpu":83.3179795064,
   "used":{
-   "2":177,
-   "3":16277,
-   "4":81149,
-   "5":92451,
-   "6":53546,
-   "7":27221,
-   "8":33980
+   "2":3059,
+   "3":15717,
+   "4":80757,
+   "5":92140,
+   "6":53412,
+   "7":27161,
+   "8":33763
+  }
+ },
+ {
+  "batch":0,
+  "gpus":32,
+  "arm":"adaptive alone, 1 to 8",
+  "seconds":89.0627013043,
+  "mean_gpu":83.2990973132,
+  "used":{
+   "1":1989,
+   "2":1621,
+   "3":15729,
+   "4":80749,
+   "5":92152,
+   "6":53412,
+   "7":27161,
+   "8":33763
+  }
+ },
+ {
+  "batch":0,
+  "gpus":32,
+  "arm":"adaptive alone, plain decoding or 2 to 8",
+  "seconds":86.0515463183,
+  "mean_gpu":77.8755045965,
+  "used":{
+   "0":1265731,
+   "2":1103,
+   "3":230,
+   "4":1612,
+   "5":13328,
+   "6":16298,
+   "7":10460,
+   "8":15035
+  }
+ },
+ {
+  "batch":0,
+  "gpus":32,
+  "arm":"plain decoding always",
+  "seconds":91.6343128641,
+  "mean_gpu":79.5704148875,
+  "used":{
+   "0":1625529
   }
  },
  {
   "batch":0,
   "gpus":32,
   "arm":"group-aware scheduling alone (draft 6)",
-  "seconds":102.8887317658,
-  "mean_gpu":86.8029769342,
+  "seconds":100.4074271284,
+  "mean_gpu":86.3197351978,
   "used":{
    "6":285175
   }
@@ -672,8 +838,8 @@
   "batch":0,
   "gpus":32,
   "arm":"both independently, k <= 6",
-  "seconds":90.715097105,
-  "mean_gpu":83.7402750451,
+  "seconds":88.8403336013,
+  "mean_gpu":83.3776522841,
   "used":{
    "2":171,
    "3":17226,
@@ -686,8 +852,8 @@
   "batch":0,
   "gpus":32,
   "arm":"both independently, k <= 8",
-  "seconds":90.4104079591,
-  "mean_gpu":83.5644525458,
+  "seconds":88.5356444553,
+  "mean_gpu":83.2119770954,
   "used":{
    "2":171,
    "3":17121,
@@ -702,24 +868,41 @@
   "batch":0,
   "gpus":32,
   "arm":"both independently, k <= 8, start from the run's average",
-  "seconds":90.4876721413,
-  "mean_gpu":83.5623938407,
+  "seconds":88.3151127433,
+  "mean_gpu":83.1192232511,
   "used":{
-   "2":180,
-   "3":15336,
-   "4":81209,
-   "5":94060,
-   "6":54783,
-   "7":26081,
-   "8":33199
+   "2":2475,
+   "3":14665,
+   "4":80692,
+   "5":93876,
+   "6":54736,
+   "7":26059,
+   "8":33125
+  }
+ },
+ {
+  "batch":0,
+  "gpus":32,
+  "arm":"both independently, plain decoding or 2 to 8",
+  "seconds":82.6164434821,
+  "mean_gpu":78.5308026951,
+  "used":{
+   "0":1300499,
+   "2":665,
+   "3":285,
+   "4":1161,
+   "5":12906,
+   "6":14144,
+   "7":8485,
+   "8":14276
   }
  },
  {
   "batch":0,
   "gpus":32,
   "arm":"joint draft on S3R placement, k <= 8",
-  "seconds":103.4862469271,
-  "mean_gpu":89.6955447852,
+  "seconds":100.9743088992,
+  "mean_gpu":88.6677945311,
   "used":{
    "2":509,
    "3":10887,
@@ -734,8 +917,8 @@
   "batch":0,
   "gpus":32,
   "arm":"GRASS (joint), k <= 6",
-  "seconds":99.8766749349,
-  "mean_gpu":86.3895822157,
+  "seconds":96.1210212492,
+  "mean_gpu":85.5902421802,
   "used":{
    "2":159,
    "3":7647,
@@ -748,8 +931,8 @@
   "batch":0,
   "gpus":32,
   "arm":"GRASS (joint), k <= 8",
-  "seconds":105.7861239443,
-  "mean_gpu":90.1833320309,
+  "seconds":100.6458410043,
+  "mean_gpu":89.0100731716,
   "used":{
    "2":288,
    "3":9046,
@@ -764,8 +947,8 @@
   "batch":0,
   "gpus":32,
   "arm":"GRASS (joint), steps placement, k <= 8",
-  "seconds":104.7424648087,
-  "mean_gpu":90.4461720383,
+  "seconds":99.6021818687,
+  "mean_gpu":89.2472577144,
   "used":{
    "2":288,
    "3":8952,
@@ -780,8 +963,8 @@
   "batch":0,
   "gpus":32,
   "arm":"GRASS with true remaining lengths (ceiling), k <= 8",
-  "seconds":89.4366751014,
-  "mean_gpu":83.2908538318,
+  "seconds":88.2909862935,
+  "mean_gpu":83.1824882127,
   "used":{
    "2":1689,
    "3":27607,
@@ -796,8 +979,8 @@
   "batch":0,
   "gpus":32,
   "arm":"one draft length per GPU (as TurboSpec), k <= 6",
-  "seconds":94.3359778425,
-  "mean_gpu":85.6022089441,
+  "seconds":92.3019207078,
+  "mean_gpu":84.9125747385,
   "used":{
    "2":159,
    "3":2710,
@@ -810,8 +993,8 @@
   "batch":0,
   "gpus":32,
   "arm":"critical-path draft on S3R placement, k <= 6",
-  "seconds":91.1218263674,
-  "mean_gpu":84.0261576823,
+  "seconds":89.737197113,
+  "mean_gpu":83.5253017463,
   "used":{
    "2":405,
    "3":30419,
@@ -824,8 +1007,8 @@
   "batch":0,
   "gpus":32,
   "arm":"GRASS (critical path), k <= 6",
-  "seconds":90.8511335706,
-  "mean_gpu":83.8046748197,
+  "seconds":88.8232031139,
+  "mean_gpu":83.3758073515,
   "used":{
    "2":338,
    "3":29089,
@@ -838,8 +1021,8 @@
   "batch":0,
   "gpus":32,
   "arm":"GRASS (critical path), k <= 8",
-  "seconds":90.5636092789,
-  "mean_gpu":83.6169084142,
+  "seconds":88.5356788222,
+  "mean_gpu":83.2041234761,
   "used":{
    "2":338,
    "3":28938,
@@ -854,8 +1037,8 @@
   "batch":0,
   "gpus":32,
   "arm":"GRASS (critical path), true lengths, k <= 8",
-  "seconds":89.7052515903,
-  "mean_gpu":82.9881810084,
+  "seconds":87.9959083957,
+  "mean_gpu":82.7019502651,
   "used":{
    "2":2931,
    "3":48196,
@@ -870,8 +1053,8 @@
   "batch":1,
   "gpus":8,
   "arm":"S3R (dealt in turn, draft 6)",
-  "seconds":131.0560211498,
-  "mean_gpu":127.8312862366,
+  "seconds":130.382086557,
+  "mean_gpu":127.6620367536,
   "used":{
    "6":293001
   }
@@ -880,8 +1063,8 @@
   "batch":1,
   "gpus":8,
   "arm":"schedule 12:4 (the earlier shortcut)",
-  "seconds":130.8951539011,
-  "mean_gpu":127.8330217771,
+  "seconds":130.1844592396,
+  "mean_gpu":127.6591772855,
   "used":{
    "4":8645,
    "6":286251
@@ -891,8 +1074,8 @@
   "batch":1,
   "gpus":8,
   "arm":"adaptive draft length, each answer for itself",
-  "seconds":129.328712261,
-  "mean_gpu":127.6787860674,
+  "seconds":128.9304781834,
+  "mean_gpu":127.5348091317,
   "used":{
    "2":1411,
    "3":67693,
@@ -905,8 +1088,8 @@
   "batch":1,
   "gpus":8,
   "arm":"adaptive draft length alone, k <= 6",
-  "seconds":128.8719373586,
-  "mean_gpu":126.4156654081,
+  "seconds":127.9896957098,
+  "mean_gpu":126.2196117083,
   "used":{
    "2":36,
    "3":1731,
@@ -919,8 +1102,8 @@
   "batch":1,
   "gpus":8,
   "arm":"adaptive draft length alone, k <= 8",
-  "seconds":126.2623725014,
-  "mean_gpu":124.2257462737,
+  "seconds":125.6619580459,
+  "mean_gpu":124.0503701126,
   "used":{
    "2":36,
    "3":1640,
@@ -935,11 +1118,12 @@
   "batch":1,
   "gpus":8,
   "arm":"adaptive alone, k <= 8, start from the run's average",
-  "seconds":126.3227158971,
-  "mean_gpu":124.3406026983,
+  "seconds":125.5205036606,
+  "mean_gpu":124.1583920092,
   "used":{
-   "3":292,
-   "4":6857,
+   "2":247,
+   "3":128,
+   "4":6828,
    "5":34285,
    "6":60204,
    "7":56814,
@@ -949,9 +1133,52 @@
  {
   "batch":1,
   "gpus":8,
+  "arm":"adaptive alone, 1 to 8",
+  "seconds":125.5671804532,
+  "mean_gpu":124.1603166135,
+  "used":{
+   "1":330,
+   "2":18,
+   "3":128,
+   "4":6828,
+   "5":34285,
+   "6":60204,
+   "7":56814,
+   "8":109611
+  }
+ },
+ {
+  "batch":1,
+  "gpus":8,
+  "arm":"adaptive alone, plain decoding or 2 to 8",
+  "seconds":123.5548228253,
+  "mean_gpu":122.2607053989,
+  "used":{
+   "0":279623,
+   "2":39,
+   "4":3405,
+   "5":27036,
+   "6":51886,
+   "7":48901,
+   "8":94067
+  }
+ },
+ {
+  "batch":1,
+  "gpus":8,
+  "arm":"plain decoding always",
+  "seconds":183.4929273209,
+  "mean_gpu":177.4479062084,
+  "used":{
+   "0":1690931
+  }
+ },
+ {
+  "batch":1,
+  "gpus":8,
   "arm":"group-aware scheduling alone (draft 6)",
-  "seconds":131.0560211498,
-  "mean_gpu":127.8312862366,
+  "seconds":130.382086557,
+  "mean_gpu":127.6620367536,
   "used":{
    "6":293001
   }
@@ -960,8 +1187,8 @@
   "batch":1,
   "gpus":8,
   "arm":"both independently, k <= 6",
-  "seconds":128.8719373586,
-  "mean_gpu":126.4156654081,
+  "seconds":127.9896957098,
+  "mean_gpu":126.2196117083,
   "used":{
    "2":36,
    "3":1731,
@@ -974,8 +1201,8 @@
   "batch":1,
   "gpus":8,
   "arm":"both independently, k <= 8",
-  "seconds":126.2623725014,
-  "mean_gpu":124.2257462737,
+  "seconds":125.6619580459,
+  "mean_gpu":124.0503701126,
   "used":{
    "2":36,
    "3":1640,
@@ -990,11 +1217,12 @@
   "batch":1,
   "gpus":8,
   "arm":"both independently, k <= 8, start from the run's average",
-  "seconds":126.3227158971,
-  "mean_gpu":124.3406026983,
+  "seconds":125.5205036606,
+  "mean_gpu":124.1583920092,
   "used":{
-   "3":292,
-   "4":6857,
+   "2":247,
+   "3":128,
+   "4":6828,
    "5":34285,
    "6":60204,
    "7":56814,
@@ -1004,9 +1232,25 @@
  {
   "batch":1,
   "gpus":8,
+  "arm":"both independently, plain decoding or 2 to 8",
+  "seconds":123.5548228253,
+  "mean_gpu":122.2607053989,
+  "used":{
+   "0":279623,
+   "2":39,
+   "4":3405,
+   "5":27036,
+   "6":51886,
+   "7":48901,
+   "8":94067
+  }
+ },
+ {
+  "batch":1,
+  "gpus":8,
   "arm":"joint draft on S3R placement, k <= 8",
-  "seconds":131.8272984874,
-  "mean_gpu":129.782247912,
+  "seconds":131.7353983157,
+  "mean_gpu":129.3411270876,
   "used":{
    "3":6904,
    "4":11058,
@@ -1020,8 +1264,8 @@
   "batch":1,
   "gpus":8,
   "arm":"GRASS (joint), k <= 6",
-  "seconds":130.6837391578,
-  "mean_gpu":128.047079009,
+  "seconds":129.8137508652,
+  "mean_gpu":127.6633957919,
   "used":{
    "2":32,
    "3":7039,
@@ -1034,8 +1278,8 @@
   "batch":1,
   "gpus":8,
   "arm":"GRASS (joint), k <= 8",
-  "seconds":131.8272984874,
-  "mean_gpu":129.782247912,
+  "seconds":131.7353983157,
+  "mean_gpu":129.3411270876,
   "used":{
    "3":6904,
    "4":11058,
@@ -1049,8 +1293,8 @@
   "batch":1,
   "gpus":8,
   "arm":"GRASS (joint), steps placement, k <= 8",
-  "seconds":131.8272984874,
-  "mean_gpu":129.782247912,
+  "seconds":131.7353983157,
+  "mean_gpu":129.3411270876,
   "used":{
    "3":6904,
    "4":11058,
@@ -1064,8 +1308,8 @@
   "batch":1,
   "gpus":8,
   "arm":"GRASS with true remaining lengths (ceiling), k <= 8",
-  "seconds":123.5392385033,
-  "mean_gpu":122.5303461747,
+  "seconds":123.4608841427,
+  "mean_gpu":122.5050736274,
   "used":{
    "2":126,
    "3":11868,
@@ -1080,8 +1324,8 @@
   "batch":1,
   "gpus":8,
   "arm":"one draft length per GPU (as TurboSpec), k <= 6",
-  "seconds":130.6429364162,
-  "mean_gpu":127.6584148795,
+  "seconds":129.6933013081,
+  "mean_gpu":127.4141135896,
   "used":{
    "3":7003,
    "4":1116,
@@ -1093,8 +1337,8 @@
   "batch":1,
   "gpus":8,
   "arm":"critical-path draft on S3R placement, k <= 6",
-  "seconds":129.2020326126,
-  "mean_gpu":127.1566239546,
+  "seconds":128.5035913073,
+  "mean_gpu":126.8747967612,
   "used":{
    "2":992,
    "3":24374,
@@ -1107,8 +1351,8 @@
   "batch":1,
   "gpus":8,
   "arm":"GRASS (critical path), k <= 6",
-  "seconds":129.2020326126,
-  "mean_gpu":127.1566239546,
+  "seconds":128.5035913073,
+  "mean_gpu":126.8747967612,
   "used":{
    "2":992,
    "3":24374,
@@ -1121,8 +1365,8 @@
   "batch":1,
   "gpus":8,
   "arm":"GRASS (critical path), k <= 8",
-  "seconds":127.0869730678,
-  "mean_gpu":125.1809917627,
+  "seconds":126.5110653249,
+  "mean_gpu":124.9259687861,
   "used":{
    "2":1007,
    "3":24635,
@@ -1137,8 +1381,8 @@
   "batch":1,
   "gpus":8,
   "arm":"GRASS (critical path), true lengths, k <= 8",
-  "seconds":123.690206788,
-  "mean_gpu":122.2222821065,
+  "seconds":123.6718267536,
+  "mean_gpu":122.2031362374,
   "used":{
    "2":1122,
    "3":47963,
@@ -1153,8 +1397,8 @@
   "batch":1,
   "gpus":16,
   "arm":"S3R (dealt in turn, draft 6)",
-  "seconds":110.6520842963,
-  "mean_gpu":101.239366206,
+  "seconds":110.5601841246,
+  "mean_gpu":101.0042549333,
   "used":{
    "6":293001
   }
@@ -1163,8 +1407,8 @@
   "batch":1,
   "gpus":16,
   "arm":"schedule 12:4 (the earlier shortcut)",
-  "seconds":111.0005896254,
-  "mean_gpu":101.5080377885,
+  "seconds":110.9454495223,
+  "mean_gpu":101.3399370576,
   "used":{
    "4":108714,
    "6":209513
@@ -1174,8 +1418,8 @@
   "batch":1,
   "gpus":16,
   "arm":"adaptive draft length, each answer for itself",
-  "seconds":108.3303059502,
-  "mean_gpu":99.3339197862,
+  "seconds":108.1771389973,
+  "mean_gpu":99.1769236594,
   "used":{
    "2":1411,
    "3":67693,
@@ -1188,8 +1432,8 @@
   "batch":1,
   "gpus":16,
   "arm":"adaptive draft length alone, k <= 6",
-  "seconds":107.6670085678,
-  "mean_gpu":99.0516505954,
+  "seconds":107.4648281899,
+  "mean_gpu":98.8437264568,
   "used":{
    "2":3,
    "3":2055,
@@ -1202,8 +1446,8 @@
   "batch":1,
   "gpus":16,
   "arm":"adaptive draft length alone, k <= 8",
-  "seconds":106.599778655,
-  "mean_gpu":98.3051765019,
+  "seconds":106.3792182428,
+  "mean_gpu":98.1183128193,
   "used":{
    "2":3,
    "3":2004,
@@ -1218,23 +1462,68 @@
   "batch":1,
   "gpus":16,
   "arm":"adaptive alone, k <= 8, start from the run's average",
-  "seconds":106.3649986101,
-  "mean_gpu":98.3381730304,
+  "seconds":106.3380478276,
+  "mean_gpu":98.0902208031,
   "used":{
-   "3":987,
-   "4":24623,
-   "5":72998,
-   "6":75648,
-   "7":50054,
+   "2":673,
+   "3":725,
+   "4":24457,
+   "5":72963,
+   "6":75636,
+   "7":50048,
    "8":61327
   }
  },
  {
   "batch":1,
   "gpus":16,
+  "arm":"adaptive alone, 1 to 8",
+  "seconds":106.3373475133,
+  "mean_gpu":98.090721485,
+  "used":{
+   "1":581,
+   "2":269,
+   "3":725,
+   "4":24457,
+   "5":72963,
+   "6":75636,
+   "7":50048,
+   "8":61327
+  }
+ },
+ {
+  "batch":1,
+  "gpus":16,
+  "arm":"adaptive alone, plain decoding or 2 to 8",
+  "seconds":103.5355693467,
+  "mean_gpu":95.129699205,
+  "used":{
+   "0":525446,
+   "2":111,
+   "3":3,
+   "4":8077,
+   "5":45189,
+   "6":57044,
+   "7":38739,
+   "8":45650
+  }
+ },
+ {
+  "batch":1,
+  "gpus":16,
+  "arm":"plain decoding always",
+  "seconds":126.6191940731,
+  "mean_gpu":113.8188266708,
+  "used":{
+   "0":1690931
+  }
+ },
+ {
+  "batch":1,
+  "gpus":16,
   "arm":"group-aware scheduling alone (draft 6)",
-  "seconds":105.6971552251,
-  "mean_gpu":102.0725944299,
+  "seconds":104.7291400826,
+  "mean_gpu":101.8179543707,
   "used":{
    "6":293001
   }
@@ -1243,8 +1532,8 @@
   "batch":1,
   "gpus":16,
   "arm":"both independently, k <= 6",
-  "seconds":101.2995165888,
-  "mean_gpu":99.4629212372,
+  "seconds":100.9211286564,
+  "mean_gpu":99.2687821243,
   "used":{
    "2":3,
    "3":2212,
@@ -1257,8 +1546,8 @@
   "batch":1,
   "gpus":16,
   "arm":"both independently, k <= 8",
-  "seconds":100.3930881977,
-  "mean_gpu":98.7107536027,
+  "seconds":100.0502503943,
+  "mean_gpu":98.5139340682,
   "used":{
    "2":3,
    "3":2133,
@@ -1273,11 +1562,12 @@
   "batch":1,
   "gpus":16,
   "arm":"both independently, k <= 8, start from the run's average",
-  "seconds":100.3954058406,
-  "mean_gpu":98.7713814685,
+  "seconds":100.1396078648,
+  "mean_gpu":98.5182027242,
   "used":{
-   "3":1132,
-   "4":26918,
+   "2":660,
+   "3":767,
+   "4":26775,
    "5":71371,
    "6":76002,
    "7":49362,
@@ -1287,9 +1577,26 @@
  {
   "batch":1,
   "gpus":16,
+  "arm":"both independently, plain decoding or 2 to 8",
+  "seconds":97.8087391757,
+  "mean_gpu":95.6557843196,
+  "used":{
+   "0":525930,
+   "2":174,
+   "3":18,
+   "4":10001,
+   "5":45520,
+   "6":56063,
+   "7":38520,
+   "8":45073
+  }
+ },
+ {
+  "batch":1,
+  "gpus":16,
   "arm":"joint draft on S3R placement, k <= 8",
-  "seconds":113.9672513963,
-  "mean_gpu":102.5726391835,
+  "seconds":113.7589443403,
+  "mean_gpu":102.2306939611,
   "used":{
    "2":63,
    "3":9962,
@@ -1304,8 +1611,8 @@
   "batch":1,
   "gpus":16,
   "arm":"GRASS (joint), k <= 6",
-  "seconds":105.0008840675,
-  "mean_gpu":101.7278698524,
+  "seconds":104.1513440735,
+  "mean_gpu":101.0585302681,
   "used":{
    "2":64,
    "3":9816,
@@ -1318,8 +1625,8 @@
   "batch":1,
   "gpus":16,
   "arm":"GRASS (joint), k <= 8",
-  "seconds":108.080303559,
-  "mean_gpu":104.2476600158,
+  "seconds":107.0020082104,
+  "mean_gpu":103.4259193134,
   "used":{
    "3":10063,
    "4":18833,
@@ -1333,8 +1640,8 @@
   "batch":1,
   "gpus":16,
   "arm":"GRASS (joint), steps placement, k <= 8",
-  "seconds":108.459638915,
-  "mean_gpu":104.3458910516,
+  "seconds":107.0260476787,
+  "mean_gpu":103.5065361496,
   "used":{
    "2":32,
    "3":10663,
@@ -1349,8 +1656,8 @@
   "batch":1,
   "gpus":16,
   "arm":"GRASS with true remaining lengths (ceiling), k <= 8",
-  "seconds":100.0539404491,
-  "mean_gpu":97.8610542128,
+  "seconds":100.0049270242,
+  "mean_gpu":97.8373133351,
   "used":{
    "2":446,
    "3":21727,
@@ -1365,8 +1672,8 @@
   "batch":1,
   "gpus":16,
   "arm":"one draft length per GPU (as TurboSpec), k <= 6",
-  "seconds":110.1295286238,
-  "mean_gpu":100.8583649434,
+  "seconds":110.0008683833,
+  "mean_gpu":100.5416922683,
   "used":{
    "3":7200,
    "4":1964,
@@ -1378,8 +1685,8 @@
   "batch":1,
   "gpus":16,
   "arm":"critical-path draft on S3R placement, k <= 6",
-  "seconds":108.2768932855,
-  "mean_gpu":98.8629628701,
+  "seconds":108.1114729764,
+  "mean_gpu":98.6780137745,
   "used":{
    "2":891,
    "3":26249,
@@ -1392,8 +1699,8 @@
   "batch":1,
   "gpus":16,
   "arm":"GRASS (critical path), k <= 6",
-  "seconds":101.5772420895,
-  "mean_gpu":99.6560332245,
+  "seconds":101.1790080119,
+  "mean_gpu":99.2317607649,
   "used":{
    "2":920,
    "3":27332,
@@ -1406,8 +1713,8 @@
   "batch":1,
   "gpus":16,
   "arm":"GRASS (critical path), k <= 8",
-  "seconds":100.7079986737,
-  "mean_gpu":98.9519644902,
+  "seconds":100.3097645961,
+  "mean_gpu":98.5364991304,
   "used":{
    "2":956,
    "3":26950,
@@ -1423,7 +1730,7 @@
   "gpus":16,
   "arm":"GRASS (critical path), true lengths, k <= 8",
   "seconds":99.0192924793,
-  "mean_gpu":97.5505257078,
+  "mean_gpu":97.4433088408,
   "used":{
    "2":1052,
    "3":49922,
@@ -1438,8 +1745,8 @@
   "batch":1,
   "gpus":32,
   "arm":"S3R (dealt in turn, draft 6)",
-  "seconds":96.8966033076,
-  "mean_gpu":87.5160703921,
+  "seconds":96.8047031359,
+  "mean_gpu":87.204950019,
   "used":{
    "6":293001
   }
@@ -1448,8 +1755,8 @@
   "batch":1,
   "gpus":32,
   "arm":"schedule 12:4 (the earlier shortcut)",
-  "seconds":94.9178042459,
-  "mean_gpu":86.131936919,
+  "seconds":94.7707639711,
+  "mean_gpu":85.9063985808,
   "used":{
    "4":343892,
    "6":29415
@@ -1459,8 +1766,8 @@
   "batch":1,
   "gpus":32,
   "arm":"adaptive draft length, each answer for itself",
-  "seconds":92.9008199793,
-  "mean_gpu":84.771293833,
+  "seconds":92.7476530264,
+  "mean_gpu":84.5497761273,
   "used":{
    "2":1411,
    "3":67693,
@@ -1473,8 +1780,8 @@
   "batch":1,
   "gpus":32,
   "arm":"adaptive draft length alone, k <= 6",
-  "seconds":92.7584897253,
-  "mean_gpu":84.872816208,
+  "seconds":92.6543361973,
+  "mean_gpu":84.6367476419,
   "used":{
    "2":13,
    "3":8424,
@@ -1487,8 +1794,8 @@
   "batch":1,
   "gpus":32,
   "arm":"adaptive draft length alone, k <= 8",
-  "seconds":92.4224977573,
-  "mean_gpu":84.6471406865,
+  "seconds":92.3183442293,
+  "mean_gpu":84.4235169352,
   "used":{
    "2":13,
    "3":8350,
@@ -1503,24 +1810,68 @@
   "batch":1,
   "gpus":32,
   "arm":"adaptive alone, k <= 8, start from the run's average",
-  "seconds":92.2856398922,
-  "mean_gpu":84.666157861,
+  "seconds":92.1387479376,
+  "mean_gpu":84.3698121257,
   "used":{
-   "2":1,
-   "3":6752,
-   "4":67782,
-   "5":97189,
-   "6":66097,
-   "7":29982,
+   "2":1691,
+   "3":6473,
+   "4":67274,
+   "5":96965,
+   "6":66031,
+   "7":29965,
    "8":38427
   }
  },
  {
   "batch":1,
   "gpus":32,
+  "arm":"adaptive alone, 1 to 8",
+  "seconds":92.1552886119,
+  "mean_gpu":84.3719441385,
+  "used":{
+   "1":1160,
+   "2":887,
+   "3":6473,
+   "4":67274,
+   "5":96965,
+   "6":66031,
+   "7":29965,
+   "8":38427
+  }
+ },
+ {
+  "batch":1,
+  "gpus":32,
+  "arm":"adaptive alone, plain decoding or 2 to 8",
+  "seconds":86.7043466119,
+  "mean_gpu":79.6569643784,
+  "used":{
+   "0":1181134,
+   "2":1204,
+   "3":168,
+   "4":3283,
+   "5":21027,
+   "6":24314,
+   "7":13325,
+   "8":19922
+  }
+ },
+ {
+  "batch":1,
+  "gpus":32,
+  "arm":"plain decoding always",
+  "seconds":92.010171184,
+  "mean_gpu":82.0042869019,
+  "used":{
+   "0":1690931
+  }
+ },
+ {
+  "batch":1,
+  "gpus":32,
   "arm":"group-aware scheduling alone (draft 6)",
-  "seconds":93.4303409072,
-  "mean_gpu":87.3460550744,
+  "seconds":92.7484192914,
+  "mean_gpu":87.0429759663,
   "used":{
    "6":293001
   }
@@ -1530,7 +1881,7 @@
   "gpus":32,
   "arm":"both independently, k <= 6",
   "seconds":88.3423050203,
-  "mean_gpu":84.7937399979,
+  "mean_gpu":84.5459924516,
   "used":{
    "2":13,
    "3":9633,
@@ -1543,8 +1894,8 @@
   "batch":1,
   "gpus":32,
   "arm":"both independently, k <= 8",
-  "seconds":87.8538661389,
-  "mean_gpu":84.5470142192,
+  "seconds":87.7795845677,
+  "mean_gpu":84.3231990092,
   "used":{
    "2":13,
    "3":9422,
@@ -1560,23 +1911,40 @@
   "gpus":32,
   "arm":"both independently, k <= 8, start from the run's average",
   "seconds":87.8824095423,
-  "mean_gpu":84.5928745969,
+  "mean_gpu":84.2972548838,
   "used":{
-   "2":4,
-   "3":7906,
-   "4":67889,
-   "5":96876,
-   "6":65961,
-   "7":29686,
+   "2":1725,
+   "3":7475,
+   "4":67340,
+   "5":96771,
+   "6":65882,
+   "7":29685,
    "8":38295
   }
  },
  {
   "batch":1,
   "gpus":32,
+  "arm":"both independently, plain decoding or 2 to 8",
+  "seconds":82.7993175943,
+  "mean_gpu":79.7453416393,
+  "used":{
+   "0":1182287,
+   "2":828,
+   "3":309,
+   "4":2285,
+   "5":20536,
+   "6":23993,
+   "7":13022,
+   "8":20874
+  }
+ },
+ {
+  "batch":1,
+  "gpus":32,
   "arm":"joint draft on S3R placement, k <= 8",
-  "seconds":95.6255691942,
-  "mean_gpu":87.0773490992,
+  "seconds":95.5275423443,
+  "mean_gpu":86.7689091477,
   "used":{
    "2":94,
    "3":12004,
@@ -1591,8 +1959,8 @@
   "batch":1,
   "gpus":32,
   "arm":"GRASS (joint), k <= 6",
-  "seconds":92.5119103422,
-  "mean_gpu":86.2672904319,
+  "seconds":91.2681946845,
+  "mean_gpu":85.8167881316,
   "used":{
    "2":64,
    "3":13058,
@@ -1605,8 +1973,8 @@
   "batch":1,
   "gpus":32,
   "arm":"GRASS (joint), k <= 8",
-  "seconds":95.6322878363,
-  "mean_gpu":88.5100338733,
+  "seconds":94.2721652943,
+  "mean_gpu":87.9883089399,
   "used":{
    "2":32,
    "3":12620,
@@ -1621,8 +1989,8 @@
   "batch":1,
   "gpus":32,
   "arm":"GRASS (joint), steps placement, k <= 8",
-  "seconds":96.2163428213,
-  "mean_gpu":88.9633292544,
+  "seconds":95.1441741509,
+  "mean_gpu":88.2283193391,
   "used":{
    "2":64,
    "3":13408,
@@ -1638,7 +2006,7 @@
   "gpus":32,
   "arm":"GRASS with true remaining lengths (ceiling), k <= 8",
   "seconds":88.0438571581,
-  "mean_gpu":84.4411483297,
+  "mean_gpu":84.3929007395,
   "used":{
    "2":382,
    "3":31196,
@@ -1653,8 +2021,8 @@
   "batch":1,
   "gpus":32,
   "arm":"one draft length per GPU (as TurboSpec), k <= 6",
-  "seconds":94.9662348492,
-  "mean_gpu":86.3734393129,
+  "seconds":94.8743346775,
+  "mean_gpu":86.01694323,
   "used":{
    "3":829,
    "4":26476,
@@ -1666,8 +2034,8 @@
   "batch":1,
   "gpus":32,
   "arm":"critical-path draft on S3R placement, k <= 6",
-  "seconds":92.6247842525,
-  "mean_gpu":84.4932869206,
+  "seconds":92.5083773683,
+  "mean_gpu":84.300870936,
   "used":{
    "2":1109,
    "3":39586,
@@ -1680,8 +2048,8 @@
   "batch":1,
   "gpus":32,
   "arm":"GRASS (critical path), k <= 6",
-  "seconds":88.4122054893,
-  "mean_gpu":84.59739972,
+  "seconds":88.2712918926,
+  "mean_gpu":84.3412279912,
   "used":{
    "2":1021,
    "3":30592,
@@ -1694,8 +2062,8 @@
   "batch":1,
   "gpus":32,
   "arm":"GRASS (critical path), k <= 8",
-  "seconds":88.0452649654,
-  "mean_gpu":84.3366334253,
+  "seconds":87.7318032822,
+  "mean_gpu":84.0988417309,
   "used":{
    "2":1008,
    "3":30266,
@@ -1710,8 +2078,8 @@
   "batch":1,
   "gpus":32,
   "arm":"GRASS (critical path), true lengths, k <= 8",
-  "seconds":87.1607939701,
-  "mean_gpu":83.999109175,
+  "seconds":87.1208978669,
+  "mean_gpu":83.8426874243,
   "used":{
    "2":1181,
    "3":52513,
@@ -1726,8 +2094,8 @@
   "batch":2,
   "gpus":8,
   "arm":"S3R (dealt in turn, draft 6)",
-  "seconds":135.387353945,
-  "mean_gpu":132.9034690742,
+  "seconds":134.652152571,
+  "mean_gpu":132.3620238956,
   "used":{
    "6":300219
   }
@@ -1736,8 +2104,8 @@
   "batch":2,
   "gpus":8,
   "arm":"schedule 12:4 (the earlier shortcut)",
-  "seconds":135.3604490105,
-  "mean_gpu":132.9346045267,
+  "seconds":134.649754349,
+  "mean_gpu":132.4153685563,
   "used":{
    "4":4565,
    "6":296663
@@ -1747,8 +2115,8 @@
   "batch":2,
   "gpus":8,
   "arm":"adaptive draft length, each answer for itself",
-  "seconds":134.2908756276,
-  "mean_gpu":131.8574692388,
+  "seconds":133.7639813096,
+  "mean_gpu":131.5924904102,
   "used":{
    "2":1723,
    "3":86094,
@@ -1761,8 +2129,8 @@
   "batch":2,
   "gpus":8,
   "arm":"adaptive draft length alone, k <= 6",
-  "seconds":132.2953992347,
-  "mean_gpu":130.2000530461,
+  "seconds":131.7133648136,
+  "mean_gpu":129.7811414299,
   "used":{
    "2":39,
    "3":1919,
@@ -1775,8 +2143,8 @@
   "batch":2,
   "gpus":8,
   "arm":"adaptive draft length alone, k <= 8",
-  "seconds":130.3572551545,
-  "mean_gpu":128.1330148061,
+  "seconds":129.9222610082,
+  "mean_gpu":127.8381684218,
   "used":{
    "2":39,
    "3":1833,
@@ -1791,14 +2159,14 @@
   "batch":2,
   "gpus":8,
   "arm":"adaptive alone, k <= 8, start from the run's average",
-  "seconds":130.4405771681,
-  "mean_gpu":128.146078989,
+  "seconds":129.9212745679,
+  "mean_gpu":127.8198969272,
   "used":{
-   "2":9,
-   "3":646,
-   "4":8141,
-   "5":45048,
-   "6":69769,
+   "2":496,
+   "3":360,
+   "4":8098,
+   "5":45029,
+   "6":69757,
    "7":59954,
    "8":96347
   }
@@ -1806,9 +2174,52 @@
  {
   "batch":2,
   "gpus":8,
+  "arm":"adaptive alone, 1 to 8",
+  "seconds":129.9196530722,
+  "mean_gpu":127.8048164993,
+  "used":{
+   "1":569,
+   "2":94,
+   "3":360,
+   "4":8098,
+   "5":45029,
+   "6":69757,
+   "7":59954,
+   "8":96347
+  }
+ },
+ {
+  "batch":2,
+  "gpus":8,
+  "arm":"adaptive alone, plain decoding or 2 to 8",
+  "seconds":127.5485631775,
+  "mean_gpu":125.6277599142,
+  "used":{
+   "0":288030,
+   "3":1,
+   "4":5068,
+   "5":35903,
+   "6":59304,
+   "7":52254,
+   "8":82186
+  }
+ },
+ {
+  "batch":2,
+  "gpus":8,
+  "arm":"plain decoding always",
+  "seconds":188.4892978133,
+  "mean_gpu":182.5557139906,
+  "used":{
+   "0":1701261
+  }
+ },
+ {
+  "batch":2,
+  "gpus":8,
   "arm":"group-aware scheduling alone (draft 6)",
-  "seconds":135.387353945,
-  "mean_gpu":132.9034690742,
+  "seconds":134.652152571,
+  "mean_gpu":132.3620238956,
   "used":{
    "6":300219
   }
@@ -1817,8 +2228,8 @@
   "batch":2,
   "gpus":8,
   "arm":"both independently, k <= 6",
-  "seconds":132.2953992347,
-  "mean_gpu":130.2000530461,
+  "seconds":131.7133648136,
+  "mean_gpu":129.7811414299,
   "used":{
    "2":39,
    "3":1919,
@@ -1831,8 +2242,8 @@
   "batch":2,
   "gpus":8,
   "arm":"both independently, k <= 8",
-  "seconds":130.3572551545,
-  "mean_gpu":128.1330148061,
+  "seconds":129.9222610082,
+  "mean_gpu":127.8381684218,
   "used":{
    "2":39,
    "3":1833,
@@ -1847,14 +2258,14 @@
   "batch":2,
   "gpus":8,
   "arm":"both independently, k <= 8, start from the run's average",
-  "seconds":130.4405771681,
-  "mean_gpu":128.146078989,
+  "seconds":129.9212745679,
+  "mean_gpu":127.8198969272,
   "used":{
-   "2":9,
-   "3":646,
-   "4":8141,
-   "5":45048,
-   "6":69769,
+   "2":496,
+   "3":360,
+   "4":8098,
+   "5":45029,
+   "6":69757,
    "7":59954,
    "8":96347
   }
@@ -1862,9 +2273,25 @@
  {
   "batch":2,
   "gpus":8,
+  "arm":"both independently, plain decoding or 2 to 8",
+  "seconds":127.5485631775,
+  "mean_gpu":125.6277599142,
+  "used":{
+   "0":288030,
+   "3":1,
+   "4":5068,
+   "5":35903,
+   "6":59304,
+   "7":52254,
+   "8":82186
+  }
+ },
+ {
+  "batch":2,
+  "gpus":8,
   "arm":"joint draft on S3R placement, k <= 8",
-  "seconds":131.055870736,
-  "mean_gpu":128.6690728636,
+  "seconds":130.7801702207,
+  "mean_gpu":128.4875700244,
   "used":{
    "2":63,
    "3":4663,
@@ -1879,8 +2306,8 @@
   "batch":2,
   "gpus":8,
   "arm":"GRASS (joint), k <= 6",
-  "seconds":130.6390608659,
-  "mean_gpu":128.3142156811,
+  "seconds":130.4123737756,
+  "mean_gpu":128.2437588827,
   "used":{
    "2":222,
    "3":7877,
@@ -1893,8 +2320,8 @@
   "batch":2,
   "gpus":8,
   "arm":"GRASS (joint), k <= 8",
-  "seconds":131.055870736,
-  "mean_gpu":128.6690728636,
+  "seconds":130.7801702207,
+  "mean_gpu":128.4875700244,
   "used":{
    "2":63,
    "3":4663,
@@ -1909,8 +2336,8 @@
   "batch":2,
   "gpus":8,
   "arm":"GRASS (joint), steps placement, k <= 8",
-  "seconds":131.055870736,
-  "mean_gpu":128.6690728636,
+  "seconds":130.7801702207,
+  "mean_gpu":128.4875700244,
   "used":{
    "2":63,
    "3":4663,
@@ -1925,8 +2352,8 @@
   "batch":2,
   "gpus":8,
   "arm":"GRASS with true remaining lengths (ceiling), k <= 8",
-  "seconds":127.7201487148,
-  "mean_gpu":125.8637511731,
+  "seconds":127.6956420023,
+  "mean_gpu":125.854561156,
   "used":{
    "2":541,
    "3":10881,
@@ -1941,8 +2368,8 @@
   "batch":2,
   "gpus":8,
   "arm":"one draft length per GPU (as TurboSpec), k <= 6",
-  "seconds":134.4692657454,
-  "mean_gpu":132.4444005217,
+  "seconds":133.5135039592,
+  "mean_gpu":131.747490886,
   "used":{
    "3":7434,
    "4":869,
@@ -1954,8 +2381,8 @@
   "batch":2,
   "gpus":8,
   "arm":"critical-path draft on S3R placement, k <= 6",
-  "seconds":130.7988894108,
-  "mean_gpu":128.3222796112,
+  "seconds":130.5048088612,
+  "mean_gpu":128.2479936391,
   "used":{
    "2":1528,
    "3":46632,
@@ -1968,8 +2395,8 @@
   "batch":2,
   "gpus":8,
   "arm":"GRASS (critical path), k <= 6",
-  "seconds":130.7988894108,
-  "mean_gpu":128.3222796112,
+  "seconds":130.5048088612,
+  "mean_gpu":128.2479936391,
   "used":{
    "2":1528,
    "3":46632,
@@ -1982,8 +2409,8 @@
   "batch":2,
   "gpus":8,
   "arm":"GRASS (critical path), k <= 8",
-  "seconds":129.3714029736,
-  "mean_gpu":126.7944497542,
+  "seconds":129.2121093426,
+  "mean_gpu":126.7255246254,
   "used":{
    "2":1532,
    "3":46940,
@@ -1999,7 +2426,7 @@
   "gpus":8,
   "arm":"GRASS (critical path), true lengths, k <= 8",
   "seconds":127.8571870151,
-  "mean_gpu":125.6684570898,
+  "mean_gpu":125.661564577,
   "used":{
    "2":1512,
    "3":56595,
@@ -2014,8 +2441,8 @@
   "batch":2,
   "gpus":16,
   "arm":"S3R (dealt in turn, draft 6)",
-  "seconds":113.7145845159,
-  "mean_gpu":103.2822600364,
+  "seconds":112.9793831419,
+  "mean_gpu":102.9648215265,
   "used":{
    "6":300219
   }
@@ -2024,8 +2451,8 @@
   "batch":2,
   "gpus":16,
   "arm":"schedule 12:4 (the earlier shortcut)",
-  "seconds":113.568034542,
-  "mean_gpu":103.6521336285,
+  "seconds":112.8389598461,
+  "mean_gpu":103.364179757,
   "used":{
    "4":114217,
    "6":211923
@@ -2035,8 +2462,8 @@
   "batch":2,
   "gpus":16,
   "arm":"adaptive draft length, each answer for itself",
-  "seconds":109.2303614916,
-  "mean_gpu":101.0399610722,
+  "seconds":108.7953673453,
+  "mean_gpu":100.89253788,
   "used":{
    "2":1723,
    "3":86094,
@@ -2049,8 +2476,8 @@
   "batch":2,
   "gpus":16,
   "arm":"adaptive draft length alone, k <= 6",
-  "seconds":108.8363266494,
-  "mean_gpu":100.707361019,
+  "seconds":108.291052297,
+  "mean_gpu":100.4864176894,
   "used":{
    "2":12,
    "3":2583,
@@ -2063,8 +2490,8 @@
   "batch":2,
   "gpus":16,
   "arm":"adaptive draft length alone, k <= 8",
-  "seconds":107.8528827747,
-  "mean_gpu":100.0338535,
+  "seconds":107.4423953409,
+  "mean_gpu":99.8489044043,
   "used":{
    "2":12,
    "3":2544,
@@ -2079,14 +2506,14 @@
   "batch":2,
   "gpus":16,
   "arm":"adaptive alone, k <= 8, start from the run's average",
-  "seconds":107.8646160073,
-  "mean_gpu":100.0813448617,
+  "seconds":107.3239999908,
+  "mean_gpu":99.8510899856,
   "used":{
-   "2":1,
-   "3":1688,
-   "4":32531,
-   "5":89298,
-   "6":78572,
+   "2":663,
+   "3":1348,
+   "4":32419,
+   "5":89279,
+   "6":78557,
    "7":45483,
    "8":51704
   }
@@ -2094,9 +2521,53 @@
  {
   "batch":2,
   "gpus":16,
+  "arm":"adaptive alone, 1 to 8",
+  "seconds":107.3234479867,
+  "mean_gpu":99.8505704696,
+  "used":{
+   "1":699,
+   "2":176,
+   "3":1348,
+   "4":32419,
+   "5":89279,
+   "6":78557,
+   "7":45483,
+   "8":51704
+  }
+ },
+ {
+  "batch":2,
+  "gpus":16,
+  "arm":"adaptive alone, plain decoding or 2 to 8",
+  "seconds":103.4162557936,
+  "mean_gpu":97.1061302203,
+  "used":{
+   "0":574387,
+   "2":53,
+   "3":55,
+   "4":10888,
+   "5":54069,
+   "6":56954,
+   "7":35545,
+   "8":38202
+  }
+ },
+ {
+  "batch":2,
+  "gpus":16,
+  "arm":"plain decoding always",
+  "seconds":127.5502284324,
+  "mean_gpu":116.3727305618,
+  "used":{
+   "0":1701261
+  }
+ },
+ {
+  "batch":2,
+  "gpus":16,
   "arm":"group-aware scheduling alone (draft 6)",
-  "seconds":109.5542759047,
-  "mean_gpu":103.8275343888,
+  "seconds":108.8190745307,
+  "mean_gpu":103.48214291,
   "used":{
    "6":300219
   }
@@ -2105,8 +2576,8 @@
   "batch":2,
   "gpus":16,
   "arm":"both independently, k <= 6",
-  "seconds":105.3196546162,
-  "mean_gpu":101.0523761316,
+  "seconds":105.1113475602,
+  "mean_gpu":100.8528761755,
   "used":{
    "2":12,
    "3":2952,
@@ -2119,8 +2590,8 @@
   "batch":2,
   "gpus":16,
   "arm":"both independently, k <= 8",
-  "seconds":104.7211505721,
-  "mean_gpu":100.4172753231,
+  "seconds":104.4760834474,
+  "mean_gpu":100.2193070365,
   "used":{
    "2":12,
    "3":2930,
@@ -2135,16 +2606,33 @@
   "batch":2,
   "gpus":16,
   "arm":"both independently, k <= 8, start from the run's average",
-  "seconds":104.6220526142,
-  "mean_gpu":100.4614499598,
+  "seconds":104.3390216875,
+  "mean_gpu":100.2288977466,
   "used":{
-   "2":1,
-   "3":1983,
-   "4":34277,
-   "5":88253,
-   "6":78542,
-   "7":44893,
+   "2":656,
+   "3":1646,
+   "4":34170,
+   "5":88229,
+   "6":78530,
+   "7":44891,
    "8":51713
+  }
+ },
+ {
+  "batch":2,
+  "gpus":16,
+  "arm":"both independently, plain decoding or 2 to 8",
+  "seconds":99.8845604991,
+  "mean_gpu":97.1785433569,
+  "used":{
+   "0":563287,
+   "2":50,
+   "3":65,
+   "4":11706,
+   "5":54801,
+   "6":57924,
+   "7":35356,
+   "8":37967
   }
  },
  {
@@ -2152,7 +2640,7 @@
   "gpus":16,
   "arm":"joint draft on S3R placement, k <= 8",
   "seconds":109.203589918,
-  "mean_gpu":102.3473304197,
+  "mean_gpu":102.136342942,
   "used":{
    "2":95,
    "3":9113,
@@ -2167,8 +2655,8 @@
   "batch":2,
   "gpus":16,
   "arm":"GRASS (joint), k <= 6",
-  "seconds":105.2888096444,
-  "mean_gpu":101.2281443969,
+  "seconds":105.0866292666,
+  "mean_gpu":101.0768920309,
   "used":{
    "2":95,
    "3":11810,
@@ -2181,8 +2669,8 @@
   "batch":2,
   "gpus":16,
   "arm":"GRASS (joint), k <= 8",
-  "seconds":106.2426038116,
-  "mean_gpu":102.8196711722,
+  "seconds":105.6032848768,
+  "mean_gpu":102.6389341677,
   "used":{
    "2":96,
    "3":10017,
@@ -2197,8 +2685,8 @@
   "batch":2,
   "gpus":16,
   "arm":"GRASS (joint), steps placement, k <= 8",
-  "seconds":106.3256446678,
-  "mean_gpu":102.760887491,
+  "seconds":106.2888845991,
+  "mean_gpu":102.5587071131,
   "used":{
    "2":191,
    "3":11989,
@@ -2213,8 +2701,8 @@
   "batch":2,
   "gpus":16,
   "arm":"GRASS with true remaining lengths (ceiling), k <= 8",
-  "seconds":103.1981838129,
-  "mean_gpu":99.6795560358,
+  "seconds":103.1736771004,
+  "mean_gpu":99.6780243663,
   "used":{
    "2":700,
    "3":20597,
@@ -2229,8 +2717,8 @@
   "batch":2,
   "gpus":16,
   "arm":"one draft length per GPU (as TurboSpec), k <= 6",
-  "seconds":112.2151518163,
-  "mean_gpu":102.4853225755,
+  "seconds":111.1981232489,
+  "mean_gpu":102.0867055806,
   "used":{
    "3":4350,
    "4":3686,
@@ -2242,8 +2730,8 @@
   "batch":2,
   "gpus":16,
   "arm":"critical-path draft on S3R placement, k <= 6",
-  "seconds":106.7917477054,
-  "mean_gpu":100.0283617854,
+  "seconds":106.669214143,
+  "mean_gpu":99.9295691008,
   "used":{
    "2":1515,
    "3":49422,
@@ -2256,8 +2744,8 @@
   "batch":2,
   "gpus":16,
   "arm":"GRASS (critical path), k <= 6",
-  "seconds":103.8516386177,
-  "mean_gpu":100.704525361,
+  "seconds":103.8393852615,
+  "mean_gpu":100.5528900776,
   "used":{
    "2":1520,
    "3":49534,
@@ -2270,8 +2758,8 @@
   "batch":2,
   "gpus":16,
   "arm":"GRASS (critical path), k <= 8",
-  "seconds":103.0842943255,
-  "mean_gpu":100.1456001944,
+  "seconds":103.0597876131,
+  "mean_gpu":100.016939954,
   "used":{
    "2":1547,
    "3":49553,
@@ -2287,7 +2775,7 @@
   "gpus":16,
   "arm":"GRASS (critical path), true lengths, k <= 8",
   "seconds":102.4920524681,
-  "mean_gpu":99.25399733,
+  "mean_gpu":99.201920566,
   "used":{
    "2":1505,
    "3":60972,
@@ -2302,8 +2790,8 @@
   "batch":2,
   "gpus":32,
   "arm":"S3R (dealt in turn, draft 6)",
-  "seconds":100.996785619,
-  "mean_gpu":88.0427880494,
+  "seconds":100.261584245,
+  "mean_gpu":87.8023159333,
   "used":{
    "6":300219
   }
@@ -2312,8 +2800,8 @@
   "batch":2,
   "gpus":32,
   "arm":"schedule 12:4 (the earlier shortcut)",
-  "seconds":97.4838833754,
-  "mean_gpu":86.593771943,
+  "seconds":97.0060024823,
+  "mean_gpu":86.4371587336,
   "used":{
    "4":357099,
    "6":24573
@@ -2323,8 +2811,8 @@
   "batch":2,
   "gpus":32,
   "arm":"adaptive draft length, each answer for itself",
-  "seconds":95.0714729363,
-  "mean_gpu":85.4437689303,
+  "seconds":94.63647879,
+  "mean_gpu":85.3147257724,
   "used":{
    "2":1723,
    "3":86094,
@@ -2337,8 +2825,8 @@
   "batch":2,
   "gpus":32,
   "arm":"adaptive draft length alone, k <= 6",
-  "seconds":94.953139079,
-  "mean_gpu":85.4462029757,
+  "seconds":94.530398289,
+  "mean_gpu":85.3012687465,
   "used":{
    "2":2,
    "3":10426,
@@ -2351,8 +2839,8 @@
   "batch":2,
   "gpus":32,
   "arm":"adaptive draft length alone, k <= 8",
-  "seconds":94.5828003526,
-  "mean_gpu":85.2559018523,
+  "seconds":94.1478062064,
+  "mean_gpu":85.1176686773,
   "used":{
    "2":2,
    "3":10273,
@@ -2367,23 +2855,68 @@
   "batch":2,
   "gpus":32,
   "arm":"adaptive alone, k <= 8, start from the run's average",
-  "seconds":94.6517409647,
-  "mean_gpu":85.262136587,
+  "seconds":94.0574826967,
+  "mean_gpu":85.0933376942,
   "used":{
-   "3":9021,
-   "4":85194,
-   "5":108926,
-   "6":60116,
-   "7":26853,
-   "8":30867
+   "2":997,
+   "3":8711,
+   "4":84886,
+   "5":108894,
+   "6":60092,
+   "7":26849,
+   "8":30860
+  }
+ },
+ {
+  "batch":2,
+  "gpus":32,
+  "arm":"adaptive alone, 1 to 8",
+  "seconds":94.065492132,
+  "mean_gpu":85.0880720432,
+  "used":{
+   "1":784,
+   "2":443,
+   "3":8711,
+   "4":84886,
+   "5":108894,
+   "6":60092,
+   "7":26849,
+   "8":30860
+  }
+ },
+ {
+  "batch":2,
+  "gpus":32,
+  "arm":"adaptive alone, plain decoding or 2 to 8",
+  "seconds":87.7409879545,
+  "mean_gpu":80.6010923171,
+  "used":{
+   "0":1201424,
+   "2":525,
+   "3":8,
+   "4":5761,
+   "5":25220,
+   "6":24825,
+   "7":12852,
+   "8":16223
+  }
+ },
+ {
+  "batch":2,
+  "gpus":32,
+  "arm":"plain decoding always",
+  "seconds":94.6573230108,
+  "mean_gpu":83.2812388474,
+  "used":{
+   "0":1701261
   }
  },
  {
   "batch":2,
   "gpus":32,
   "arm":"group-aware scheduling alone (draft 6)",
-  "seconds":97.2837989156,
-  "mean_gpu":89.0996400245,
+  "seconds":95.8624095925,
+  "mean_gpu":88.732996631,
   "used":{
    "6":300219
   }
@@ -2392,8 +2925,8 @@
   "batch":2,
   "gpus":32,
   "arm":"both independently, k <= 6",
-  "seconds":90.8090451419,
-  "mean_gpu":86.1687091404,
+  "seconds":89.6817363684,
+  "mean_gpu":85.8909025795,
   "used":{
    "2":1,
    "3":12216,
@@ -2406,8 +2939,8 @@
   "batch":2,
   "gpus":32,
   "arm":"both independently, k <= 8",
-  "seconds":90.3816684432,
-  "mean_gpu":85.9906951621,
+  "seconds":89.2666130259,
+  "mean_gpu":85.7260992509,
   "used":{
    "2":1,
    "3":12090,
@@ -2422,23 +2955,41 @@
   "batch":2,
   "gpus":32,
   "arm":"both independently, k <= 8, start from the run's average",
-  "seconds":90.4452571596,
-  "mean_gpu":86.0262217282,
+  "seconds":89.1163453687,
+  "mean_gpu":85.6955375623,
   "used":{
-   "3":10506,
-   "4":87295,
-   "5":108145,
-   "6":59155,
-   "7":26518,
+   "2":1976,
+   "3":9840,
+   "4":86752,
+   "5":107995,
+   "6":59139,
+   "7":26514,
    "8":30422
   }
  },
  {
   "batch":2,
   "gpus":32,
+  "arm":"both independently, plain decoding or 2 to 8",
+  "seconds":84.6187673036,
+  "mean_gpu":81.0178405631,
+  "used":{
+   "0":1209639,
+   "2":448,
+   "3":85,
+   "4":3726,
+   "5":26077,
+   "6":24207,
+   "7":12897,
+   "8":15645
+  }
+ },
+ {
+  "batch":2,
+  "gpus":32,
   "arm":"joint draft on S3R placement, k <= 8",
-  "seconds":95.1843873536,
-  "mean_gpu":88.3762315351,
+  "seconds":94.9822069758,
+  "mean_gpu":88.14877861,
   "used":{
    "2":222,
    "3":10926,
@@ -2453,8 +3004,8 @@
   "batch":2,
   "gpus":32,
   "arm":"GRASS (joint), k <= 6",
-  "seconds":90.0118578725,
-  "mean_gpu":86.8195290059,
+  "seconds":89.4727101983,
+  "mean_gpu":86.5909273287,
   "used":{
    "2":223,
    "3":19512,
@@ -2467,8 +3018,8 @@
   "batch":2,
   "gpus":32,
   "arm":"GRASS (joint), k <= 8",
-  "seconds":92.5204178796,
-  "mean_gpu":88.7890519244,
+  "seconds":92.2140839737,
+  "mean_gpu":88.4997578421,
   "used":{
    "2":191,
    "3":17834,
@@ -2483,8 +3034,8 @@
   "batch":2,
   "gpus":32,
   "arm":"GRASS (joint), steps placement, k <= 8",
-  "seconds":93.9181207983,
-  "mean_gpu":88.7474269029,
+  "seconds":93.691433708,
+  "mean_gpu":88.4520061425,
   "used":{
    "2":160,
    "3":20647,
@@ -2499,8 +3050,8 @@
   "batch":2,
   "gpus":32,
   "arm":"GRASS with true remaining lengths (ceiling), k <= 8",
-  "seconds":89.5615031155,
-  "mean_gpu":85.9336611816,
+  "seconds":89.4144628407,
+  "mean_gpu":85.8934548564,
   "used":{
    "2":761,
    "3":34424,
@@ -2515,8 +3066,8 @@
   "batch":2,
   "gpus":32,
   "arm":"one draft length per GPU (as TurboSpec), k <= 6",
-  "seconds":98.1231318251,
-  "mean_gpu":86.767284992,
+  "seconds":97.1918767514,
+  "mean_gpu":86.4984769896,
   "used":{
    "3":879,
    "4":55077,
@@ -2528,8 +3079,8 @@
   "batch":2,
   "gpus":32,
   "arm":"critical-path draft on S3R placement, k <= 6",
-  "seconds":94.0754374788,
-  "mean_gpu":85.2493671509,
+  "seconds":93.7874836073,
+  "mean_gpu":85.1298969276,
   "used":{
    "2":1581,
    "3":54837,
@@ -2542,8 +3093,8 @@
   "batch":2,
   "gpus":32,
   "arm":"GRASS (critical path), k <= 6",
-  "seconds":89.8205465357,
-  "mean_gpu":85.9008962407,
+  "seconds":88.9321782087,
+  "mean_gpu":85.6782297829,
   "used":{
    "2":1564,
    "3":55194,
@@ -2556,8 +3107,8 @@
   "batch":2,
   "gpus":32,
   "arm":"GRASS (critical path), k <= 8",
-  "seconds":89.4678318567,
-  "mean_gpu":85.7684106548,
+  "seconds":88.5794635297,
+  "mean_gpu":85.5455527383,
   "used":{
    "2":1545,
    "3":55479,
@@ -2572,8 +3123,8 @@
   "batch":2,
   "gpus":32,
   "arm":"GRASS (critical path), true lengths, k <= 8",
-  "seconds":89.4215477373,
-  "mean_gpu":85.4347598945,
+  "seconds":88.5331794103,
+  "mean_gpu":85.2580435225,
   "used":{
    "2":1518,
    "3":67334,
@@ -2588,8 +3139,8 @@
   "batch":3,
   "gpus":8,
   "arm":"S3R (dealt in turn, draft 6)",
-  "seconds":120.8927719162,
-  "mean_gpu":118.419708817,
+  "seconds":120.6048180447,
+  "mean_gpu":118.3033019327,
   "used":{
    "6":262299
   }
@@ -2598,8 +3149,8 @@
   "batch":3,
   "gpus":8,
   "arm":"schedule 12:4 (the earlier shortcut)",
-  "seconds":120.8853848474,
-  "mean_gpu":118.5179737084,
+  "seconds":120.6464444009,
+  "mean_gpu":118.4299027105,
   "used":{
    "4":11168,
    "6":253623
@@ -2609,8 +3160,8 @@
   "batch":3,
   "gpus":8,
   "arm":"adaptive draft length, each answer for itself",
-  "seconds":120.8675607882,
-  "mean_gpu":118.7927077936,
+  "seconds":120.5673535605,
+  "mean_gpu":118.7138268129,
   "used":{
    "2":843,
    "3":56713,
@@ -2623,8 +3174,8 @@
   "batch":3,
   "gpus":8,
   "arm":"adaptive draft length alone, k <= 6",
-  "seconds":120.1903105522,
-  "mean_gpu":117.64676724,
+  "seconds":119.8901033245,
+  "mean_gpu":117.5050878086,
   "used":{
    "2":69,
    "3":1302,
@@ -2637,8 +3188,8 @@
   "batch":3,
   "gpus":8,
   "arm":"adaptive draft length alone, k <= 8",
-  "seconds":117.8705231624,
-  "mean_gpu":116.0111141503,
+  "seconds":117.8079566992,
+  "mean_gpu":115.91461897,
   "used":{
    "2":69,
    "3":1277,
@@ -2653,13 +3204,14 @@
   "batch":3,
   "gpus":8,
   "arm":"adaptive alone, k <= 8, start from the run's average",
-  "seconds":117.9381966584,
-  "mean_gpu":116.112083905,
+  "seconds":117.8341341083,
+  "mean_gpu":116.0059220012,
   "used":{
-   "3":193,
-   "4":4628,
-   "5":32622,
-   "6":56872,
+   "2":191,
+   "3":121,
+   "4":4606,
+   "5":32596,
+   "6":56865,
    "7":56676,
    "8":89738
   }
@@ -2667,9 +3219,52 @@
  {
   "batch":3,
   "gpus":8,
+  "arm":"adaptive alone, 1 to 8",
+  "seconds":117.8341341083,
+  "mean_gpu":116.0016115843,
+  "used":{
+   "1":147,
+   "2":87,
+   "3":121,
+   "4":4606,
+   "5":32596,
+   "6":56865,
+   "7":56676,
+   "8":89738
+  }
+ },
+ {
+  "batch":3,
+  "gpus":8,
+  "arm":"adaptive alone, plain decoding or 2 to 8",
+  "seconds":116.6954804038,
+  "mean_gpu":114.5312932281,
+  "used":{
+   "0":275597,
+   "2":41,
+   "4":3468,
+   "5":26125,
+   "6":49723,
+   "7":48899,
+   "8":72035
+  }
+ },
+ {
+  "batch":3,
+  "gpus":8,
+  "arm":"plain decoding always",
+  "seconds":166.3029358222,
+  "mean_gpu":159.6009947582,
+  "used":{
+   "0":1518809
+  }
+ },
+ {
+  "batch":3,
+  "gpus":8,
   "arm":"group-aware scheduling alone (draft 6)",
-  "seconds":120.8927719162,
-  "mean_gpu":118.419708817,
+  "seconds":120.6048180447,
+  "mean_gpu":118.3033019327,
   "used":{
    "6":262299
   }
@@ -2678,8 +3273,8 @@
   "batch":3,
   "gpus":8,
   "arm":"both independently, k <= 6",
-  "seconds":120.1903105522,
-  "mean_gpu":117.64676724,
+  "seconds":119.8901033245,
+  "mean_gpu":117.5050878086,
   "used":{
    "2":69,
    "3":1302,
@@ -2692,8 +3287,8 @@
   "batch":3,
   "gpus":8,
   "arm":"both independently, k <= 8",
-  "seconds":117.8705231624,
-  "mean_gpu":116.0111141503,
+  "seconds":117.8079566992,
+  "mean_gpu":115.91461897,
   "used":{
    "2":69,
    "3":1277,
@@ -2708,13 +3303,14 @@
   "batch":3,
   "gpus":8,
   "arm":"both independently, k <= 8, start from the run's average",
-  "seconds":117.9381966584,
-  "mean_gpu":116.112083905,
+  "seconds":117.8341341083,
+  "mean_gpu":116.0059220012,
   "used":{
-   "3":193,
-   "4":4628,
-   "5":32622,
-   "6":56872,
+   "2":191,
+   "3":121,
+   "4":4606,
+   "5":32596,
+   "6":56865,
    "7":56676,
    "8":89738
   }
@@ -2722,9 +3318,25 @@
  {
   "batch":3,
   "gpus":8,
+  "arm":"both independently, plain decoding or 2 to 8",
+  "seconds":116.6954804038,
+  "mean_gpu":114.5312932281,
+  "used":{
+   "0":275597,
+   "2":41,
+   "4":3468,
+   "5":26125,
+   "6":49723,
+   "7":48899,
+   "8":72035
+  }
+ },
+ {
+  "batch":3,
+  "gpus":8,
   "arm":"joint draft on S3R placement, k <= 8",
-  "seconds":123.5577007301,
-  "mean_gpu":120.6545793115,
+  "seconds":123.496433949,
+  "mean_gpu":120.4255947169,
   "used":{
    "3":2665,
    "4":9308,
@@ -2738,8 +3350,8 @@
   "batch":3,
   "gpus":8,
   "arm":"GRASS (joint), k <= 6",
-  "seconds":120.5812118614,
-  "mean_gpu":118.4921540856,
+  "seconds":120.4618965649,
+  "mean_gpu":118.3290312807,
   "used":{
    "3":3931,
    "4":11174,
@@ -2751,8 +3363,8 @@
   "batch":3,
   "gpus":8,
   "arm":"GRASS (joint), k <= 8",
-  "seconds":123.5577007301,
-  "mean_gpu":120.6545793115,
+  "seconds":123.496433949,
+  "mean_gpu":120.4255947169,
   "used":{
    "3":2665,
    "4":9308,
@@ -2766,8 +3378,8 @@
   "batch":3,
   "gpus":8,
   "arm":"GRASS (joint), steps placement, k <= 8",
-  "seconds":123.5577007301,
-  "mean_gpu":120.6545793115,
+  "seconds":123.496433949,
+  "mean_gpu":120.4255947169,
   "used":{
    "3":2665,
    "4":9308,
@@ -2782,7 +3394,7 @@
   "gpus":8,
   "arm":"GRASS with true remaining lengths (ceiling), k <= 8",
   "seconds":117.1528140304,
-  "mean_gpu":115.0657309263,
+  "mean_gpu":115.0641992567,
   "used":{
    "2":63,
    "3":8788,
@@ -2797,8 +3409,8 @@
   "batch":3,
   "gpus":8,
   "arm":"one draft length per GPU (as TurboSpec), k <= 6",
-  "seconds":120.5955535128,
-  "mean_gpu":118.3397874056,
+  "seconds":120.2034461134,
+  "mean_gpu":118.214956339,
   "used":{
    "3":6831,
    "4":360,
@@ -2810,8 +3422,8 @@
   "batch":3,
   "gpus":8,
   "arm":"critical-path draft on S3R placement, k <= 6",
-  "seconds":121.5494162941,
-  "mean_gpu":118.8909170793,
+  "seconds":121.2737157789,
+  "mean_gpu":118.6895025362,
   "used":{
    "2":209,
    "3":19959,
@@ -2824,8 +3436,8 @@
   "batch":3,
   "gpus":8,
   "arm":"GRASS (critical path), k <= 6",
-  "seconds":121.5494162941,
-  "mean_gpu":118.8909170793,
+  "seconds":121.2737157789,
+  "mean_gpu":118.6895025362,
   "used":{
    "2":209,
    "3":19959,
@@ -2838,8 +3450,8 @@
   "batch":3,
   "gpus":8,
   "arm":"GRASS (critical path), k <= 8",
-  "seconds":119.5449994797,
-  "mean_gpu":117.6209327054,
+  "seconds":119.5143660891,
+  "mean_gpu":117.4708290915,
   "used":{
    "2":182,
    "3":19426,
@@ -2855,7 +3467,7 @@
   "gpus":8,
   "arm":"GRASS (critical path), true lengths, k <= 8",
   "seconds":116.8078176556,
-  "mean_gpu":114.8176679967,
+  "mean_gpu":114.8107754839,
   "used":{
    "2":521,
    "3":33369,
@@ -2870,8 +3482,8 @@
   "batch":3,
   "gpus":16,
   "arm":"S3R (dealt in turn, draft 6)",
-  "seconds":99.0624144478,
-  "mean_gpu":95.9913664829,
+  "seconds":98.9827676323,
+  "mean_gpu":95.8343703561,
   "used":{
    "6":262299
   }
@@ -2880,8 +3492,8 @@
   "batch":3,
   "gpus":16,
   "arm":"schedule 12:4 (the earlier shortcut)",
-  "seconds":99.2607216841,
-  "mean_gpu":95.9133361515,
+  "seconds":99.1810748686,
+  "mean_gpu":95.8229676493,
   "used":{
    "4":161938,
    "6":137300
@@ -2891,8 +3503,8 @@
   "batch":3,
   "gpus":16,
   "arm":"adaptive draft length, each answer for itself",
-  "seconds":97.1432016048,
-  "mean_gpu":94.3904076306,
+  "seconds":97.1186948923,
+  "mean_gpu":94.3180362454,
   "used":{
    "2":843,
    "3":56713,
@@ -2905,8 +3517,8 @@
   "batch":3,
   "gpus":16,
   "arm":"adaptive draft length alone, k <= 6",
-  "seconds":96.9102792277,
-  "mean_gpu":94.2875177145,
+  "seconds":96.9041525496,
+  "mean_gpu":94.1623037305,
   "used":{
    "2":17,
    "3":1567,
@@ -2920,7 +3532,7 @@
   "gpus":16,
   "arm":"adaptive draft length alone, k <= 8",
   "seconds":96.3270831311,
-  "mean_gpu":93.7914994942,
+  "mean_gpu":93.6877288836,
   "used":{
    "2":17,
    "3":1590,
@@ -2936,22 +3548,67 @@
   "gpus":16,
   "arm":"adaptive alone, k <= 8, start from the run's average",
   "seconds":96.37203855,
-  "mean_gpu":93.8196253244,
+  "mean_gpu":93.686142465,
   "used":{
-   "3":766,
-   "4":23776,
-   "5":69542,
-   "6":69825,
-   "7":42205,
+   "2":351,
+   "3":686,
+   "4":23695,
+   "5":69517,
+   "6":69801,
+   "7":42190,
    "8":51202
   }
  },
  {
   "batch":3,
   "gpus":16,
+  "arm":"adaptive alone, 1 to 8",
+  "seconds":96.37203855,
+  "mean_gpu":93.6835298815,
+  "used":{
+   "1":283,
+   "2":152,
+   "3":686,
+   "4":23695,
+   "5":69517,
+   "6":69801,
+   "7":42190,
+   "8":51202
+  }
+ },
+ {
+  "batch":3,
+  "gpus":16,
+  "arm":"adaptive alone, plain decoding or 2 to 8",
+  "seconds":94.3817462879,
+  "mean_gpu":91.027126274,
+  "used":{
+   "0":512824,
+   "2":236,
+   "3":14,
+   "4":8490,
+   "5":45105,
+   "6":52261,
+   "7":30236,
+   "8":34004
+  }
+ },
+ {
+  "batch":3,
+  "gpus":16,
+  "arm":"plain decoding always",
+  "seconds":109.9921071131,
+  "mean_gpu":104.8953709456,
+  "used":{
+   "0":1518809
+  }
+ },
+ {
+  "batch":3,
+  "gpus":16,
   "arm":"group-aware scheduling alone (draft 6)",
-  "seconds":99.2153897513,
-  "mean_gpu":95.8351361909,
+  "seconds":99.0070826953,
+  "mean_gpu":95.7041784461,
   "used":{
    "6":262299
   }
@@ -2960,8 +3617,8 @@
   "batch":3,
   "gpus":16,
   "arm":"both independently, k <= 6",
-  "seconds":98.0326810783,
-  "mean_gpu":94.3227606094,
+  "seconds":97.7937406317,
+  "mean_gpu":94.2090341469,
   "used":{
    "2":17,
    "3":1592,
@@ -2974,8 +3631,8 @@
   "batch":3,
   "gpus":16,
   "arm":"both independently, k <= 8",
-  "seconds":97.0145194213,
-  "mean_gpu":93.7411833868,
+  "seconds":96.8327609592,
+  "mean_gpu":93.6527294715,
   "used":{
    "2":17,
    "3":1625,
@@ -2990,13 +3647,14 @@
   "batch":3,
   "gpus":16,
   "arm":"both independently, k <= 8, start from the run's average",
-  "seconds":97.3208513797,
-  "mean_gpu":93.743805032,
+  "seconds":97.0648860553,
+  "mean_gpu":93.6328719314,
   "used":{
-   "3":708,
-   "4":24140,
-   "5":69074,
-   "6":69306,
+   "2":372,
+   "3":635,
+   "4":24026,
+   "5":69035,
+   "6":69291,
    "7":42810,
    "8":51174
   }
@@ -3004,9 +3662,26 @@
  {
   "batch":3,
   "gpus":16,
+  "arm":"both independently, plain decoding or 2 to 8",
+  "seconds":94.2011213003,
+  "mean_gpu":91.3191468609,
+  "used":{
+   "0":540336,
+   "2":118,
+   "3":3,
+   "4":8214,
+   "5":44869,
+   "6":50531,
+   "7":29121,
+   "8":32951
+  }
+ },
+ {
+  "batch":3,
+  "gpus":16,
   "arm":"joint draft on S3R placement, k <= 8",
-  "seconds":103.9008020295,
-  "mean_gpu":97.7317862789,
+  "seconds":103.5699614112,
+  "mean_gpu":97.3737585265,
   "used":{
    "3":4871,
    "4":18864,
@@ -3020,8 +3695,8 @@
   "batch":3,
   "gpus":16,
   "arm":"GRASS (joint), k <= 6",
-  "seconds":99.4384872829,
-  "mean_gpu":95.1346501684,
+  "seconds":99.2056735144,
+  "mean_gpu":95.0155628625,
   "used":{
    "3":5702,
    "4":19913,
@@ -3033,8 +3708,8 @@
   "batch":3,
   "gpus":16,
   "arm":"GRASS (joint), k <= 8",
-  "seconds":103.7954236082,
-  "mean_gpu":97.0805785559,
+  "seconds":103.4645829899,
+  "mean_gpu":96.8550402177,
   "used":{
    "2":32,
    "3":5054,
@@ -3049,8 +3724,8 @@
   "batch":3,
   "gpus":16,
   "arm":"GRASS (joint), steps placement, k <= 8",
-  "seconds":104.0851930528,
-  "mean_gpu":97.2849408551,
+  "seconds":103.7543524344,
+  "mean_gpu":96.9881798838,
   "used":{
    "3":5059,
    "4":18172,
@@ -3065,7 +3740,7 @@
   "gpus":16,
   "arm":"GRASS with true remaining lengths (ceiling), k <= 8",
   "seconds":96.8028030086,
-  "mean_gpu":93.4772029761,
+  "mean_gpu":93.4634179504,
   "used":{
    "2":157,
    "3":13341,
@@ -3080,8 +3755,8 @@
   "batch":3,
   "gpus":16,
   "arm":"one draft length per GPU (as TurboSpec), k <= 6",
-  "seconds":98.9195952882,
-  "mean_gpu":95.8215080106,
+  "seconds":98.8705818633,
+  "mean_gpu":95.6289005673,
   "used":{
    "3":6891,
    "4":996,
@@ -3094,7 +3769,7 @@
   "gpus":16,
   "arm":"critical-path draft on S3R placement, k <= 6",
   "seconds":97.9538817093,
-  "mean_gpu":94.4303718408,
+  "mean_gpu":94.2906069962,
   "used":{
    "2":163,
    "3":20114,
@@ -3107,8 +3782,8 @@
   "batch":3,
   "gpus":16,
   "arm":"GRASS (critical path), k <= 6",
-  "seconds":98.9083536843,
-  "mean_gpu":94.2777109474,
+  "seconds":98.6632865597,
+  "mean_gpu":94.1620698979,
   "used":{
    "2":151,
    "3":20128,
@@ -3121,8 +3796,8 @@
   "batch":3,
   "gpus":16,
   "arm":"GRASS (critical path), k <= 8",
-  "seconds":98.0963864264,
-  "mean_gpu":93.7246251068,
+  "seconds":97.8880793704,
+  "mean_gpu":93.6151107355,
   "used":{
    "2":174,
    "3":20145,
@@ -3137,8 +3812,8 @@
   "batch":3,
   "gpus":16,
   "arm":"GRASS (critical path), true lengths, k <= 8",
-  "seconds":96.0085110503,
-  "mean_gpu":92.9784938718,
+  "seconds":96.0023843721,
+  "mean_gpu":92.9509238203,
   "used":{
    "2":487,
    "3":34377,
@@ -3153,8 +3828,8 @@
   "batch":3,
   "gpus":32,
   "arm":"S3R (dealt in turn, draft 6)",
-  "seconds":88.3046001611,
-  "mean_gpu":83.7295333579,
+  "seconds":88.2249533456,
+  "mean_gpu":83.5097387804,
   "used":{
    "6":262299
   }
@@ -3163,8 +3838,8 @@
   "batch":3,
   "gpus":32,
   "arm":"schedule 12:4 (the earlier shortcut)",
-  "seconds":86.7358657145,
-  "mean_gpu":82.6476649263,
+  "seconds":86.6623455771,
+  "mean_gpu":82.4950723494,
   "used":{
    "4":285756,
    "6":43585
@@ -3174,8 +3849,8 @@
   "batch":3,
   "gpus":32,
   "arm":"adaptive draft length, each answer for itself",
-  "seconds":84.9972062885,
-  "mean_gpu":81.7332029468,
+  "seconds":84.9726995761,
+  "mean_gpu":81.5940124783,
   "used":{
    "2":843,
    "3":56713,
@@ -3188,8 +3863,8 @@
   "batch":3,
   "gpus":32,
   "arm":"adaptive draft length alone, k <= 6",
-  "seconds":85.0370805976,
-  "mean_gpu":81.7334028532,
+  "seconds":84.9574337821,
+  "mean_gpu":81.5725775526,
   "used":{
    "2":2,
    "3":8559,
@@ -3202,8 +3877,8 @@
   "batch":3,
   "gpus":32,
   "arm":"adaptive draft length alone, k <= 8",
-  "seconds":84.8245476115,
-  "mean_gpu":81.5800413456,
+  "seconds":84.7119542726,
+  "mean_gpu":81.4220879254,
   "used":{
    "2":2,
    "3":8503,
@@ -3218,23 +3893,68 @@
   "batch":3,
   "gpus":32,
   "arm":"adaptive alone, k <= 8, start from the run's average",
-  "seconds":84.8858157487,
-  "mean_gpu":81.6792734773,
+  "seconds":84.6583977706,
+  "mean_gpu":81.4688693133,
   "used":{
-   "3":6959,
-   "4":63464,
-   "5":88781,
-   "6":55642,
-   "7":25520,
-   "8":34873
+   "2":1253,
+   "3":6849,
+   "4":63122,
+   "5":88600,
+   "6":55557,
+   "7":25485,
+   "8":34872
+  }
+ },
+ {
+  "batch":3,
+  "gpus":32,
+  "arm":"adaptive alone, 1 to 8",
+  "seconds":84.6583977706,
+  "mean_gpu":81.4651815404,
+  "used":{
+   "1":647,
+   "2":797,
+   "3":6849,
+   "4":63122,
+   "5":88600,
+   "6":55557,
+   "7":25485,
+   "8":34872
+  }
+ },
+ {
+  "batch":3,
+  "gpus":32,
+  "arm":"adaptive alone, plain decoding or 2 to 8",
+  "seconds":81.2606843919,
+  "mean_gpu":77.3304971106,
+  "used":{
+   "0":1252889,
+   "2":851,
+   "3":410,
+   "4":387,
+   "5":8749,
+   "6":11690,
+   "7":6991,
+   "8":12572
+  }
+ },
+ {
+  "batch":3,
+  "gpus":32,
+  "arm":"plain decoding always",
+  "seconds":81.6959103302,
+  "mean_gpu":77.5425590393,
+  "used":{
+   "0":1518809
   }
  },
  {
   "batch":3,
   "gpus":32,
   "arm":"group-aware scheduling alone (draft 6)",
-  "seconds":87.7480704749,
-  "mean_gpu":84.1905658861,
+  "seconds":87.4601166034,
+  "mean_gpu":83.8524498376,
   "used":{
    "6":262299
   }
@@ -3243,8 +3963,8 @@
   "batch":3,
   "gpus":32,
   "arm":"both independently, k <= 6",
-  "seconds":85.5150951049,
-  "mean_gpu":81.9374375507,
+  "seconds":85.3006613708,
+  "mean_gpu":81.709793167,
   "used":{
    "2":1,
    "3":8354,
@@ -3257,8 +3977,8 @@
   "batch":3,
   "gpus":32,
   "arm":"both independently, k <= 8",
-  "seconds":85.4124066497,
-  "mean_gpu":81.7516567286,
+  "seconds":85.1979729157,
+  "mean_gpu":81.533202362,
   "used":{
    "2":1,
    "3":8299,
@@ -3273,23 +3993,41 @@
   "batch":3,
   "gpus":32,
   "arm":"both independently, k <= 8, start from the run's average",
-  "seconds":85.4052786941,
-  "mean_gpu":81.7940088328,
+  "seconds":85.1868086015,
+  "mean_gpu":81.50036368,
   "used":{
-   "3":6547,
-   "4":63849,
-   "5":89326,
-   "6":55156,
-   "7":25645,
+   "2":1641,
+   "3":6356,
+   "4":63381,
+   "5":89046,
+   "6":55119,
+   "7":25593,
    "8":34691
   }
  },
  {
   "batch":3,
   "gpus":32,
+  "arm":"both independently, plain decoding or 2 to 8",
+  "seconds":82.3290335985,
+  "mean_gpu":77.6929922736,
+  "used":{
+   "0":1299010,
+   "2":992,
+   "3":336,
+   "4":333,
+   "5":6859,
+   "6":9111,
+   "7":5209,
+   "8":11295
+  }
+ },
+ {
+  "batch":3,
+  "gpus":32,
   "arm":"joint draft on S3R placement, k <= 8",
-  "seconds":93.3756001748,
-  "mean_gpu":84.3991157409,
+  "seconds":93.0447595565,
+  "mean_gpu":84.0958451741,
   "used":{
    "2":32,
    "3":7187,
@@ -3304,8 +4042,8 @@
   "batch":3,
   "gpus":32,
   "arm":"GRASS (joint), k <= 6",
-  "seconds":87.7627361064,
-  "mean_gpu":83.2629230791,
+  "seconds":87.4358087999,
+  "mean_gpu":82.8587537821,
   "used":{
    "3":7194,
    "4":32386,
@@ -3317,8 +4055,8 @@
   "batch":3,
   "gpus":32,
   "arm":"GRASS (joint), k <= 8",
-  "seconds":92.196858155,
-  "mean_gpu":85.562074073,
+  "seconds":91.9702033064,
+  "mean_gpu":84.9032647167,
   "used":{
    "3":7770,
    "4":32121,
@@ -3332,8 +4070,8 @@
   "batch":3,
   "gpus":32,
   "arm":"GRASS (joint), steps placement, k <= 8",
-  "seconds":92.3320400892,
-  "mean_gpu":84.9812271357,
+  "seconds":91.8909192648,
+  "mean_gpu":84.5586778044,
   "used":{
    "3":7473,
    "4":33356,
@@ -3348,7 +4086,7 @@
   "gpus":32,
   "arm":"GRASS with true remaining lengths (ceiling), k <= 8",
   "seconds":85.0351301214,
-  "mean_gpu":81.8172028488,
+  "mean_gpu":81.7509581417,
   "used":{
    "2":64,
    "3":21563,
@@ -3363,8 +4101,8 @@
   "batch":3,
   "gpus":32,
   "arm":"one draft length per GPU (as TurboSpec), k <= 6",
-  "seconds":86.4959393101,
-  "mean_gpu":82.793369428,
+  "seconds":86.1219023871,
+  "mean_gpu":82.5525143946,
   "used":{
    "3":384,
    "4":27599,
@@ -3376,8 +4114,8 @@
   "batch":3,
   "gpus":32,
   "arm":"critical-path draft on S3R placement, k <= 6",
-  "seconds":85.2359160098,
-  "mean_gpu":81.6434401076,
+  "seconds":85.0276089538,
+  "mean_gpu":81.4828062658,
   "used":{
    "2":142,
    "3":25160,
@@ -3390,8 +4128,8 @@
   "batch":3,
   "gpus":32,
   "arm":"GRASS (critical path), k <= 6",
-  "seconds":85.8741189934,
-  "mean_gpu":81.8800108327,
+  "seconds":85.5494050532,
+  "mean_gpu":81.6577272923,
   "used":{
    "2":135,
    "3":24937,
@@ -3404,8 +4142,8 @@
   "batch":3,
   "gpus":32,
   "arm":"GRASS (critical path), k <= 8",
-  "seconds":85.7454126044,
-  "mean_gpu":81.7000658593,
+  "seconds":85.4206986642,
+  "mean_gpu":81.4749104385,
   "used":{
    "2":160,
    "3":24987,
@@ -3421,7 +4159,7 @@
   "gpus":32,
   "arm":"GRASS (critical path), true lengths, k <= 8",
   "seconds":84.5424623165,
-  "mean_gpu":81.4907158204,
+  "mean_gpu":81.3228065482,
   "used":{
    "2":576,
    "3":37715,
