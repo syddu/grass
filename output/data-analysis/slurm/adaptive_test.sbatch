@@ -100,6 +100,35 @@ if [[ "$stages" == *" check "* ]]; then
   fi
 fi
 
+# --- pcheck: the same check while answers are paused ---------------------------------------------------
+# On 1 and 2 GPUs a share does not fit into GPU memory, and the engine pauses answers (moves their KV to
+# host memory and back). The check above never pauses. Here the KV pool is limited to 4,000 tokens, so the
+# 16 answers (2,300 prompt tokens, 8,200 generated) are paused again and again from about token 100 on:
+#   direct decoding with the full pool (the reference, with the logit lead of every token)
+#   S3R with the small pool           (what pausing does in the unchanged engine)
+#   adaptive with the small pool      (a forced pattern that is mostly direct steps, and a second one)
+#   adaptive, same patterns, full pool
+# adaptive_test_report.py check then tells rounding ties from wrong tokens as above.
+if [[ "$stages" == *" pcheck "* ]]; then
+  small=(grid --batch 16 --tokens 512 --temperature 0 --save-tokens)
+  pool=(--kv-pool-tokens "${ADAPT_POOL:-4000}")
+  export GRASS_HOST_KV_FACTOR=4      # the host store is sized from the GPU pool; the small pool needs more
+  f1="2-8+plain,force=0/0/0/6/0/0/0/0/3/0/0/0/8/0/0/5/0/0/0/2"
+  f2="2-8+plain,force=0/0/6/0/3/8/8/0/2/5/0/0/0/7/4"
+  run "${small[@]}" --mode full --token-margin                                    || { echo "== PCHECK RUN FAILED: direct decoding"; exit 4; }
+  run "${small[@]}" --mode pillar --stride 6                                      || { echo "== PCHECK RUN FAILED: S3R"; exit 4; }
+  run "${small[@]}" --mode pillar --stride 6 "${pool[@]}" --run-tag pool          || echo "== PCHECK RUN FAILED: S3R, small pool"
+  run "${small[@]}" --mode pillar --stride 8 --adaptive "$f1" "${pool[@]}" --run-tag f1pool --token-margin \
+                                                                                  || { echo "== PCHECK RUN FAILED: adaptive, mostly direct steps, small pool"; status=7; }
+  run "${small[@]}" --mode pillar --stride 8 --adaptive "$f2" "${pool[@]}" --run-tag f2pool --token-margin \
+                                                                                  || { echo "== PCHECK RUN FAILED: adaptive, second pattern, small pool"; status=7; }
+  run "${small[@]}" --mode pillar --stride 8 --adaptive "$f1" --run-tag f1 --token-margin || echo "== pcheck run failed: adaptive, mostly direct steps, full pool"
+  run "${small[@]}" --mode pillar --stride 8 --adaptive "$f2" --run-tag f2 --token-margin || echo "== pcheck run failed: adaptive, second pattern, full pool"
+  python "$da/adaptive_test_report.py" check "$out" | tee "$out/check.txt" || echo "== the check report stopped with an error"
+  if grep -q "^CHECK PASSED" "$out/check.txt" && [ "$status" = 0 ]; then echo "== PCHECK OK"; else echo "== PCHECK FAILED (see check.txt)"; status=7; fi
+  unset GRASS_HOST_KV_FACTOR
+fi
+
 # --- speed ---------------------------------------------------------------------------------------------
 if [[ "$stages" == *" speed "* || "$stages" == *" speed2 "* ]]; then
   export GRASS_HOST_KV_FACTOR="$GRASS_HOST_KV_FACTOR_REPLAY"

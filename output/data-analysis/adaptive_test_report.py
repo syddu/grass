@@ -130,7 +130,8 @@ def check(out):
             continue
         d = json.loads(p.read_text())
         print(f"{d['name']}: {d.get('engine_seconds', float('nan')):.1f} s, {d.get('iterations')} iterations, "
-              f"accepted/proposed {d.get('spec_accepted')}/{d.get('spec_proposed')}, direct steps {sum(d.get('per_request_plain_steps', []))}")
+              f"accepted/proposed {d.get('spec_accepted')}/{d.get('spec_proposed')}, direct steps {sum(d.get('per_request_plain_steps', []))}, "
+              f"KV pool {d.get('kv_capacity_tokens')} tokens, most answers paused at once {d.get('max_offloaded_requests')}")
     print("CHECK PASSED" if ok and len(rows) > len(plain_s3r) else "CHECK FAILED")
 
 

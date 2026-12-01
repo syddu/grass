@@ -312,6 +312,9 @@ def main() -> None:
     ap.add_argument("--temperature", type=float, default=None,
                     help="sampling temperature instead of 1.0; 0 = greedy decoding (for output comparisons)")
     ap.add_argument("--run-tag", default="", help="appended to the run's name, to tell variants of one arm apart")
+    ap.add_argument("--kv-pool-tokens", type=int, default=0,
+                    help="check runs only: limit the engine's GPU KV pool to this many tokens (engine "
+                         "GRASS_KV_POOL_TOKENS), so that a small test has to pause requests; use with --run-tag")
     ap.add_argument("--save-tokens", action="store_true",
                     help="also write <name>-tokens.json with the output token ids of every request")
     ap.add_argument("--token-margin", action="store_true",
@@ -408,6 +411,7 @@ def main() -> None:
     os.environ["GRASS_ADAPTIVE_DRAFT"] = args.adaptive if args.mode == "pillar" else ""
     os.environ["GRASS_ADAPTIVE_COST"] = args.adaptive_cost if args.mode == "pillar" else ""
     os.environ["GRASS_TOKEN_MARGIN"] = "1" if args.token_margin else ""
+    os.environ["GRASS_KV_POOL_TOKENS"] = str(args.kv_pool_tokens) if args.kv_pool_tokens else ""
     if args.batch_policy == "step" and args.mode == "pillar":
         # All requests verify in the same iteration: the verify buffer must hold the KV of the whole
         # batch (the authors' 256K faults once the pool is fuller than that), and verify passes above
