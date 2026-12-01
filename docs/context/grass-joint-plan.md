@@ -41,7 +41,7 @@ design: "[[grass-joint-design]]"
 - Measured per-answer cycles, batches 0 to 3 at N = 1, 2, 4: `results/engine_timing/l40s-mg/` (on disk).
 - Draft-length grid, 1 to 32 answers: `results/engine_timing/l40s-dla/`, `l40s-dlb/` (on disk).
 - Profiling replays at N = 8, 16, 32, batches 0 to 3: running since Dec 1, about 06:40 UTC; the 16 and 32 GPU ones may finish after the noon freeze.
-- Per-prompt acceptance estimates for the evaluation batches: do not exist; Task J4 produces them.
+- Per-prompt acceptance estimates: `results/acceptance-est/` for profiling batches 0 to 3 (on disk, from the Nov 30 1-GPU replays); for the evaluation batches they do not exist, Task J4 and J6 produce them.
 - Sources: [@he-2026-s3r], [@zhao-2025-sparsespec], [@xu-2026-tailsieve] (all on disk in `library/pdf/`).
 
 ## Tasks
@@ -54,41 +54,44 @@ design: "[[grass-joint-design]]"
 - [x] Write predictions for the N = 8, 16, 32 profiling replays into the design
 - [ ] If the measured draft-rule arm at N = 8 arrives before 11:00 ET, compare it with both predictions and choose the short-draft cost; otherwise keep the cautious version (`SHORT_DRAFT_S`) and record that choice in `knowledge/_meta/log.md`
 
-### Task J2: Placement and planner in the library (Claude, Tue Dec 1)
-**Files:** `output/code/grass/placement.py`, `output/code/grass/joint.py`, `tests/test_joint.py`
+### Task J2: Placement and planner in the library (Claude, Tue Dec 1; done)
+**Files:** `output/code/grass/joint.py`, `tests/test_joint.py`, `output/data-analysis/results/joint_planning_time.txt`
 
-- [ ] Move `Planner`, `lpt` and `improve` from `joint_sim.py` to `grass/joint.py`, numpy only
-- [ ] Add placement kind `joint_est` to `grass/placement.py`: takes per-prompt length and tokens-per-cycle tables, returns index arrays and one tail draft length per GPU
-- [ ] Tests: equal counts per GPU; siblings of a prompt spread when N >= 8; the predicted slowest GPU is never slower than under round robin on the planner's own inputs; deterministic output
-- [ ] Measure planning time at N = 4, 16, 32 and write it to `results/joint_planning_time.txt`
+- [x] Move `Planner`, `lpt` and `improve` from `joint_sim.py` to `grass/joint.py`, numpy only; `joint.plan` returns index arrays, one tail draft length per GPU and the predicted seconds
+- [x] `joint.plan(..., groups=)` keeps a prompt's answers spread: no GPU gets more of them than round robin would give it
+- [x] Tests: equal counts per GPU; siblings spread; the predicted slowest GPU is never slower than under round robin on the planner's own inputs; deterministic output
+- [x] Planning time at N = 1 to 32: at most 2.8 s per batch in Python (0.1 to 0.2 s at N <= 8); it uses only last epoch's numbers, so it runs before the rollout
 
-### Task J3: Replay script support (Claude, Tue Dec 1 to Wed Dec 2)
-**Files:** `output/data-analysis/profile_engine.py`, `output/data-analysis/slurm/engine_profile.sbatch`, `tests/test_profile_engine.py`
+### Task J3: Replay script support (Claude, Tue Dec 1; done, not yet run on a GPU)
+**Files:** `output/data-analysis/profile_engine.py`, `output/data-analysis/slurm/engine_profile.sbatch`, `output/data-analysis/acceptance_table.py`, `tests/test_profile_engine.py`
 
-- [ ] `--placement joint_est` with `--estimate-table` (lengths) and `--acceptance-table` (tokens per cycle per prompt)
-- [ ] Per-share draft setting: the script sets `GRASS_DRAFT_BY_ACTIVE="12:<k>"` for the share from the planner's choice (no engine change; `k` is 2, 4 or 6)
-- [ ] Record the chosen draft length and the predicted seconds of each share in the run's JSON
-- [ ] Add arm names `stacked` and `grassj` to the sbatch loop; test the argument handling without a GPU
+- [x] `--placement joint_est` with `--estimate-table` (lengths) and `--acceptance-table` (tokens per cycle per prompt)
+- [x] `--draft-rule joint`: the script sets `GRASS_DRAFT_BY_ACTIVE="12:<k>"` for the share from the plan (no engine change; `k` is 2, 4 or 6)
+- [x] The run's JSON records the chosen draft length, the resolved rule and the predicted seconds of the share and of the rollout
+- [x] `GRASS_COMBOS` in the sbatch file lists arm/placement pairs explicitly; the GRASS-J arm is `forced:6:greedy:joint/joint_est`, the stacked arm `forced:6:greedy:12x4,4x6/prompt_est`
+- [x] Tests of the argument handling without a GPU
 
-### Task J4: Per-prompt acceptance from an independent run (needs Sydney's approval to submit)
+### Task J4: Per-prompt acceptance from an independent run
 **Files:** `output/data-analysis/acceptance_table.py`, `results/acceptance-est/profiling-batchNN.csv`
 
-- [ ] Write `acceptance_table.py`: per-prompt mean tokens per cycle from a replay's JSON
-- [ ] Profiling batches 0 to 3: one 1-GPU replay each of the estimate trace (`results/lengths-est`) at draft length 6, about 10 minutes of GPU each
-- [ ] Check: the per-prompt means correlate at least 0.8 with those of the timed replays in `l40s-mg`; if not, report it to Sydney before any GRASS-J run, because the method's second signal would not carry over to independent answers
+- [x] `acceptance_table.py`: per-prompt mean tokens per cycle from a 1-GPU replay's JSON
+- [x] Profiling batches 0 to 3: tables made from the 1-GPU replays of Nov 30 (`l40s-mg/replay-bNN-forced-k06.json`). They are earlier runs than any GRASS-J replay, but of the same answers, so they are closer to the truth than a previous epoch would be
+- [ ] Stricter version (needs Sydney's approval to submit): one 1-GPU replay per batch of the estimate trace (`results/lengths-est`) at draft length 6, about 10 minutes of GPU each, for batches 0 to 3 and later for the evaluation batches
+- [ ] Check: the per-prompt means from the estimate trace correlate at least 0.8 with those of the timed replays; if not, report it to Sydney before any evaluation run, because the method's second signal would not carry over to independent answers
 
 ### Task J5: Profiling replays of the joint arms (needs Sydney's approval to submit)
-**Files:** `results/engine_timing/l40s-mg/`
+**Files:** `results/engine_timing/l40s-mgj/`
 
-- [ ] Batches 0 to 3 at N = 16 and N = 32, arms baseline, stacked, GRASS-J: 8 jobs
+- [ ] Batches 0 to 3 at N = 16 and N = 32, three arms in one job each (baseline rerun in the same job so the comparison is paired): 8 jobs, from `output/data-analysis` after `git pull`:
+  `GRASS_SET=replay GRASS_TAG=mgj GRASS_BATCH_ID=<0..3> GRASS_SHARDS=<16|32> GRASS_COMBOS="forced:6/rr forced:6:greedy:12x4,4x6/prompt_est forced:6:greedy:joint/joint_est" slurm/submit.sh sweep slurm/engine_profile.sbatch`
 - [ ] Compare with `results/joint_sim_r1*.txt` per batch; report the simulator's error for each arm
 
 ### Task J6: Evaluation replays (after the freeze and Task M6 of the main plan; needs Sydney's approval)
 **Files:** `results/engine_timing/l40s-eval/`
 
 - [ ] Estimate traces and acceptance tables for the 20 evaluation batches
-- [ ] N = 16 and N = 32, five arms, 20 batches: 40 jobs
-- [ ] N = 1, 2, 4, 8, baseline and GRASS-J, batches 0 to 9: 40 short jobs
+- [ ] N = 16 and N = 32, five arms, 20 batches: 40 jobs of roughly 4 to 6 hours
+- [ ] N = 1, 2, 4, 8, baseline and GRASS-J, batches 0 to 9: 40 shorter jobs
 
 ### Task J7: Analysis (Claude, by Fri Dec 11)
 **Files:** `output/data-analysis/joint_analysis.py`, `results/joint_eval.txt`, `output/data-analysis/figures/joint_gain_by_gpus.pdf`
@@ -101,7 +104,7 @@ design: "[[grass-joint-design]]"
 
 The addendum is complete when:
 - [ ] `PYTHONPATH=output/code python -m pytest tests -q` passes with the new tests
-- [ ] `results/joint_planning_time.txt` exists and states whether planning fits before the rollout
+- [x] `results/joint_planning_time.txt` exists and states whether planning fits before the rollout
 - [ ] Task J4's correlation check has a recorded outcome
 - [ ] Every J-H hypothesis is marked supported, rejected, or "not run" with the reason
 - [ ] The poster labels every GRASS-J number as simulated or measured

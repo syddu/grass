@@ -29,6 +29,11 @@
 # GRASS_PLACEMENTS="rr prompt" says how requests are split (grass/placement.py); default rr. groups_est
 # balances whole prompts on results/lengths-est/<split>-batchNN.csv, an independent trace of the batch;
 # prompt_est spreads single answers longest-first on the same per-prompt estimate (siblings split).
+# joint_est is GRASS-J (grass/joint.py): shares and each share's tail draft length from one cost model on
+# the same length estimate plus results/acceptance-est/<split>-batchNN.csv (acceptance_table.py); its arm
+# is forced:6:greedy:joint. GRASS_COMBOS="<arm>/<placement> ..." lists the runs of a batch and N
+# explicitly instead of every arm with every placement (N = 1 then needs its own job), e.g.
+# "forced:6/rr forced:6:greedy:12x4,4x6/prompt_est forced:6:greedy:joint/joint_est".
 # Within a batch and N, the arms and placements run in an order shuffled with the seed 1000*batch+N.
 # GRASS_SPLIT=evaluation replays evaluation batches (only after the freeze); default profiling.
 # GRASS_SET may name both, "grid replay": the job then does one after the other.
@@ -112,6 +117,7 @@ case "$set" in
     for bid in ${GRASS_BATCH_ID:-0}; do
     table="$SLURM_SUBMIT_DIR/results/lengths/$split-batch$(printf %02d "$bid").csv"
     est="$SLURM_SUBMIT_DIR/results/lengths-est/$split-batch$(printf %02d "$bid").csv"
+    acc="$SLURM_SUBMIT_DIR/results/acceptance-est/$split-batch$(printf %02d "$bid").csv"
     [ -f "$table" ] || { echo "== no length table $table: export_lengths.py makes it from the traces"; exit 2; }
     for n in ${GRASS_SHARDS:-1}; do
       # every (arm, placement) of this batch and N, in an order shuffled with a seed fixed by batch and N,
@@ -120,6 +126,7 @@ case "$set" in
       for arm in ${GRASS_REPLAY_ARMS:-forced:6 forced:0 natural:6 natural:0}; do
         for pl in $( [ "$n" = 1 ] && echo rr || echo ${GRASS_PLACEMENTS:-rr} ); do combos+=("$arm/$pl"); done
       done
+      if [ -n "${GRASS_COMBOS:-}" ]; then combos=(${GRASS_COMBOS}); fi
       order=$(printf '%s\n' "${combos[@]}" | python3 -c 'import sys, random; l = sys.stdin.read().split(); random.Random(int(sys.argv[1])).shuffle(l); print(" ".join(l))' "$((1000 * bid + n))")
       echo "== batch $bid, $n GPU(s), order: $order"
       for combo in $order; do
@@ -130,9 +137,13 @@ case "$set" in
         if [ "$k" = 0 ]; then mode=(--mode full); else mode=(--mode pillar --stride "$k"); fi
         if [ -n "$policy" ]; then mode+=(--batch-policy "$policy"); fi
         if [ -n "$rule" ]; then mode+=(--draft-rule "${rule//x/:}"); fi
-        if [ "$pl" = groups_est ] || [ "$pl" = prompt_est ]; then
+        if [ "$pl" = groups_est ] || [ "$pl" = prompt_est ] || [ "$pl" = joint_est ]; then
           [ -f "$est" ] || { echo "== no estimate table $est (independent trace, gen_traces.py --seed-offset 1)"; exit 2; }
           mode+=(--estimate-table "$est")
+        fi
+        if [ "$pl" = joint_est ]; then
+          [ -f "$acc" ] || { echo "== no acceptance table $acc (acceptance_table.py on an independent replay)"; exit 2; }
+          mode+=(--acceptance-table "$acc")
         fi
         for ((g = 0; g < n; g++)); do
           run replay "${mode[@]}" --batch "${GRASS_REPLAY_BATCH:-128}" --lengths "$lengths" --batch-id "$bid" --length-table "$table" \
