@@ -298,6 +298,25 @@ GRASS_GRES=h200:1 GRASS_SET=grid slurm/submit.sh sweep slurm/engine_profile.sbat
    with plain decoding. Results go to `results/engine_timing/l40s/replay-b00-forced-k<NN>.csv` and
    `.json`.
 
+### The short way for the third and fourth round: one script
+
+After the setup above and an L40S engine build, the two rounds below are one command, run on an
+Engaging login node:
+
+```bash
+cd ~/grass && git pull && bash output/data-analysis/slurm/teammate.sh alice --loop      # Alice: batches 4, 5, 6
+cd ~/grass && git pull && bash output/data-analysis/slurm/teammate.sh rebecca --loop    # Rebecca: batches 7, 8, 9
+```
+
+Start it inside `tmux` (`tmux new -s grass`, detach with Ctrl-b d, come back with `tmux attach -t grass`)
+so it survives a dropped connection. Every 15 minutes it looks at what exists, submits what is missing
+within the job limits (estimate traces first, then the replays at N = 4, 16, 1 and 2, 8), commits and
+pushes finished result files and `docs/status/<name>.md`, and prints what is left. It stops with
+`ALL DONE` or with a `STOP` line that names what a person has to look at. Without `--loop` it does one
+pass; running it again is always safe. It submits only through `slurm/submit.sh`, uses only the
+profiling split, and never cancels or deletes anything. If the engine build is missing it submits the
+build job first. The sections below say what it runs and why, and give the same commands by hand.
+
 ### Third round (from Mon Nov 30): the same batch on 1, 2 and 4 GPUs
 
 **Why.** The project now compares a rollout batch split over 1, 2 and 4 GPUs (plan, decision 8). In
