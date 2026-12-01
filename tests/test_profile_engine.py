@@ -207,3 +207,48 @@ def test_replay_shares_cover_the_batch_once():
     pr = [PE.build_requests(args(kind="replay", batch=128, shards=16, shard=g, placement="prompt"), render)
           for g in range(16)]
     assert [x[0] for x in pe] == [x[0] for x in pr]
+
+
+def joint_args(**kw):
+    base = dict(kind="replay", batch=128, placement="joint_est", draft_rule="joint",
+                estimate_table=str(DA / "results" / "lengths-est" / "profiling-batch00.csv"),
+                acceptance_table=str(DA / "results" / "acceptance-est" / "profiling-batch00.csv"),
+                engine_cost=str(DA / "results" / "engine_cost_l40s.json"), plan_kv_budget=295_000,
+                plan_short_draft="cautious")
+    return args(**{**base, **kw})
+
+
+def test_joint_placement_splits_the_batch_and_names_each_share_a_draft_rule():
+    rows = PE.load_lengths(args().length_table, 0)
+    by_prompt = {int(r["prompt_id"]): int(r["prompt_tokens"]) for r in rows}
+    text_to_pid = {p["prompt_text"]: p["prompt_id"] for p in PE.load_prompts(DA / "prompts" / "profiling.jsonl", 0)}
+    render = lambda text: [0] * by_prompt[text_to_pid[text]]
+    full, _ = PE.build_requests(args(kind="replay", batch=128), render)
+    n = 16
+    shares = [PE.build_requests(joint_args(shards=n, shard=g), render) for g in range(n)]
+    assert [len(s[0]) for s in shares] == [256 // n] * n
+    assert sorted(x[1] for s in shares for x in s[0]) == sorted(x[1] for x in full)
+    drafts = shares[0][1]["joint_tail_drafts_all_shares"]
+    for g, (_, info) in enumerate(shares):
+        assert info["joint_tail_drafts_all_shares"] == drafts          # every share computes the same plan
+        assert info["joint_draft_rule"] == f"12:{drafts[g]}" and drafts[g] in (2, 4, 6)
+        assert info["joint_predicted_seconds"] <= info["joint_predicted_rollout_seconds"]
+    assert PE.run_name(joint_args(shards=n, shard=3)) == "replay-b00-forced-k06-n16joint_est-g3-djoint"
+    with pytest.raises(ValueError, match="acceptance-table"):
+        PE.build_requests(joint_args(shards=n, shard=0, acceptance_table=""), render)
+    with pytest.raises(ValueError, match="joint_est"):
+        PE.build_requests(joint_args(shards=n, shard=0, placement="rr"), render)
+
+
+def test_acceptance_table_is_the_prompt_mean_of_tokens_per_cycle():
+    AT = load("acceptance_table")
+    summary = {"name": "replay-b03-forced-k06", "kind": "replay", "mode": "pillar", "shards": 1, "subset": "",
+               "draft_rule": "", "num_requests": 256, "output_tokens": [600] * 256,
+               "per_request_cycles": [100 if i < 8 else 120 for i in range(256)]}
+    rows = AT.table(summary)
+    assert len(rows) == 32 and rows[0]["tokens_per_cycle"] == 6.0 and rows[1]["tokens_per_cycle"] == 5.0
+    assert rows[5]["batch_id"] == 3 and rows[5]["prompt_id"] == 5
+    with pytest.raises(ValueError):
+        AT.table({**summary, "shards": 4})
+    with pytest.raises(ValueError):
+        AT.table({**summary, "draft_rule": "12:4"})

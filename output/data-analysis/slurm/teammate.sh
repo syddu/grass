@@ -2,6 +2,13 @@
 # One command for Alice and Rebecca: runs the third and fourth round of docs/instructions.md for
 # their batches (multi-GPU replays of profiling batches at N = 1, 2, 4, 8, 16) and pushes the results.
 #
+# Since Dec 1 (Sydney): the replays time S3R and the group-aware placements at the fixed draft length 6
+# only. The arm that changed the draft length with the number of running requests ("12x4,4x6") is no
+# longer submitted; it was not the adaptive draft length of the proposal. Runs of it that already
+# exist stay in the results. A job submitted by an older copy of this script still runs both arms:
+# to drop the extra half, cancel it (`scancel <job id>`, the ids are in `squeue -u $USER`) and run this
+# script again; finished runs are kept and only the missing ones are submitted.
+#
 #   cd ~/grass && git pull && bash output/data-analysis/slurm/teammate.sh alice      # batches 4 5 6
 #   cd ~/grass && git pull && bash output/data-analysis/slurm/teammate.sh rebecca    # batches 7 8 9
 #
@@ -32,7 +39,7 @@ cd "$here"
 state="$GRASS_SCRATCH/teammate-$who.jobs"; touch "$state"      # lines: <key> <job id>
 est_dir="$GRASS_SCRATCH/traces-est"
 res="results/engine_timing/l40s-mg"
-ARMS="forced:6 forced:6:greedy:12x4,4x6"
+ARMS="forced:6"     # draft length 6 only (see the note at the top)
 MAX_TRIES=3
 dry="${GRASS_DRY:-0}"
 
@@ -71,10 +78,10 @@ submit() {   # <key> <env assignments...> -- <sbatch file> [args...]; tries timi
 # --- how many runs of (batch, N) are finished ----------------------------------------------------
 have() {   # <batch> <n>
   local b; b=$(nn "$1")
-  if [ "$2" = 1 ]; then ls "$res"/replay-b"$b"-forced-k06.json "$res"/replay-b"$b"-forced-k06-d*.json 2>/dev/null | wc -l
-  else ls "$res"/replay-b"$b"-forced-k06-n"$2"[a-z]*-g*.json 2>/dev/null | wc -l; fi
+  if [ "$2" = 1 ]; then ls "$res"/replay-b"$b"-forced-k06.json 2>/dev/null | wc -l
+  else ls "$res"/replay-b"$b"-forced-k06-n"$2"[a-z]*-g[0-9].json "$res"/replay-b"$b"-forced-k06-n"$2"[a-z]*-g[0-9][0-9].json 2>/dev/null | wc -l; fi
 }
-want() { if [ "$1" = 1 ]; then echo 2; else echo $(( 4 * 2 * $1 )); fi; }   # 4 placements x 2 arms x N shares
+want() { if [ "$1" = 1 ]; then echo 1; else echo $(( 4 * $1 )); fi; }   # 4 placements x N shares, draft length 6
 placements() { if [ "$1" -ge 8 ]; then echo "rr contig prompt_est groups_est"; else echo "rr contig groups_est groups_bal"; fi; }
 
 publish() {  # commit and push result files and the status file
@@ -119,13 +126,14 @@ once() {
   # step 2: the replays, one job per (batch, N); "1,2" is one job for N = 1 and 2
   for ns in ${GRASS_NS:-4 16 1,2 8}; do
     for b in $batches; do
-      local key="replay-b$b-n$ns" h=0 w=0 n
+      local key="replay-b$b-n$ns-k6" old="replay-b$b-n$ns" h=0 w=0 n   # old: jobs of the two-arm script
       for n in ${ns//,/ }; do h=$(( h + $(have "$b" "$n") )); w=$(( w + $(want "$n") )); done
       SUMMARY+=" b$b/N$ns=$h/$w"
       [ "$h" -ge "$w" ] && continue
       left=1
       if [ ! -f "results/lengths-est/profiling-batch$(nn "$b").csv" ]; then continue; fi
       if job_active "$key"; then say "running $key ($h of $w runs written)"; continue; fi
+      if job_active "$old"; then say "running $old, submitted with both arms ($h of $w draft-length-6 runs written)"; continue; fi
       submit "$key" GRASS_SET=replay GRASS_TAG=mg GRASS_BATCH_ID="$b" GRASS_SHARDS="${ns//,/ }" \
         GRASS_REPLAY_ARMS="$ARMS" GRASS_PLACEMENTS="$(placements "${ns##*,}")" -- slurm/engine_profile.sbatch
     done

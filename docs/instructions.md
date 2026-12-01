@@ -308,6 +308,12 @@ cd ~/grass && git pull && bash output/data-analysis/slurm/teammate.sh alice --lo
 cd ~/grass && git pull && bash output/data-analysis/slurm/teammate.sh rebecca --loop    # Rebecca: batches 7, 8, 9
 ```
 
+Since Dec 1 the script times S3R and the group-aware placements at draft length 6 only; the arm that
+changed the draft length with the number of running requests is no longer submitted. If your loop was
+started before that change: stop it (Ctrl-c), `git pull`, cancel your replay jobs that are still queued
+or running (`squeue -u $USER`, then `scancel <job id>` for the `engine_profile` ones), and start the
+same command again. Finished runs are kept; only the missing draft-length-6 runs are submitted.
+
 Start it inside `tmux` (`tmux new -s grass`, detach with Ctrl-b d, come back with `tmux attach -t grass`)
 so it survives a dropped connection. Every 15 minutes it looks at what exists, submits what is missing
 within the job limits (estimate traces first, then the replays at N = 4, 16, 1 and 2, 8), commits and
