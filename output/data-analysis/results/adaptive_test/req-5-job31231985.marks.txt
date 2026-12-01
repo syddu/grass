@@ -36,3 +36,5 @@
 == replay-b00-forced-k06-n4rr-g1-r2: RUN OK  180.3 s in the engine loop, 14627 iterations, 406875 output tokens, acceptance 0.792, most requests offloaded at once 0
 == replay-b00-forced-k08-n4rr-g1-a2-8p-c3: 64 requests, prompt tokens 78 to 327, requested output tokens 1842 to 8192 (sum 406634), ignore_eos=True
 == engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8551, 'ignore_eos': True, 'spec_stride': 8}
+== adaptive draft length: rounds per draft length (index 0 = direct steps) [36309, 0, 3, 1678, 7352, 16359, 16408, 9342, 12901]
+== replay-b00-forced-k08-n4rr-g1-a2-8p-c3: RUN OK  171.9 s in the engine loop, 12497 iterations, 406883 output tokens, acceptance 0.800, most requests offloaded at once 0
