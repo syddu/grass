@@ -43,3 +43,13 @@
 == 453243 direct-decoding steps in these runs: the cost of a direct step is measured
 == replay-b00-forced-k08-n4rr-g3-a2-8p-x: 64 requests, prompt tokens 78 to 327, requested output tokens 1779 to 8192 (sum 403649), ignore_eos=True
 == engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8551, 'ignore_eos': True, 'spec_stride': 8}
+== adaptive draft length: rounds per draft length (index 0 = direct steps) [36901, 0, 2, 1582, 9981, 17827, 16189, 9784, 10169]; direct steps taken to measure their cost 0
+== replay-b00-forced-k08-n4rr-g3-a2-8p-x: RUN OK  172.3 s in the engine loop, 12504 iterations, 403920 output tokens, acceptance 0.792, most requests offloaded at once 0
+== batch 1, 4 GPU(s), share 0, order: grass s3r
+== step costs from 8 run(s), 1596 windows, 1514 s: forward pass 5.953 ms; per query token 0.0218 ms; per KV token read 0.1443 us + 0.0128 us per query token; direct step 0.0218 ms + 0.1571 us/KV token; predicted/measured 1.000
+== 1 of 1597 windows left out as disturbed (more than 8% off the fit)
+== 488191 direct-decoding steps in these runs: the cost of a direct step is measured
+== replay-b01-forced-k08-n4rr-g0-a2-8p-x: 64 requests, prompt tokens 78 to 221, requested output tokens 1310 to 8192 (sum 417602), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8445, 'ignore_eos': True, 'spec_stride': 8}
+== adaptive draft length: rounds per draft length (index 0 = direct steps) [37622, 0, 0, 530, 6739, 18051, 17904, 11114, 11504]; direct steps taken to measure their cost 0
+== replay-b01-forced-k08-n4rr-g0-a2-8p-x: RUN OK  174.5 s in the engine loop, 12107 iterations, 417872 output tokens, acceptance 0.794, most requests offloaded at once 0
