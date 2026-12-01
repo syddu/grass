@@ -8,3 +8,8 @@
 
 - submitted: replay-b7-n4-k6=31233571 replay-b7-n16-k6=31233572 replay-b7-n1,2-k6=31233573 replay-b7-n8-k6=31233575
 - finished runs (have/want):  b7/N4=0/16 b8/N4=0/16 b9/N4=0/16 b7/N16=0/64 b8/N16=0/64 b9/N16=0/64 b7/N1,2=0/9 b8/N1,2=0/9 b9/N1,2=0/9 b7/N8=0/32 b8/N8=0/32 b9/N8=0/32
+
+### 2026-12-01 16:02 EST (teammate.sh)
+
+- submitted: replay-b8-n4-k6=31235685 replay-b9-n4-k6=31235688
+- finished runs (have/want):  b7/N4=3/16 b8/N4=0/16 b9/N4=0/16 b7/N16=4/64 b8/N16=0/64 b9/N16=0/64 b7/N1,2=0/9 b8/N1,2=0/9 b9/N1,2=0/9 b7/N8=0/32 b8/N8=0/32 b9/N8=0/32
