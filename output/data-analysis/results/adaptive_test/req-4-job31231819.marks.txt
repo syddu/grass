@@ -64,3 +64,16 @@
 == replay-b00-forced-k06-n32rr-g2-r2: RUN OK  78.8 s in the engine loop, 11483 iterations, 42949 output tokens, acceptance 0.802, most requests offloaded at once 0
 == replay-b00-forced-k08-n32rr-g2-a2-8-c3: 8 requests, prompt tokens 78 to 207, requested output tokens 2127 to 8192 (sum 42913), ignore_eos=True
 == engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8431, 'ignore_eos': True, 'spec_stride': 8}
+== adaptive draft length: rounds per draft length (index 0 = direct steps) [0, 0, 109, 763, 2669, 2189, 1298, 488, 699]
+== replay-b00-forced-k08-n32rr-g2-a2-8-c3: RUN OK  76.5 s in the engine loop, 11050 iterations, 42941 output tokens, acceptance 0.848, most requests offloaded at once 0
+== share 3, order: fb3 adapt3 s3r-r2
+== replay-b00-forced-k08-n32rr-g3-a2-8p-c3: 8 requests, prompt tokens 78 to 207, requested output tokens 2054 to 8192 (sum 45642), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8431, 'ignore_eos': True, 'spec_stride': 8}
+== adaptive draft length: rounds per draft length (index 0 = direct steps) [37242, 0, 38, 0, 164, 367, 339, 189, 284]
+== replay-b00-forced-k08-n32rr-g3-a2-8p-c3: RUN OK  76.6 s in the engine loop, 8916 iterations, 45654 output tokens, acceptance 0.857, most requests offloaded at once 0
+== replay-b00-forced-k08-n32rr-g3-a2-8-c3: 8 requests, prompt tokens 78 to 207, requested output tokens 2054 to 8192 (sum 45642), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8431, 'ignore_eos': True, 'spec_stride': 8}
+== adaptive draft length: rounds per draft length (index 0 = direct steps) [0, 0, 114, 1305, 3328, 1604, 1253, 634, 731]
+== replay-b00-forced-k08-n32rr-g3-a2-8-c3: RUN OK  78.3 s in the engine loop, 11250 iterations, 45670 output tokens, acceptance 0.848, most requests offloaded at once 0
+== replay-b00-forced-k06-n32rr-g3-r2: 8 requests, prompt tokens 78 to 207, requested output tokens 2054 to 8192 (sum 45642), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8431, 'ignore_eos': True, 'spec_stride': 6}
