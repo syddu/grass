@@ -213,7 +213,13 @@ def exp(*dirs):
                 continue
             c = d.get("adaptive_cost")
             d["state"] = "" if arm == "s3r" else "no costs yet" if c is None else "measured" if c.get("plain_measured") else "first"
-            runs[(b, int(d.get("shards", 1)), int(d.get("shard", 0)), arm)] = d
+            # Until Dec 1, 6 PM the costs were fitted on S3R runs and the method's own runs together, which
+            # gave wrong costs of the direct step (fit_live_cost.py, own_runs). Those runs are left out.
+            src = (c or {}).get("source", "")
+            if arm == "grass" and c is not None and "own_runs_only" not in c and "-a2-8p-" in src:
+                d["state"] = "mixed fit"
+            d["dir"] = str(out)
+            runs[(b, int(d.get("shards", 1)), int(d.get("shard", 0)), arm)] = d     # a later directory replaces an earlier one
     if not runs:
         print("no finished runs of the experiment"); return
     print("Adaptive draft length with direct decoding (GRASS run) against S3R, same share on the same GPU in the same job.")
@@ -222,7 +228,11 @@ def exp(*dirs):
     print("Rollout time of a batch on N GPUs = its slowest share. GPU seconds = sum over the shares.\n")
     per_n = {}
     for b, n in sorted({(b, n) for b, n, _, _ in runs}, key=lambda x: (x[1], x[0])):
-        both = [g for g in range(n) if (b, n, g, "s3r") in runs and (b, n, g, "grass") in runs]
+        both = [g for g in range(n) if (b, n, g, "s3r") in runs and (b, n, g, "grass") in runs
+                and runs[(b, n, g, "grass")]["state"] != "mixed fit" and runs[(b, n, g, "s3r")]["dir"] == runs[(b, n, g, "grass")]["dir"]]
+        left_out = [g for g in range(n) if runs.get((b, n, g, "grass"), {}).get("state") == "mixed fit"]
+        if left_out:
+            print(f"batch {b}, {n:2d} GPU(s): shares {left_out} left out, their costs came from a fit on both engine builds (to be rerun)")
         if not both:
             continue
         s = np.array([runs[(b, n, g, "s3r")]["engine_seconds"] for g in both])
