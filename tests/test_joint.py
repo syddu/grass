@@ -14,6 +14,11 @@ def survival():
     joint.set_survival(AcceptanceModel.s3r_qwen3_1p7b().survival)
 
 
+def test_default_survival_is_the_simulators_curve():
+    import importlib
+    assert np.allclose(importlib.reload(joint).SURVIVAL, AcceptanceModel.s3r_qwen3_1p7b().survival)
+
+
 def batch(seed=0, prompts=32, answers=8):
     """Per-prompt estimates: every answer of a prompt has the same length and acceptance."""
     rng = np.random.default_rng(seed)

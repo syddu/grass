@@ -18,8 +18,12 @@ import numpy as np
 TAIL = 12                 # the GPU's own draft length applies while at most this many requests run
 K_BULK = 6
 K_TAIL = (2, 4, 6)        # a cycle can only be shortened below the engine's spec_stride
-# S3R v2 Figure 9, Qwen3-1.7B: probability that the first j draft tokens are all accepted
-SURVIVAL = None           # set by ``set_survival``; the simulator's AcceptanceModel.survival
+# Probability that the first j draft tokens are all accepted: S3R v2 Figure 9, Qwen3-1.7B, positions 7 to
+# 10 extrapolated (the same curve as the simulator's AcceptanceModel.s3r_qwen3_1p7b; a test checks it).
+_S3R = [0.950, 0.887, 0.820, 0.753, 0.689, 0.629]
+while len(_S3R) < 10:
+    _S3R.append(_S3R[-1] * 0.629 / 0.689)
+SURVIVAL = np.asarray(_S3R)
 # Extra seconds per iteration at short tail drafts, so that the model reproduces the L40S grid at 1 to
 # 32 requests (the engine cost, fitted on draft length 6 and plain decoding, is 2 to 12% too fast at
 # draft length 4 and 5 to 14% at 2). Rough: five single runs per draft length.
@@ -54,8 +58,6 @@ class Planner:
     def __init__(self, engine, kv_budget, prompt, length, power, short=None):
         """``engine``: a ``grass.engine_cost.IterCost`` or its coefficient dict. ``short``: extra seconds
         per iteration by tail draft length (``SHORT_DRAFT_S``); None keeps the class default."""
-        if SURVIVAL is None:
-            raise RuntimeError("call grass.joint.set_survival first")
         self.c, self.budget = getattr(engine, "coef", engine), float(kv_budget)
         self.p, self.L = np.asarray(prompt, float), np.asarray(length, float)
         self.power = np.asarray(power, float)
