@@ -132,9 +132,11 @@ def check(out):
 
 
 ARMS = [("s3r", "-k06-", ""), ("s3r-r2", "-k06-", "-r2"), ("s3r8", "-k08-", "-a2-8-nocost"), ("plain", "-full-", ""),
-        ("adapt", "-k08-", "-a2-8-c1"), ("fb1", "-k08-", "-a2-8p-c1"), ("fb2", "-k08-", "-a2-8p-c2")]
+        ("adapt", "-k08-", "-a2-8-c1"), ("fb1", "-k08-", "-a2-8p-c1"), ("fb2", "-k08-", "-a2-8p-c2"),
+        ("adapt3", "-k08-", "-a2-8-c3"), ("fb3", "-k08-", "-a2-8p-c3")]
 LABEL = {"s3r": "S3R (draft 6)", "s3r-r2": "S3R again", "s3r8": "draft 6, engine built for 8", "plain": "direct decoding only",
-         "adapt": "adaptive 2-8", "fb1": "adaptive 2-8 or direct (first costs)", "fb2": "adaptive 2-8 or direct (refitted costs)"}
+         "adapt": "adaptive 2-8", "fb1": "adaptive 2-8 or direct (first costs)", "fb2": "adaptive 2-8 or direct (refitted costs)",
+         "adapt3": "adaptive 2-8 (costs incl. direct step)", "fb3": "adaptive 2-8 or direct (direct step measured)"}
 
 
 def speed(out):
@@ -183,7 +185,7 @@ def speed(out):
         a, b = np.array([tot[arm][g] for g in both]), np.array([tot["s3r"][g] for g in both])
         print(f"  {LABEL[arm]:40} shares {both}: total {100 * (b.sum() / a.sum() - 1):+5.1f}%, slowest share {100 * (b.max() / a.max() - 1):+5.1f}%, "
               f"per share {', '.join(f'{100 * (y / x - 1):+.1f}' for x, y in zip(a, b))}")
-    for name in ("cost1.json", "cost2.json"):
+    for name in ("cost1.json", "cost2.json", "cost3.json"):
         if (out / name).exists():
             c = json.loads((out / name).read_text())
             print(f"{name}: " + ", ".join(f"{k} {v:.4g}" for k, v in c["coef"].items()) + f"; plain {c.get('plain')}; "

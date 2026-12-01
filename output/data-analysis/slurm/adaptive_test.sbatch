@@ -12,7 +12,7 @@
 #   ADAPT_OUT         directory for the small result files (the watcher commits them)
 # and optionally
 #   ADAPT_BATCH=0  ADAPT_SHARDS=32  ADAPT_SHARES="0 1 2 3"   which shares of which split are replayed
-#   ADAPT_STAGES="check speed"                               what to run
+#   ADAPT_STAGES="check speed"                               what to run (check, speed, speed2)
 #
 # check  16 requests x 512 tokens at temperature 0 (greedy), where speculation must give the same text as
 #        direct decoding up to rounding: direct decoding, S3R (draft 6), adaptive with a forced pattern that
@@ -100,7 +100,7 @@ if [[ "$stages" == *" check "* ]]; then
 fi
 
 # --- speed ---------------------------------------------------------------------------------------------
-if [[ "$stages" == *" speed "* ]]; then
+if [[ "$stages" == *" speed "* || "$stages" == *" speed2 "* ]]; then
   export GRASS_HOST_KV_FACTOR="$GRASS_HOST_KV_FACTOR_REPLAY"
   bid="${ADAPT_BATCH:-0}"; n="${ADAPT_SHARDS:-32}"; shares="${ADAPT_SHARES:-0 1 2 3}"
   b2="$(printf %02d "$bid")"
@@ -120,10 +120,14 @@ if [[ "$stages" == *" speed "* ]]; then
       adapt)  replay "$2" --mode pillar --stride 8 --adaptive "2-8"       --adaptive-cost "$out/cost1.json" --run-tag c1 ;;
       fb1)    replay "$2" --mode pillar --stride 8 --adaptive "2-8+plain" --adaptive-cost "$out/cost1.json" --run-tag c1 ;;
       fb2)    replay "$2" --mode pillar --stride 8 --adaptive "2-8+plain" --adaptive-cost "$out/cost2.json" --run-tag c2 ;;
+      adapt3) replay "$2" --mode pillar --stride 8 --adaptive "2-8"       --adaptive-cost "$out/cost3.json" --run-tag c3 ;;
+      fb3)    replay "$2" --mode pillar --stride 8 --adaptive "2-8+plain" --adaptive-cost "$out/cost3.json" --run-tag c3 ;;
       *) echo "unknown arm $1" >&2; return 2 ;;
     esac || { echo "== RUN FAILED: $1 share $2"; status=4; }
   }
   base="replay-b$b2-forced"
+fi
+if [[ "$stages" == *" speed "* ]]; then
   for g in $shares; do arm s3r "$g"; done
   [ -f "$out/cost1.json" ] || python "$da/fit_live_cost.py" --out "$out/cost1.json" $(for g in $shares; do echo "$out/$base-k06-n${n}rr-g$g.csv"; done) \
     || { echo "== NO STEP COSTS from the S3R runs; nothing more to run"; exit 6; }
@@ -133,6 +137,28 @@ if [[ "$stages" == *" speed "* ]]; then
     || { echo "== no second fit; fb2 uses the first"; cp "$out/cost1.json" "$out/cost2.json"; }
   for g in $shares; do
     order=$(python3 -c 'import sys, random; l = "fb2 adapt plain s3r-r2 s3r8".split(); random.Random(int(sys.argv[1])).shuffle(l); print(" ".join(l))' "$((1000 * bid + 37 * n + g))")
+    echo "== share $g, order: $order"
+    for a in $order; do arm "$a" "$g"; done
+  done
+  python "$da/adaptive_test_report.py" speed "$out" | tee "$out/speed.txt" || true
+fi
+
+# --- speed2: the fallback with a measured cost of the direct step ---------------------------------------
+# A run of S3R contains no direct decoding, so the "speed" stage cannot know what a direct step costs and
+# hardly ever falls back. Here the step costs are fitted from S3R and direct-decoding-only runs of the
+# same shares on this GPU (both are ordinary runs; nothing is taken from a stored file):
+#   s3r, plain   the two references, first
+#   fb3          adaptive 2 to 8 or a direct step, with those costs
+#   adapt3       adaptive 2 to 8 without direct decoding, with those costs
+#   s3r-r2       S3R a second time (run-to-run difference)
+if [[ "$stages" == *" speed2 "* ]]; then
+  for g in $shares; do arm s3r "$g"; arm plain "$g"; done
+  [ -f "$out/cost3.json" ] || python "$da/fit_live_cost.py" --out "$out/cost3.json" \
+      $(for g in $shares; do echo "$out/$base-k06-n${n}rr-g$g.csv" "$out/$base-full-n${n}rr-g$g.csv"; done) \
+    || { echo "== NO STEP COSTS from the S3R and direct-decoding runs; nothing more to run"; exit 6; }
+  grep -q '"plain"' "$out/cost3.json" || echo "== WARNING: no direct-step cost was fitted; fb3 will hardly fall back"
+  for g in $shares; do
+    order=$(python3 -c 'import sys, random; l = "fb3 adapt3 s3r-r2".split(); random.Random(int(sys.argv[1])).shuffle(l); print(" ".join(l))' "$((2000 * bid + 37 * n + g))")
     echo "== share $g, order: $order"
     for a in $order; do arm "$a" "$g"; done
   done
