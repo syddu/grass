@@ -43,6 +43,9 @@ Draft policies (the draft length of an answer is chosen at the start of each cyc
              iterations) and 1 / running for the others. An answer wrongly thought to finish early is
              treated as under "adaptive", so a wrong length estimate cannot slow it down.
   critical_true  the same with the true remaining tokens.
+  goodput    one draft length for all answers of a GPU, chosen again every EPOCH iterations as the k
+             with the most expected tokens per second, sum_i tokens_i(k) / (fixed * (k + 2) +
+             sum_i work_i(k)): the per-batch rule of TurboSpec with our cost model, for comparison.
 
 Placements: rr (S3R), prompt_est (group-aware scheduling at the GPU level: longest first on a
 per-prompt length estimate), steps (the joint planner's placement, `grass/joint.py`).
@@ -82,6 +85,7 @@ ARMS = {  # name: (placement, draft policy, candidate draft lengths)
     "GRASS (joint), k <= 8":                                ("prompt_est", "joint", (2, 3, 4, 5, 6, 7, 8)),
     "GRASS (joint), steps placement, k <= 8":               ("steps", "joint", (2, 3, 4, 5, 6, 7, 8)),
     "GRASS with true remaining lengths (ceiling), k <= 8":  ("prompt_est", "joint_true", (2, 3, 4, 5, 6, 7, 8)),
+    "one draft length per GPU (as TurboSpec), k <= 6":      ("rr", "goodput", (2, 3, 4, 5, 6)),
     "critical-path draft on S3R placement, k <= 6":         ("rr", "critical", (2, 3, 4, 5, 6)),
     "GRASS (critical path), k <= 6":                        ("prompt_est", "critical", (2, 3, 4, 5, 6)),
     "GRASS (critical path), k <= 8":                        ("prompt_est", "critical", (2, 3, 4, 5, 6, 7, 8)),
@@ -185,6 +189,14 @@ def simulate(parts, policy, ks, prompt, length, acc, start, uniforms, cum, a0, e
                 else:
                     rem = np.where(gen[i] < est[i], est[i] - gen[i], CAP - gen[i]).clip(min=1).astype(float)
                 k_plan[i] = joint_plan(rem, a_hat[i], prompt[i] + gen[i], ks, cum)
+        if policy == "goodput":
+            for s, idx in enumerate(parts):
+                i = idx[alive[idx]]
+                if len(i) == 0:
+                    continue
+                ctx_i = (prompt[i] + gen[i]).astype(float)
+                rate = [expected_tokens(kk, a_hat[i], cum).sum() / (FIXED * (kk + 2) + work(kk, ctx_i).sum()) for kk in ks]
+                k_plan[i] = ks[int(np.argmax(rate))]
         if policy in ("critical", "critical_true"):
             for s, idx in enumerate(parts):
                 i = idx[alive[idx]]
