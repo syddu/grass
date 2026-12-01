@@ -17,7 +17,10 @@
 # check  16 requests x 512 tokens at temperature 0 (greedy), where speculation must give the same text as
 #        direct decoding up to rounding: direct decoding, S3R (draft 6), adaptive with a forced pattern that
 #        goes through every switch (direct step, short and long drafts, back and forth), and the engine
-#        built for drafts up to 8 but drafting 6. adaptive_test_report.py compares the token ids.
+#        built for drafts up to 8 but drafting 6. adaptive_test_report.py compares the token ids, and uses
+#        the logit lead of every token of direct decoding to tell a rounding tie from a wrong token.
+#        A failed check is reported (exit 5 at the end) but does not stop the speed runs unless
+#        ADAPT_STOP_ON_CHECK=1.
 # speed  the shares ADAPT_SHARES of profiling batch ADAPT_BATCH split over ADAPT_SHARDS GPUs (S3R's split),
 #        forced lengths, temperature 1, one run per share and arm on this GPU:
 #          s3r        draft 6, the baseline                                (engine built for draft 6)
@@ -69,15 +72,31 @@ status=0
 # --- check: same text as direct decoding at temperature 0 ---------------------------------------------
 if [[ "$stages" == *" check "* ]]; then
   small=(grid --batch 16 --tokens 512 --temperature 0 --save-tokens)
-  run "${small[@]}" --mode full                                   || { echo "== CHECK RUN FAILED: direct decoding"; exit 4; }
+  # direct decoding also records how far each token led the second choice (rounding tie or wrong token?)
+  run "${small[@]}" --mode full --token-margin                    || { echo "== CHECK RUN FAILED: direct decoding"; exit 4; }
   run "${small[@]}" --mode pillar --stride 6                      || { echo "== CHECK RUN FAILED: S3R"; exit 4; }
   run "${small[@]}" --mode pillar --stride 8 --adaptive "2-8+plain" --run-tag nocost \
                                                                   || { echo "== CHECK RUN FAILED: engine for drafts up to 8, drafting 6"; exit 4; }
   run "${small[@]}" --mode pillar --stride 8 --adaptive "2-8+plain,force=0/0/6/0/3/8/8/0/2/5/0/0/0/7/4" --run-tag forced \
                                                                   || { echo "== CHECK RUN FAILED: adaptive, forced pattern"; exit 4; }
-  python "$da/adaptive_test_report.py" check "$out" | tee "$out/check.txt"
-  grep -q "^CHECK PASSED" "$out/check.txt" || { echo "== CHECK FAILED: outputs differ from direct decoding more than S3R's do; no speed runs"; exit 5; }
-  echo "== CHECK OK"
+  # more of the same for the comparison, not needed for a verdict: S3R at other draft lengths (how often
+  # does unchanged S3R drift from direct decoding?), the forced pattern again with a record of every round
+  # (drafted and verified tokens), and a second forced pattern
+  run "${small[@]}" --mode pillar --stride 3                      || echo "== extra check run failed: S3R, draft 3"
+  run "${small[@]}" --mode pillar --stride 8                      || echo "== extra check run failed: S3R, draft 8"
+  run "${small[@]}" --mode pillar --stride 8 --adaptive "2-8+plain,force=0/0/6/0/3/8/8/0/2/5/0/0/0/7/4" --run-tag forcedm --token-margin \
+                                                                  || echo "== extra check run failed: adaptive, forced pattern with the per-round record"
+  run "${small[@]}" --mode pillar --stride 8 --adaptive "2-8+plain,force=6/0/0/4/0/8/2/0/0/0/5/7/0/3/8" --run-tag forced2 --token-margin \
+                                                                  || echo "== extra check run failed: adaptive, second forced pattern"
+  python "$da/adaptive_test_report.py" check "$out" | tee "$out/check.txt" || echo "== the check report stopped with an error"
+  if grep -q "^CHECK PASSED" "$out/check.txt"; then
+    echo "== CHECK OK"
+  else
+    echo "== CHECK FAILED: outputs differ from direct decoding by more than rounding ties (see check.txt)"
+    status=5
+    [ "${ADAPT_STOP_ON_CHECK:-0}" = 1 ] && { echo "== no speed runs"; exit 5; }
+    echo "== speed runs go ahead (speed does not depend on the check); the result must be read with check.txt"
+  fi
 fi
 
 # --- speed ---------------------------------------------------------------------------------------------
