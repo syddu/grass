@@ -1,6 +1,6 @@
 # GRASS: instructions for Alice, Rebecca and their agents
 
-Last updated: Mon 2026-11-30, evening Eastern. The current round is "Third round" below.
+Last updated: Tue 2026-12-01, early morning Eastern. The current rounds are "Third round" and "Fourth round" below.
 
 This file says what Alice and Rebecca run on their own Engaging accounts, with exact commands. It is the
 only place tasks come from, and it is rewritten as results come in, so run `git pull` and read it again
@@ -298,6 +298,25 @@ GRASS_GRES=h200:1 GRASS_SET=grid slurm/submit.sh sweep slurm/engine_profile.sbat
    with plain decoding. Results go to `results/engine_timing/l40s/replay-b00-forced-k<NN>.csv` and
    `.json`.
 
+### The short way for the third and fourth round: one script
+
+After the setup above and an L40S engine build, the two rounds below are one command, run on an
+Engaging login node:
+
+```bash
+cd ~/grass && git pull && bash output/data-analysis/slurm/teammate.sh alice --loop      # Alice: batches 4, 5, 6
+cd ~/grass && git pull && bash output/data-analysis/slurm/teammate.sh rebecca --loop    # Rebecca: batches 7, 8, 9
+```
+
+Start it inside `tmux` (`tmux new -s grass`, detach with Ctrl-b d, come back with `tmux attach -t grass`)
+so it survives a dropped connection. Every 15 minutes it looks at what exists, submits what is missing
+within the job limits (estimate traces first, then the replays at N = 4, 16, 1 and 2, 8), commits and
+pushes finished result files and `docs/status/<name>.md`, and prints what is left. It stops with
+`ALL DONE` or with a `STOP` line that names what a person has to look at. Without `--loop` it does one
+pass; running it again is always safe. It submits only through `slurm/submit.sh`, uses only the
+profiling split, and never cancels or deletes anything. If the engine build is missing it submits the
+build job first. The sections below say what it runs and why, and give the same commands by hand.
+
 ### Third round (from Mon Nov 30): the same batch on 1, 2 and 4 GPUs
 
 **Why.** The project now compares a rollout batch split over 1, 2 and 4 GPUs (plan, decision 8). In
@@ -398,6 +417,38 @@ git pull --rebase origin main && git push origin HEAD:main
 ```
 
 and note the job ids and `RUN OK` lines in your status file. A failure follows rule 7.
+
+### Fourth round (from Tue Dec 1): the same batches on 8 and 16 GPUs
+
+**Why.** With many GPUs each GPU holds few answers (16 at N = 16), so dealing answers out in order no
+longer gives every GPU a sample of every prompt. The simulator predicts that a placement using the
+per-prompt length estimate starts to gain there (about 2% at N = 16, nothing at N = 8). Sydney's account
+runs batches 0 to 3 at N = 8, 16 and 32 with exactly the settings below; Alice (batches 4, 5, 6) and
+Rebecca (7, 8, 9) add theirs so that the comparison rests on 10 batches. The method is the one of the
+third round: N shares replayed one after the other on one L40S, batch time = slowest share.
+
+New placement in this round: `prompt_est` spreads single answers over the GPUs (siblings split, like
+`rr`) and balances the GPUs on the per-prompt length estimate. It needs the same estimate table as
+`groups_est` (step 1 of the third round), and `main` at 54d13d0 or later (`git pull`).
+
+Run this round after your third-round jobs (N = 1, 2, 4) are submitted. One job per batch and N:
+
+```bash
+export GRASS_SET=replay GRASS_TAG=mg GRASS_PLACEMENTS="rr contig prompt_est groups_est"
+export GRASS_REPLAY_ARMS="forced:6 forced:6:greedy:12x4,4x6"
+GRASS_BATCH_ID=<b> GRASS_SHARDS="8"  slurm/submit.sh sweep slurm/engine_profile.sbatch
+GRASS_BATCH_ID=<b> GRASS_SHARDS="16" slurm/submit.sh sweep slurm/engine_profile.sbatch
+```
+
+(`timing` instead of `sweep` works too while fewer than 2 timing jobs are queued.) Estimated time: about
+2.7 hours at N = 8 (64 runs) and 4.5 hours at N = 16 (128 runs). A job that reaches the 6-hour limit is
+submitted again with the same command; runs whose `.json` exists are skipped. Note that
+`GRASS_PLACEMENTS` differs from the third round: export it again before each kind of job.
+
+N = 32 runs on Sydney's account only (about 6 hours, `sweep` only, without `contig`).
+
+When a job is done: one `RUN OK` line per run (64 or 128), then commit and push as in the third round
+(`git add results/engine_timing/l40s-mg*`), and note the job ids in your status file.
 
 **After the freeze (Tue Dec 1, 12:00 Eastern, only when this file says the freeze has happened):** the
 20 evaluation trace batches, split as Sydney 0 to 6, Alice 7 to 13, Rebecca 14 to 19, then the same
