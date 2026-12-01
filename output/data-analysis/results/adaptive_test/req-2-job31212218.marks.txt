@@ -131,3 +131,11 @@
 == replay-b00-forced-k06-n32rr-g3-r2: RUN OK  75.5 s in the engine loop, 10823 iterations, 45670 output tokens, acceptance 0.815, most requests offloaded at once 0
 == replay-b00-forced-k08-n32rr-g3-a2-8-nocost: 8 requests, prompt tokens 78 to 207, requested output tokens 2054 to 8192 (sum 45642), ignore_eos=True
 == engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8431, 'ignore_eos': True, 'spec_stride': 8}
+== adaptive draft length: rounds per draft length (index 0 = direct steps) [0, 0, 0, 0, 0, 0, 7917, 0, 0]
+== replay-b00-forced-k08-n32rr-g3-a2-8-nocost: RUN OK  80.3 s in the engine loop, 11480 iterations, 45673 output tokens, acceptance 0.795, most requests offloaded at once 0
+== replay-b00-forced-k08-n32rr-g3-a2-8-c1: 8 requests, prompt tokens 78 to 207, requested output tokens 2054 to 8192 (sum 45642), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8431, 'ignore_eos': True, 'spec_stride': 8}
+== adaptive draft length: rounds per draft length (index 0 = direct steps) [0, 0, 0, 0, 258, 1508, 1695, 1174, 2461]
+== replay-b00-forced-k08-n32rr-g3-a2-8-c1: RUN OK  76.3 s in the engine loop, 10987 iterations, 45671 output tokens, acceptance 0.827, most requests offloaded at once 0
+== replay-b00-forced-full-n32rr-g3: 8 requests, prompt tokens 78 to 207, requested output tokens 2054 to 8192 (sum 45642), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'full', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8431, 'ignore_eos': True}
