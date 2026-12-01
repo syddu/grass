@@ -35,7 +35,9 @@ import pandas as pd
 D = Path(__file__).resolve().parent
 sys.path.insert(0, str(D)); sys.path.insert(0, str(D.parent / 'code'))
 import headroom as H  # noqa: E402
+from grass import joint  # noqa: E402
 from grass import policies as P  # noqa: E402
+from grass.joint import K_BULK, TAIL, Planner, improve, lpt, power_from_tpc  # noqa: E402
 from grass.placement import place  # noqa: E402
 from grass.schemas import CostModel  # noqa: E402
 from grass.sim import simulate  # noqa: E402
@@ -43,14 +45,10 @@ from grass.sim.simulator import PREFILL, RUNNING  # noqa: E402
 
 MG = D / 'results/engine_timing/l40s-mg'
 ACC = H.AcceptanceModel.s3r_qwen3_1p7b()
-SURV = np.asarray(ACC.survival)
-TAIL = 12                 # the GPU's own draft length applies while at most this many requests run
-K_BULK = 6
+joint.set_survival(ACC.survival)
 K_TAIL = (2, 4, 6, 8)     # 8 needs spec_stride 8 in the engine (a cycle can only be shortened)
-# With "corrected" as fifth argument: extra seconds per iteration at short drafts, set so that the
-# simulator reproduces the L40S grid at 1 to 32 requests (it is 2 to 12% too fast at draft length 4 and
-# 5 to 14% at 2 without it; within 3% at 0 and 6). Rough: five single runs per draft length.
-SHORT_DRAFT_S = ((2, 0.00075), (4, 0.00045), (8, 0.00015))
+# With "corrected" as fifth argument the simulator and the cost model use joint.SHORT_DRAFT_S.
+SHORT_DRAFT_S = joint.SHORT_DRAFT_S
 ARMS = {  # name: (placement, draft)
     "A1 baseline":                  ("rr", "k6"),
     "draft rule alone":             ("rr", "rule"),
@@ -64,110 +62,6 @@ ARMS = {  # name: (placement, draft)
     "J3 placement + online draft":  ("q75_eq_k", "online"),
     "ceiling (true values)":        ("true_k", "gpu_true"),
 }
-
-
-def tau(power, k):
-    """Expected tokens per cycle at draft length k for acceptance powers ``power``."""
-    power = np.asarray(power, dtype=float)
-    return 1.0 + (SURV[None, :k] ** power[:, None]).sum(axis=1) if k else np.ones(len(power))
-
-
-def power_from_tpc(tpc, k=K_BULK):
-    lo, hi = np.full(len(tpc), 0.02), np.full(len(tpc), 20.0)
-    for _ in range(60):
-        mid = np.sqrt(lo * hi)
-        big = tau(mid, k) > tpc
-        lo, hi = np.where(big, mid, lo), np.where(big, hi, mid)
-    return np.sqrt(lo * hi)
-
-
-class Planner:
-    """Seconds one GPU needs for a set of requests (docstring of the module)."""
-
-    short = {}                # extra seconds per iteration at a short tail draft length (SHORT_DRAFT_S)
-
-    def __init__(self, engine, kv_budget, prompt, length, power):
-        self.c, self.budget = engine.coef, float(kv_budget)
-        self.p, self.L = np.asarray(prompt, float), np.asarray(length, float)
-        self.ctx = self.p + self.L / 2
-        self.tau = {k: tau(power, k) for k in set(K_TAIL) | {K_BULK}}
-        self.steps6 = self.L / self.tau[K_BULK] * (K_BULK + 2)
-
-    def _work(self, idx, tokens, k):
-        """Variable seconds and iterations per request for ``tokens`` at draft length k."""
-        c, ctx = self.c, self.ctx[idx]
-        cyc = tokens / self.tau[k][idx]
-        sparse = np.maximum(192.0, 0.05 * ctx)
-        per_cycle = (c["q_exec"] * (2 * k + 1) + c["kv_draft"] * sparse * k + c["kv_dense"] * ctx
-                     + c["qkv_extra"] * k * ctx + c["request_iters"] * (k + 2))
-        return cyc * per_cycle, cyc * (k + 2)
-
-    def seconds(self, idx, k_tail):
-        idx = np.asarray(idx)
-        if len(idx) == 0:
-            return 0.0
-        L = self.L[idx]
-        if len(idx) > TAIL:      # bulk at K_BULK until only TAIL requests are left
-            s6 = self.steps6[idx]
-            cut = np.sort(s6)[-TAIL - 1]
-            bulk = L * np.minimum(1.0, cut / s6)
-            v1, it1 = self._work(idx, bulk, K_BULK)
-            iters = max(it1.max(), float((it1 * self.ctx[idx]).sum()) / self.budget)
-            var = v1.sum()
-            rest = L - bulk
-        else:
-            iters, var, rest = 0.0, 0.0, L
-        v2, it2 = self._work(idx, rest, k_tail)
-        return (self.c["forwards"] * (iters + it2.max()) + self.short.get(k_tail, 0.0) * it2.max()
-                + var + v2.sum())
-
-    def best(self, idx, ks=K_TAIL):
-        t = [self.seconds(idx, k) for k in ks]
-        j = int(np.argmin(t))
-        return t[j], ks[j]
-
-
-def lpt(plan, n, order, ks, cap=None):
-    """Longest first; ``cap`` limits the requests per GPU (equal counts when it is len / n)."""
-    parts = [[] for _ in range(n)]
-    t = np.zeros(n)
-    for i in order:
-        cand = [plan.best(parts[g] + [i], ks)[0] if cap is None or len(parts[g]) < cap else np.inf for g in range(n)]
-        g = int(np.argmin(cand))          # the GPU that ends earliest with this request added
-        parts[g].append(int(i)); t[g] = cand[g]
-    return parts, t
-
-
-def improve(plan, parts, t, ks, rounds=60, moves=True):
-    """Moves and swaps off the slowest GPU while the predicted rollout time falls."""
-    n = len(parts)
-    for _ in range(rounds):
-        g = int(np.argmax(t))
-        best = (t[g] - 1e-6, None)
-        for a in parts[g]:
-            ga = [x for x in parts[g] if x != a]
-            ta = plan.best(ga, ks)[0] if ga else 0.0
-            for h in range(n):
-                if h == g:
-                    continue
-                th = plan.best(parts[h] + [a], ks)[0] if moves else np.inf
-                if max(ta, th) < best[0]:
-                    best = (max(ta, th), (a, None, h, ta, th))
-                for b in set(parts[h]):
-                    if plan.steps6[b] >= plan.steps6[a]:
-                        continue
-                    hb = [x for x in parts[h] if x != b] + [a]
-                    t1, t2 = plan.best(ga + [b], ks)[0], plan.best(hb, ks)[0]
-                    if max(t1, t2) < best[0]:
-                        best = (max(t1, t2), (a, b, h, t1, t2))
-        if best[1] is None:
-            break
-        a, b, h, t1, t2 = best[1]
-        parts[g].remove(a); parts[h].append(a)
-        if b is not None:
-            parts[h].remove(b); parts[g].append(b)
-        t[g], t[h] = t1, t2
-    return parts, t
 
 
 def assign(kind, n, plans, p, l, g, est_len):
