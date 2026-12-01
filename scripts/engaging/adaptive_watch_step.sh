@@ -1,0 +1,129 @@
+#!/usr/bin/env bash
+# One round of the adaptive-draft-length test watcher (scripts/engaging/adaptive_watch.sh runs it once
+# a minute from its own copy of the repository, after pulling the branch).
+#
+# Request file: output/data-analysis/slurm/adaptive_request.env, shell variables:
+#   REQ_ID        a new number for every test to submit (a number seen before is not submitted again)
+#   ENGINE_SHA    commit of the engine fork to run (fetched into scratch, apart from the shared build)
+#   SBATCH_ARGS   partition and time, e.g. "-p mit_normal_gpu -t 02:00:00"
+#   JOB_ENV       settings for slurm/adaptive_test.sbatch, e.g. "ADAPT_SHARDS=32 ADAPT_SHARES='0 1'". The job
+#                 writes its small result files to $WATCH_ROOT/results/req-<REQ_ID>/ (ADAPT_OUT).
+#   RELEASE_ID / RELEASE_JOBS   optional: once no test job is left, run `scontrol release` on these
+#                 job ids (jobs of the other experiments that were held for the test), once per id
+# At most MAX_SUBMITS test jobs are ever submitted by one watcher. Nothing is cancelled or deleted.
+set -u
+MAX_SUBMITS=8
+root="$WATCH_ROOT"; state="$root/state"; clone="$WATCH_CLONE"
+da="$clone/output/data-analysis"
+out="$da/results/adaptive_test"
+mkdir -p "$out" "$state" "$root/logs"
+say() { echo "[$(date '+%m-%d %H:%M:%S')] $*"; }
+
+REQ_ID=""; ENGINE_SHA=""; SBATCH_ARGS=""; JOB_ENV=""; RELEASE_ID=""; RELEASE_JOBS=""
+req="$da/slurm/adaptive_request.env"
+# shellcheck disable=SC1090
+[ -f "$req" ] && source "$req"
+
+# --- submit a new request ----------------------------------------------------------------------------
+if [ -n "$REQ_ID" ] && [ ! -e "$state/req-$REQ_ID.job" ] && [ ! -e "$state/req-$REQ_ID.failed" ]; then
+  n=$(ls "$state" | grep -c '^req-.*\.job$')
+  if [ "$n" -ge "$MAX_SUBMITS" ]; then
+    say "request $REQ_ID not submitted: $n test jobs already submitted (limit $MAX_SUBMITS)"
+    touch "$state/req-$REQ_ID.failed"
+  else
+    eng="$root/engine/$ENGINE_SHA"
+    if [ ! -d "$eng/.git" ]; then
+      url="$(git -C "$clone" config -f .gitmodules submodule.output/code/SparseSpec.url)"
+      mkdir -p "$root/engine"
+      git clone -q "$url" "$eng.tmp" && git -C "$eng.tmp" checkout -q --detach "$ENGINE_SHA" && mv "$eng.tmp" "$eng"
+    fi
+    if [ "$(git -C "$eng" rev-parse HEAD 2>/dev/null)" != "$ENGINE_SHA" ]; then
+      say "request $REQ_ID: could not get engine commit $ENGINE_SHA"
+      mv "$eng.tmp" "$eng.broken-$(date +%s)" 2>/dev/null
+      echo "engine commit $ENGINE_SHA not found" > "$state/req-$REQ_ID.failed"
+    else
+      # shellcheck disable=SC2086
+      jid=$(cd "$da" && eval "env ADAPT_ENGINE_SRC='$eng' ADAPT_REQ='$REQ_ID' ADAPT_OUT='$root/results/req-$REQ_ID' $JOB_ENV \
+            sbatch --parsable $SBATCH_ARGS -o '$root/logs/adaptive-test-%j.out' slurm/adaptive_test.sbatch" 2>"$state/sbatch.err")
+      jid="${jid%%;*}"
+      if [[ "$jid" =~ ^[0-9]+$ ]]; then
+        echo "$jid" > "$state/req-$REQ_ID.job"
+        say "request $REQ_ID submitted as job $jid (engine $ENGINE_SHA)"
+      else
+        say "request $REQ_ID: sbatch failed: $(cat "$state/sbatch.err")"
+        cp "$state/sbatch.err" "$state/req-$REQ_ID.failed"
+      fi
+    fi
+  fi
+fi
+
+# --- follow the test jobs ----------------------------------------------------------------------------
+# "body" holds job states without running times, so that it changes only when something happened.
+active=0
+body="$state/status.body.new"
+{
+  echo "watcher on $(cat "$root/host" 2>/dev/null), account $USER"
+  echo "request file: REQ_ID=${REQ_ID:-none} ENGINE_SHA=${ENGINE_SHA:-none}"
+  for f in "$state"/req-*.failed; do
+    [ -e "$f" ] || continue
+    echo "$(basename "$f" .failed): NOT SUBMITTED: $(head -c 400 "$f")"
+  done
+  for f in "$state"/req-*.job; do
+    [ -e "$f" ] || continue
+    id="$(basename "$f" .job)"; jid="$(cat "$f")"
+    if [ ! -e "$state/$id.done" ]; then
+      line="$(squeue -h -j "$jid" -o '%T %R' 2>/dev/null)"
+      if [ -n "$line" ]; then
+        active=$((active + 1))
+        echo "$id: job $jid $line"
+      else
+        fin="$(sacct -X -n -j "$jid" -o State,Elapsed,ExitCode 2>/dev/null | head -1 | xargs)"
+        case "$fin" in
+          ""|PENDING*|RUNNING*|REQUEUED*) active=$((active + 1)); echo "$id: job $jid between states" ;;
+          *) echo "$fin" > "$state/$id.done" ;;
+        esac
+      fi
+    fi
+    [ -e "$state/$id.done" ] && echo "$id: job $jid finished: $(cat "$state/$id.done")"
+    # the end of the job's log and its result files (the job writes them to scratch), copied every
+    # 5 minutes while it runs and once more at the end
+    log="$root/logs/adaptive-test-$jid.out"
+    if [ ! -e "$state/$id.copied" ] && { [ -e "$state/$id.done" ] || [ $((WATCH_LOOP % 5)) -eq 0 ]; }; then
+      if [ -f "$log" ]; then
+        grep -a -E "^==|Traceback|Error|FAILED|Killed|CANCELLED" "$log" | tail -n 200 > "$out/$id-job$jid.marks.txt"
+        tail -c 60000 "$log" > "$out/$id-job$jid.log"
+      fi
+      [ -d "$root/results/$id" ] && mkdir -p "$out/$id" && cp -r "$root/results/$id/." "$out/$id/"
+      [ -e "$state/$id.done" ] && touch "$state/$id.copied"
+    fi
+  done
+  # --- release the jobs that were held for the test, once the test is over --------------------------
+  if [ -n "$RELEASE_ID" ] && [ "$active" -eq 0 ] && [ ! -e "$state/release-$RELEASE_ID" ]; then
+    # shellcheck disable=SC2086
+    scontrol release $RELEASE_JOBS > "$state/release-$RELEASE_ID" 2>&1
+    echo "exit $?" >> "$state/release-$RELEASE_ID"
+  fi
+  for f in "$state"/release-*; do
+    [ -e "$f" ] || continue
+    echo "$(basename "$f"): scontrol release ran: $(tr '\n' ' ' < "$f" | head -c 300)"
+  done
+  echo "--- all jobs of this account (id partition name state reason) ---"
+  squeue -u "$USER" -h -o '%i %P %j %T %R' 2>/dev/null | sort
+} > "$body"
+if ! cmp -s "$body" "$state/status.body" || { [ "$active" -gt 0 ] && [ $((WATCH_LOOP % 10)) -eq 0 ]; }; then
+  cp "$body" "$state/status.body"
+  { echo "written $(date '+%Y-%m-%d %H:%M:%S %Z')"; cat "$body"
+    echo "--- running times (id elapsed limit) ---"; squeue -u "$USER" -h -o '%i %M %l' 2>/dev/null | sort; } > "$out/status.txt"
+fi
+
+# --- commit and push what changed -------------------------------------------------------------------
+cd "$clone" || exit 1
+git add -A output/data-analysis/results/adaptive_test >/dev/null 2>&1
+if ! git diff --cached --quiet; then
+  git commit -q -m "Adaptive draft length test: status and results from Engaging (watcher)" || exit 1
+fi
+if [ -n "$(git log --oneline "origin/$(git rev-parse --abbrev-ref HEAD)..HEAD" 2>/dev/null)" ]; then
+  git push -q origin HEAD || { git pull -q --rebase --autostash origin "$(git rev-parse --abbrev-ref HEAD)" && git push -q origin HEAD; } \
+    || say "push failed; will try again"
+fi
+exit 0
