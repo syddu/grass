@@ -3,11 +3,13 @@
 
 check   Compares output token ids of the 16-request runs at temperature 0. Greedy speculative decoding
         must give the text of direct decoding; the runs still drift apart at some point because the
-        passes are batched differently and the logits round differently, and after the first differing
-        token the texts are unrelated. So the test is relative: the adaptive run (forced through every
-        switch) must agree with direct decoding about as far as S3R does. Prints "CHECK PASSED" when
-        its mean agreeing prefix is at least 70% of S3R's and no answer differs from direct decoding in
-        its first 16 tokens unless S3R's does too.
+        passes are batched differently and bfloat16 logits round differently, and after the first
+        differing token the texts are unrelated. The direct-decoding run records, for every token, by
+        how many logits it led the second choice. A first difference is a rounding tie if the other
+        run picked exactly that second choice and the lead was small (at most 1.5 times the largest
+        lead among S3R's own first differences, and at least 0.5). Prints "CHECK PASSED" when every
+        first difference of the adaptive runs is a rounding tie and their mean agreeing prefix is at
+        least 70% of S3R's.
 speed   One line per share and arm: engine seconds, change against S3R, what the adaptive runs chose.
 """
 import json
@@ -23,34 +25,110 @@ def prefix(a, b):
     return int(d[0]) if len(d) else n
 
 
+def bf16_step(x):
+    """Spacing of bfloat16 numbers (8 significant bits) around x."""
+    return 2.0 ** (np.floor(np.log2(max(abs(x), 1e-6))) - 7)
+
+
 def check(out):
-    f = {p.name: json.loads(p.read_text())["output_token_ids"] for p in sorted(out.glob("grid-b016-*-tokens.json"))}
-    ref = next(v for k, v in f.items() if "-full-" in k)
-    rows = {}
-    for name, toks in f.items():
+    files = {p.name: json.loads(p.read_text()) for p in sorted(out.glob("grid-b016-*-tokens.json"))}
+    direct = next(v for k, v in files.items() if "-full-" in k)
+    ref = direct["output_token_ids"]
+    # direct decoding's own record of every token: index -> (highest logit, lead, id, id)
+    margin = [{int(m[0]): m[1:] for m in req} for req in direct.get("token_margin", [])]
+    have_margin = len(margin) == len(ref) and all(margin)
+    if have_margin:
+        lead = np.array([m[1] for req in margin for m in req.values()])
+        top = np.array([m[0] for req in margin for m in req.values()])
+        print(f"direct decoding, all {len(lead)} tokens: lead of the chosen token over the second choice (logits): median "
+              f"{np.median(lead):.2f}; share of tokens with a lead of at most 0.125 / 0.25 / 0.5: {np.mean(lead <= 0.125):.1%} / "
+              f"{np.mean(lead <= 0.25):.1%} / {np.mean(lead <= 0.5):.1%}; highest logit median {np.median(top):.1f} "
+              f"(bfloat16 spacing there {bf16_step(np.median(top)):.3f})")
+    rows, calls = {}, {}
+    for name, d in files.items():
         if "-full-" in name:
             continue
+        toks = d["output_token_ids"]
         rows[name] = np.array([prefix(r, t) for r, t in zip(ref, toks)])
         lens = [len(t) for t in toks]
         print(f"{name}: tokens agreeing with direct decoding before the first difference, per answer: {rows[name].tolist()}"
               f"  (answer lengths {min(lens)} to {max(lens)}, direct {min(map(len, ref))} to {max(map(len, ref))})")
-    s3r = next(v for k, v in rows.items() if "-k06-" in k)
-    ok = True
-    for name, r in rows.items():
-        if "-k06-" in name:
+        if not have_margin:
             continue
-        early = int(((r < 16) & (s3r >= 16)).sum())
-        good = r.mean() >= 0.7 * s3r.mean() and early == 0
+        # the first differing token of each answer: was it direct decoding's second choice, and by how much
+        # did direct decoding prefer its own token?
+        calls[name] = []
+        for a, (r, t, fd) in enumerate(zip(ref, toks, rows[name])):
+            if fd >= min(len(r), len(t)) or fd not in margin[a]:
+                continue
+            top1, lead1, i0, i1 = margin[a][fd]
+            second = i1 if r[fd] == i0 else i0
+            calls[name].append(dict(answer=a, at=int(fd), lead=float(lead1 if r[fd] == i0 else 0.0), top=float(top1),
+                                    second=bool(t[fd] == second)))
+        c = calls[name]
+        print(f"{name}: first difference per answer as answer@token:lead[*]  (* = NOT direct decoding's second choice): "
+              + " ".join(f"{x['answer']}@{x['at']}:{x['lead']:.3f}{'' if x['second'] else '*'}" for x in c))
+    # runs that kept a record of every round: the round in which each answer first differs
+    for name, d in files.items():
+        log = d.get("verify_log") or []
+        if name not in rows or not any(log):
+            continue
+        own = [dict() for _ in log]   # the run's own logit record: index -> every (highest logit, lead, id, id) seen there
+        for a, req in enumerate(d.get("token_margin") or []):
+            for m in req:
+                own[a].setdefault(int(m[0]), []).append(m[1:])
+        for a, fd in enumerate(rows[name]):
+            fd = int(fd)
+            if fd >= len(ref[a]):
+                continue
+            rnd = next((v for v in log[a] if v[1] <= fd < v[1] + len(v[3])), None)
+            lead_d = margin[a].get(fd) if have_margin else None
+            line = f"{name}: answer {a} first differs at token {fd}: direct decoding {ref[a][fd]}, this run {d['output_token_ids'][a][fd]}"
+            if lead_d:
+                line += f"; direct decoding's two best there {lead_d[2]}/{lead_d[3]}, lead {lead_d[1]:.3f}"
+            if rnd is None:
+                line += "; produced by a direct step"
+            else:
+                it, start, drafts, verified = rnd
+                line += (f"; round verified at iteration {it}: drafted {drafts} from token {start}, kept {verified}, "
+                         f"direct decoding has {ref[a][start:start + len(drafts) + 1]}")
+            if fd in own[a]:
+                line += "; this run's own passes at that token (lead, two best): " + ", ".join(f"{m[1]:.3f} {m[2]}/{m[3]}" for m in own[a][fd])
+            print(line)
+    s3r = next(v for k, v in rows.items() if "-k06-" in k)
+    # S3R as the authors run it, at any draft length: runs without the adaptive setting
+    plain_s3r = [k for k in rows if "-a" not in k.split("-t512")[1]]
+    ok = True
+    if have_margin:
+        base = [x for k in plain_s3r for x in calls[k]]
+        base_lead = max([x["lead"] for x in base], default=0.0)
+        limit = max(1.5 * base_lead, 0.5)
+        print(f"S3R runs ({len(plain_s3r)}): {len(base)} first differences, {sum(x['second'] for x in base)} of them direct decoding's "
+              f"second choice, largest lead {base_lead:.3f} logits. A difference counts as a rounding tie if the token is direct "
+              f"decoding's second choice and the lead is at most {limit:.3f}.")
+    for name, r in rows.items():
+        if name in plain_s3r:
+            continue
+        if have_margin:
+            bad = [x for x in calls[name] if not (x["second"] and x["lead"] <= limit)]
+            good = r.mean() >= 0.7 * s3r.mean() and not bad
+            print(f"{name}: mean agreeing prefix {r.mean():.0f} tokens (S3R {s3r.mean():.0f}); first differences that are not "
+                  f"rounding ties: {len(bad)} of {len(calls[name])}"
+                  + (" (" + ", ".join(f"answer {x['answer']} token {x['at']} lead {x['lead']:.2f}" for x in bad) + ")" if bad else "")
+                  + f"  ->  {'ok' if good else 'NOT OK'}")
+        else:
+            early = int(((r < 16) & (s3r >= 16)).sum())
+            good = r.mean() >= 0.7 * s3r.mean() and early == 0
+            print(f"{name}: mean agreeing prefix {r.mean():.0f} tokens (S3R {s3r.mean():.0f}); answers that differ within "
+                  f"16 tokens where S3R does not: {early}  ->  {'ok' if good else 'NOT OK'} (no logit record: cruder test)")
         ok &= bool(good)
-        print(f"{name}: mean agreeing prefix {r.mean():.0f} tokens (S3R {s3r.mean():.0f}); answers that differ within "
-              f"16 tokens where S3R does not: {early}  ->  {'ok' if good else 'NOT OK'}")
     for p in sorted(out.glob("grid-b016-*.json")):
         if p.name.endswith("-tokens.json"):
             continue
         d = json.loads(p.read_text())
         print(f"{d['name']}: {d.get('engine_seconds', float('nan')):.1f} s, {d.get('iterations')} iterations, "
               f"accepted/proposed {d.get('spec_accepted')}/{d.get('spec_proposed')}, direct steps {sum(d.get('per_request_plain_steps', []))}")
-    print("CHECK PASSED" if ok and len(rows) >= 2 else "CHECK FAILED")
+    print("CHECK PASSED" if ok and len(rows) > len(plain_s3r) else "CHECK FAILED")
 
 
 ARMS = [("s3r", "-k06-", ""), ("s3r-r2", "-k06-", "-r2"), ("s3r8", "-k08-", "-a2-8-nocost"), ("plain", "-full-", ""),

@@ -314,6 +314,10 @@ def main() -> None:
     ap.add_argument("--run-tag", default="", help="appended to the run's name, to tell variants of one arm apart")
     ap.add_argument("--save-tokens", action="store_true",
                     help="also write <name>-tokens.json with the output token ids of every request")
+    ap.add_argument("--token-margin", action="store_true",
+                    help="with --temperature 0 and --save-tokens: also record, for every generated token, the highest "
+                         "logit, its lead over the second highest and the two token ids, and for every verified round "
+                         "the drafted and the verified tokens (engine GRASS_TOKEN_MARGIN)")
     ap.add_argument("--shards", type=int, default=1,
                     help="replay only: the batch is split over this many GPUs; this run replays one share")
     ap.add_argument("--shard", type=int, default=0, help="replay only: which share (0 .. shards-1)")
@@ -403,6 +407,7 @@ def main() -> None:
     os.environ["GRASS_DRAFT_BY_ACTIVE"] = rule if args.mode == "pillar" else ""
     os.environ["GRASS_ADAPTIVE_DRAFT"] = args.adaptive if args.mode == "pillar" else ""
     os.environ["GRASS_ADAPTIVE_COST"] = args.adaptive_cost if args.mode == "pillar" else ""
+    os.environ["GRASS_TOKEN_MARGIN"] = "1" if args.token_margin else ""
     if args.batch_policy == "step" and args.mode == "pillar":
         # All requests verify in the same iteration: the verify buffer must hold the KV of the whole
         # batch (the authors' 256K faults once the pool is fuller than that), and verify passes above
@@ -455,7 +460,12 @@ def main() -> None:
         args.results.mkdir(parents=True, exist_ok=True)
         (args.results / f"{name}-tokens.json").write_text(json.dumps(
             {"prompt_tokens": summary["prompt_tokens"], "requested_output_tokens": summary["requested_output_tokens"],
-             "output_token_ids": [[int(t) for t in o["output_token_ids"]] for o in outputs]}) + "\n")
+             "output_token_ids": [[int(t) for t in o["output_token_ids"]] for o in outputs],
+             # per request: [index in the output, highest logit, lead over the second, token id, token id]
+             "token_margin": [[list(m) for m in o.get("token_margin", [])] for o in outputs],
+             # per request and verified round: [iteration, index in the output of the first drafted token,
+             # drafted token ids, token ids after verification (accepted drafts + one more token)]
+             "verify_log": [[list(v) for v in o.get("verify_log", [])] for o in outputs]}) + "\n")
     try:   # per-request acceptance; needs the engine's GRASS counters, skipped quietly without them
         import numpy as np
         spec_summary, spec_arrays = spec_record(outputs)
