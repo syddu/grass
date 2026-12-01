@@ -28,6 +28,9 @@ SURVIVAL = np.asarray(_S3R)
 # 32 requests (the engine cost, fitted on draft length 6 and plain decoding, is 2 to 12% too fast at
 # draft length 4 and 5 to 14% at 2). Rough: five single runs per draft length.
 SHORT_DRAFT_S = ((2, 0.00075), (4, 0.00045), (8, 0.00015))
+# The fixed rule 12:4,4:6 measured on the L40S on Dec 1 (profiling batches, 8 and 16 GPUs) lost 1 to 3% where
+# even this corrected cost predicts about 0, so a change of draft length must promise more than that.
+DRAFT_MARGIN = 0.03
 
 
 def set_survival(survival) -> None:
@@ -54,8 +57,9 @@ class Planner:
     """Seconds one GPU needs for a set of requests (docstring of the module)."""
 
     short = {}                # extra seconds per iteration at a short tail draft length (SHORT_DRAFT_S)
+    margin = 0.0              # share of a GPU's time a change of draft length must save to be chosen
 
-    def __init__(self, engine, kv_budget, prompt, length, power, short=None):
+    def __init__(self, engine, kv_budget, prompt, length, power, short=None, margin=None):
         """``engine``: a ``grass.engine_cost.IterCost`` or its coefficient dict. ``short``: extra seconds
         per iteration by tail draft length (``SHORT_DRAFT_S``); None keeps the class default."""
         self.c, self.budget = getattr(engine, "coef", engine), float(kv_budget)
@@ -65,6 +69,8 @@ class Planner:
             raise ValueError("prompt, length and power need one positive entry per request")
         if short is not None:
             self.short = dict(short)
+        if margin is not None:
+            self.margin = float(margin)
         self.ctx = self.p + self.L / 2
         self._tau = {}
         self.steps6 = self.L / self.tau(K_BULK) * (K_BULK + 2)
@@ -103,8 +109,14 @@ class Planner:
                 + var + v2.sum())
 
     def best(self, idx, ks=K_TAIL):
+        """Predicted seconds and tail draft length. A length other than ``K_BULK`` is chosen only if it
+        is predicted to save more than ``margin`` of the GPU's time."""
         t = [self.seconds(idx, k) for k in ks]
         j = int(np.argmin(t))
+        if self.margin and K_BULK in ks and ks[j] != K_BULK:
+            b = ks.index(K_BULK)
+            if t[j] > (1.0 - self.margin) * t[b]:
+                j = b
         return t[j], ks[j]
 
 

@@ -74,3 +74,15 @@ def test_plan_is_deterministic():
 def test_planner_rejects_bad_input():
     with pytest.raises(ValueError):
         joint.Planner(COEF, 300_000, [100.0], [0.0], [1.0])
+
+
+def test_margin_keeps_draft_length_6_unless_the_saving_is_large():
+    p, L = np.full(8, 100.0), np.full(8, 8000.0)
+    low = np.full(8, 3.0)                                     # very low acceptance: a short draft is predicted faster
+    free = joint.Planner(COEF, 300_000, p, L, low, short={}, margin=0.0)
+    t_free, k_free = free.best(np.arange(8))
+    assert k_free != joint.K_BULK
+    saving = 1 - t_free / free.seconds(np.arange(8), joint.K_BULK)
+    guarded = joint.Planner(COEF, 300_000, p, L, low, short={}, margin=saving + 0.01)
+    assert guarded.best(np.arange(8)) == (guarded.seconds(np.arange(8), joint.K_BULK), joint.K_BULK)
+    assert joint.Planner(COEF, 300_000, p, L, low, short={}, margin=saving - 0.01).best(np.arange(8))[1] == k_free
