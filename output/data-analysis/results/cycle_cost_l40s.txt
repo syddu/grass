@@ -1,0 +1,26 @@
+Cycle cost on the L40S (fit_cycle_cost.py). Coefficients in seconds:
+  forwards   0.006127
+  n_draft    4.801e-05
+  n_verify   2.487e-05
+  kv_draft   1.194e-07
+  kv_verify  2.279e-07
+
+Grid, predicted / measured seconds (rows: requests, columns: draft length):
+k      2      4      6      8      10
+n                                    
+1   0.962  0.996  1.018  1.011  1.028
+4   0.992  1.002  1.004  0.989  0.993
+8   0.999  1.006  1.002  0.977  0.967
+16  0.994  1.013  1.004  0.962  0.962
+32  0.970  1.034  1.035  0.975  0.979
+
+Replays, predicted / measured seconds by number of running requests:
+  draft 6        all 1.002, more than 12 1.002, 5 to 12 1.003, at most 4 1.006
+  schedule 12:4  all 1.002, more than 12 1.001, 5 to 12 1.009, at most 4 1.005
+
+Grid draft length left out of the fit, predicted / measured seconds of its runs:
+  draft length  2: 0.973
+  draft length  4: 1.016
+  draft length  6: 1.015
+  draft length  8: 0.975
+  draft length 10: 0.975

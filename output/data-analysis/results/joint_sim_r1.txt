@@ -1,0 +1,78 @@
+
+32 GPU(s), 8 answers each: baseline 93.1 s
+  A1 baseline                     93.1 s  +0.00%  (batches +0.0, +0.0, +0.0, +0.0)  tail k: 6 on 128
+  draft rule alone                89.6 s  +3.72%  (batches +4.3, +4.1, +4.7, +1.8)  tail k: 6 on 128
+  placement alone (PR 6)          90.9 s  +2.33%  (batches +0.0, +3.9, +4.5, +0.8)  tail k: 6 on 128
+  stacked (PR 6 + rule)           87.7 s  +5.81%  (batches +3.4, +7.8, +8.4, +3.7)  tail k: 6 on 128
+  steps placement alone           89.9 s  +3.43%  (batches +1.3, +3.8, +7.0, +1.6)  tail k: 6 on 128
+  J1 steps placement + rule       87.2 s  +6.33%  (batches +5.6, +6.8, +9.7, +3.2)  tail k: 6 on 128
+  planned per-GPU draft alone     89.1 s  +4.29%  (batches +7.6, +0.0, +5.0, +4.6)  tail k: 4 on 112, 6 on 16
+  J2 planned joint                88.6 s  +4.85%  (batches -1.4, +6.3, +9.7, +4.7)  tail k: 4 on 120, 6 on 8
+  online draft alone              89.7 s  +3.66%  (batches +8.4, +3.0, +1.5, +1.8)  tail k: 4 on 112, 6 on 16
+  J3 placement + online draft     88.0 s  +5.42%  (batches +6.8, +4.9, +8.5, +1.5)  tail k: 4 on 120, 6 on 8
+  ceiling (true values)           81.8 s  +12.05%  (batches +15.5, +11.5, +13.3, +7.8)  tail k: 2 on 6, 4 on 121, 6 on 1
+
+16 GPU(s), 16 answers each: baseline 105.6 s
+  A1 baseline                    105.6 s  +0.00%  (batches +0.0, +0.0, +0.0, +0.0)  tail k: 6 on 64
+  draft rule alone               104.1 s  +1.43%  (batches +2.1, +0.9, +1.2, +1.5)  tail k: 6 on 64
+  placement alone (PR 6)         104.0 s  +1.37%  (batches -3.2, +5.6, +3.8, -0.7)  tail k: 6 on 64
+  stacked (PR 6 + rule)          102.5 s  +2.85%  (batches -1.4, +6.9, +5.1, +0.8)  tail k: 6 on 64
+  steps placement alone          104.3 s  +1.13%  (batches -2.3, +3.8, +3.9, -0.9)  tail k: 6 on 64
+  J1 steps placement + rule      102.9 s  +2.46%  (batches -0.5, +4.8, +5.2, +0.3)  tail k: 6 on 64
+  planned per-GPU draft alone    103.7 s  +1.70%  (batches +3.9, +1.2, +1.7, +0.0)  tail k: 4 on 56, 6 on 8
+  J2 planned joint               102.2 s  +3.10%  (batches +1.6, +5.5, +5.2, +0.2)  tail k: 4 on 64
+  online draft alone             103.0 s  +2.45%  (batches +4.6, +1.9, +2.0, +1.4)  tail k: 4 on 56, 6 on 8
+  J3 placement + online draft    101.8 s  +3.52%  (batches +2.3, +6.4, +5.3, +0.0)  tail k: 4 on 64
+  ceiling (true values)           97.5 s  +7.56%  (batches +8.8, +9.1, +7.8, +4.5)  tail k: 2 on 1, 4 on 63
+
+8 GPU(s), 32 answers each: baseline 128.8 s
+  A1 baseline                    128.8 s  +0.00%  (batches +0.0, +0.0, +0.0, +0.0)  tail k: 6 on 32
+  draft rule alone               128.6 s  +0.15%  (batches +0.1, +0.0, +0.2, +0.2)  tail k: 6 on 32
+  placement alone (PR 6)         128.8 s  +0.00%  (batches +0.0, +0.0, +0.0, +0.0)  tail k: 6 on 32
+  stacked (PR 6 + rule)          128.6 s  +0.15%  (batches +0.1, +0.0, +0.2, +0.2)  tail k: 6 on 32
+  steps placement alone          128.7 s  +0.05%  (batches +0.2, +0.0, +0.0, +0.0)  tail k: 6 on 32
+  J1 steps placement + rule      128.6 s  +0.19%  (batches +0.3, +0.0, +0.2, +0.2)  tail k: 6 on 32
+  planned per-GPU draft alone    127.8 s  +0.79%  (batches +1.4, +0.6, +1.1, +0.0)  tail k: 4 on 24, 6 on 8
+  J2 planned joint               127.6 s  +0.87%  (batches +1.7, +0.6, +1.1, +0.0)  tail k: 4 on 24, 6 on 8
+  online draft alone             127.4 s  +1.06%  (batches +2.0, +0.9, +0.9, +0.5)  tail k: 4 on 24, 6 on 8
+  J3 placement + online draft    127.3 s  +1.13%  (batches +2.2, +0.9, +0.9, +0.5)  tail k: 4 on 24, 6 on 8
+  ceiling (true values)          125.6 s  +2.44%  (batches +4.9, +1.1, +1.4, +2.4)  tail k: 2 on 4, 4 on 28
+
+4 GPU(s), 64 answers each: baseline 181.7 s
+  A1 baseline                    181.7 s  +0.00%  (batches +0.0, +0.0, +0.0, +0.0)  tail k: 6 on 16
+  draft rule alone               181.4 s  +0.18%  (batches +0.5, +0.0, +0.0, +0.2)  tail k: 6 on 16
+  placement alone (PR 6)         181.7 s  +0.00%  (batches +0.0, +0.0, +0.0, +0.0)  tail k: 6 on 16
+  stacked (PR 6 + rule)          181.4 s  +0.18%  (batches +0.5, +0.0, +0.0, +0.2)  tail k: 6 on 16
+  steps placement alone          181.7 s  +0.00%  (batches +0.0, +0.0, +0.0, +0.0)  tail k: 6 on 16
+  J1 steps placement + rule      181.4 s  +0.18%  (batches +0.5, +0.0, +0.0, +0.2)  tail k: 6 on 16
+  planned per-GPU draft alone    181.2 s  +0.28%  (batches +0.0, +0.3, +0.5, +0.3)  tail k: 4 on 12, 6 on 4
+  J2 planned joint               181.2 s  +0.28%  (batches +0.0, +0.3, +0.5, +0.3)  tail k: 4 on 12, 6 on 4
+  online draft alone             180.8 s  +0.50%  (batches +0.8, +0.3, +0.6, +0.3)  tail k: 4 on 12, 6 on 4
+  J3 placement + online draft    180.8 s  +0.50%  (batches +0.8, +0.3, +0.6, +0.3)  tail k: 4 on 12, 6 on 4
+  ceiling (true values)          178.6 s  +1.68%  (batches +1.4, +0.7, +2.9, +1.7)  tail k: 2 on 3, 4 on 13
+
+2 GPU(s), 128 answers each: baseline 327.6 s
+  A1 baseline                    327.6 s  +0.00%  (batches +0.0, +0.0, +0.0, +0.0)  tail k: 6 on 8
+  draft rule alone               327.2 s  +0.14%  (batches +0.2, -0.1, +0.2, +0.2)  tail k: 6 on 8
+  placement alone (PR 6)         327.6 s  +0.00%  (batches +0.0, +0.0, +0.0, +0.0)  tail k: 6 on 8
+  stacked (PR 6 + rule)          327.2 s  +0.14%  (batches +0.2, -0.1, +0.2, +0.2)  tail k: 6 on 8
+  steps placement alone          327.9 s  -0.07%  (batches -0.0, -0.3, -0.1, +0.1)  tail k: 6 on 8
+  J1 steps placement + rule      327.2 s  +0.12%  (batches +0.4, -0.3, +0.2, +0.2)  tail k: 6 on 8
+  planned per-GPU draft alone    327.2 s  +0.12%  (batches +0.0, +0.1, +0.4, +0.0)  tail k: 4 on 4, 6 on 4
+  J2 planned joint               326.6 s  +0.32%  (batches +0.6, +0.5, +0.1, +0.1)  tail k: 4 on 6, 6 on 2
+  online draft alone             326.1 s  +0.46%  (batches +0.8, +0.1, +0.5, +0.4)  tail k: 4 on 4, 6 on 4
+  J3 placement + online draft    326.0 s  +0.50%  (batches +0.8, +0.5, +0.2, +0.4)  tail k: 4 on 6, 6 on 2
+  ceiling (true values)          323.1 s  +1.39%  (batches +1.1, +0.8, +1.7, +2.1)  tail k: 2 on 2, 4 on 6
+
+1 GPU(s), 256 answers each: baseline 605.5 s
+  A1 baseline                    605.5 s  +0.00%  (batches +0.0, +0.0, +0.0, +0.0)  tail k: 6 on 4
+  draft rule alone               605.6 s  -0.01%  (batches +0.0, +0.0, -0.0, -0.1)  tail k: 6 on 4
+  placement alone (PR 6)         605.5 s  +0.00%  (batches +0.0, +0.0, +0.0, +0.0)  tail k: 6 on 4
+  stacked (PR 6 + rule)          605.6 s  -0.01%  (batches +0.0, +0.0, -0.0, -0.1)  tail k: 6 on 4
+  steps placement alone          605.5 s  +0.00%  (batches +0.0, +0.0, +0.0, +0.0)  tail k: 6 on 4
+  J1 steps placement + rule      605.6 s  -0.01%  (batches +0.0, +0.0, -0.0, -0.1)  tail k: 6 on 4
+  planned per-GPU draft alone    605.6 s  -0.01%  (batches -0.0, +0.0, +0.0, -0.0)  tail k: 4 on 4
+  J2 planned joint               605.6 s  -0.01%  (batches -0.0, +0.0, +0.0, -0.0)  tail k: 4 on 4
+  online draft alone             605.5 s  +0.01%  (batches -0.0, -0.0, +0.1, -0.0)  tail k: 4 on 4
+  J3 placement + online draft    605.5 s  +0.01%  (batches -0.0, -0.0, +0.1, -0.0)  tail k: 4 on 4
+  ceiling (true values)          605.6 s  -0.01%  (batches -0.1, +0.0, +0.0, -0.0)  tail k: 2 on 1, 4 on 3

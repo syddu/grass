@@ -115,6 +115,38 @@ def grid_tokens(batch: int, longest_prompt: int, kv_token_budget: int, token_cap
     return min(token_cap, kv_token_budget // batch - longest_prompt - 16)
 
 
+def joint_plan(args, rows) -> tuple[list, dict]:
+    """GRASS-J (grass/joint.py): shares and this share's tail draft length from one cost model, on per-prompt
+    estimates only: the upper quartile of the prompt's answer lengths in an independent trace
+    (--estimate-table) and its mean tokens per cycle in an independent replay (--acceptance-table, from
+    acceptance_table.py). Nothing from the answers being replayed is used."""
+    import numpy as np
+    from grass import joint
+    if not getattr(args, "estimate_table", "") or not getattr(args, "acceptance_table", ""):
+        raise ValueError("placement joint_est needs --estimate-table and --acceptance-table")
+    lengths: dict[int, list[int]] = {}
+    for r in load_lengths(Path(args.estimate_table), args.batch_id):
+        lengths.setdefault(int(r["prompt_id"]), []).append(min(int(r["length"]), TOKEN_CAP))
+    with Path(args.acceptance_table).open() as f:
+        tpc = {int(r["prompt_id"]): float(r["tokens_per_cycle"]) for r in csv.DictReader(f)
+               if int(r["batch_id"]) == args.batch_id}
+    prompts = [int(r["prompt_id"]) for r in rows]
+    missing = sorted(set(prompts) - set(tpc))
+    if missing:
+        raise ValueError(f"{args.acceptance_table}: no tokens per cycle for prompts {missing} of batch {args.batch_id}")
+    coef = json.loads(Path(args.engine_cost).read_text())["all"]["coef"]
+    planner = joint.Planner(coef, args.plan_kv_budget, [int(r["prompt_tokens"]) for r in rows],
+                            [float(np.quantile(lengths[p], 0.75)) for p in prompts],
+                            joint.power_from_tpc(np.array([tpc[p] for p in prompts])),
+                            short=dict(joint.SHORT_DRAFT_S) if args.plan_short_draft == "cautious" else {},
+                            margin=joint.DRAFT_MARGIN if args.plan_short_draft == "cautious" else 0.0)
+    parts, ks, seconds = joint.plan(planner, args.shards, groups=prompts)
+    return parts, {"joint_tail_draft": int(ks[args.shard]), "joint_draft_rule": f"{joint.TAIL}:{int(ks[args.shard])}",
+                   "joint_predicted_seconds": round(seconds[args.shard], 2),
+                   "joint_predicted_rollout_seconds": round(max(seconds), 2),
+                   "joint_tail_drafts_all_shares": [int(k) for k in ks], "plan_short_draft": args.plan_short_draft}
+
+
 def build_requests(args, render) -> tuple[list[tuple[list[int], int]], dict]:
     """(prompt token ids, requested output length) per request, and facts about the workload."""
     prompts = load_prompts(args.prompts / "profiling.jsonl", args.batch_id)
@@ -147,9 +179,12 @@ def build_requests(args, render) -> tuple[list[tuple[list[int], int]], dict]:
             est = {k: sum(v) / len(v) for k, v in est.items()}
             kind = "groups_bal" if kind == "groups_est" else "prompt"
         t_place = time.perf_counter()
-        parts = place(kind, args.shards, [int(r["prompt_tokens"]) for r in rows],
-                      [min(int(r["length"]), TOKEN_CAP) for r in rows], [int(r["prompt_id"]) for r in rows],
-                      prompt_estimate=est)
+        if kind == "joint_est":
+            parts, joint_info = joint_plan(args, rows)
+        else:
+            parts = place(kind, args.shards, [int(r["prompt_tokens"]) for r in rows],
+                          [min(int(r["length"]), TOKEN_CAP) for r in rows], [int(r["prompt_id"]) for r in rows],
+                          prompt_estimate=est)
         place_seconds = time.perf_counter() - t_place
         rows = [rows[i] for i in parts[args.shard]]
     mismatch = sum(int(r["prompt_tokens"]) != len(ids[int(r["prompt_id"])]) for r in rows)
@@ -161,6 +196,10 @@ def build_requests(args, render) -> tuple[list[tuple[list[int], int]], dict]:
     info = {"trace_lengths_under_cap": [min(int(r["length"]), TOKEN_CAP) for r in rows]}
     if getattr(args, "shards", 1) > 1:
         info["placement_seconds"] = round(place_seconds, 6)
+        if args.placement == "joint_est":
+            info.update(joint_info)
+    if getattr(args, "draft_rule", "") == "joint" and "joint_draft_rule" not in info:
+        raise ValueError("--draft-rule joint needs --shards above 1 and --placement joint_est")
     return reqs, info
 
 
@@ -255,13 +294,21 @@ def main() -> None:
                     help="replay only: 'P,S' replays the first P prompts with their first S responses "
                          "(R3 is 8,4), as the simulator's regimes cut a trace batch")
     ap.add_argument("--draft-rule", default="",
-                    help="draft length by number of running requests, e.g. '12:4' (engine GRASS_DRAFT_BY_ACTIVE)")
+                    help="draft length by number of running requests, e.g. '12:4' (engine GRASS_DRAFT_BY_ACTIVE); "
+                         "'joint' with --placement joint_est: this share's tail draft length from the plan")
     ap.add_argument("--shards", type=int, default=1,
                     help="replay only: the batch is split over this many GPUs; this run replays one share")
     ap.add_argument("--shard", type=int, default=0, help="replay only: which share (0 .. shards-1)")
     ap.add_argument("--placement", default="rr", help="replay only: how requests are split, grass.placement, "
                     "or groups_est / prompt_est (groups_bal / prompt on --estimate-table)")
     ap.add_argument("--estimate-table", default="", help="length table of an independent trace of the same batch")
+    ap.add_argument("--acceptance-table", default="", help="joint_est: per-prompt tokens per cycle from an "
+                    "independent replay (acceptance_table.py): columns batch_id, prompt_id, tokens_per_cycle")
+    ap.add_argument("--engine-cost", default=str(HERE / "results" / "engine_cost_l40s.json"),
+                    help="joint_est: the fitted engine cost the plan uses")
+    ap.add_argument("--plan-kv-budget", type=int, default=295_000, help="joint_est: KV pool per GPU in the plan")
+    ap.add_argument("--plan-short-draft", choices=["cautious", "optimistic"], default="cautious",
+                    help="joint_est: with or without the extra cost of short drafts fitted on the L40S grid")
     ap.add_argument("--length-table", type=Path, default=HERE / "results" / "lengths" / "profiling-batch00.csv")
     ap.add_argument("--prompts", type=Path, default=HERE / "prompts")
     ap.add_argument("--batch-policy", choices=["greedy", "naive", "random", "step", "adaptive"],
@@ -332,7 +379,8 @@ def main() -> None:
     if log_path.exists():
         log_path.unlink()   # left by a run that was interrupted before its summary was written
     os.environ["GRASS_ITER_LOG"] = str(log_path)
-    os.environ["GRASS_DRAFT_BY_ACTIVE"] = args.draft_rule if args.mode == "pillar" else ""
+    rule = workload.get("joint_draft_rule", "") if args.draft_rule == "joint" else args.draft_rule
+    os.environ["GRASS_DRAFT_BY_ACTIVE"] = rule if args.mode == "pillar" else ""
     if args.batch_policy == "step" and args.mode == "pillar":
         # All requests verify in the same iteration: the verify buffer must hold the KV of the whole
         # batch (the authors' 256K faults once the pool is fuller than that), and verify passes above
@@ -357,6 +405,8 @@ def main() -> None:
         "extra_graph_sizes": os.environ.get("GRASS_GRAPH_SIZES", ""),
         "subset": getattr(args, "subset", ""),
         "draft_rule": getattr(args, "draft_rule", ""),
+        "draft_rule_resolved": os.environ.get("GRASS_DRAFT_BY_ACTIVE", ""),
+        "acceptance_table": getattr(args, "acceptance_table", ""),
         "estimate_table": getattr(args, "estimate_table", ""),
         "shards": getattr(args, "shards", 1), "shard": getattr(args, "shard", 0),
         "placement": getattr(args, "placement", "rr") if getattr(args, "shards", 1) > 1 else "",
