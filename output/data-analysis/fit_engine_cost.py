@@ -38,7 +38,7 @@ TEXT_COLUMNS = ("run", "gpu", "kind", "mode")
 
 def read_tables(dirs: list[Path]) -> dict[str, np.ndarray]:
     """All window tables below ``dirs`` as one table: column name -> array."""
-    files = sorted(f for d in dirs for f in Path(d).glob("*.csv") if not re.search(r"-t\d+$", f.stem))
+    files = sorted(f for d in dirs for f in Path(d).glob("*.csv") if not re.search(r"-t\d+$", f.stem) and not f.stem.startswith("gpu-"))
     if not files:
         raise SystemExit(f"no window tables (*.csv) in {[str(d) for d in dirs]}")
     rows: list[dict] = []

@@ -32,6 +32,22 @@ design: "[[grass-design]]"
 
 ---
 
+## First GPU results on 1, 2 and 4 GPUs (Tue Dec 1, early morning)
+
+Profiling batches 0 to 3, one run per arm, all arms of a (batch, N) in one job in shuffled order (8 jobs, Sydney's account, Nov 30 to Dec 1; results in `results/engine_timing/l40s-mg/`). Time is the slowest GPU's engine seconds. Change against A1 (round robin, draft length 6), mean over the 4 batches, + = faster; per-batch values in brackets for batches 0, 1, 2, 3:
+
+| Arm | 1 GPU | 2 GPUs | 4 GPUs |
+|---|---|---|---|
+| G-D, draft rule `12:4,4:6` on rr | +1.0% (+0.7, −1.2, +4.1, +0.4) | +0.1% (+0.8, +0.5, −1.4, +0.4) | +1.0% (+6.2, +0.2, −2.0, −0.4) |
+| G-P, `groups_est` | | +0.5% (−0.6, +1.1, −0.2, +1.8) | −1.7% (−1.5, −1.8, −2.1, −1.2) |
+| G-P*, `groups_bal` (oracle, not claimed) | | about 0 | +0.9% (+1.1, +2.9, −1.0, +0.6) |
+| GRASS, `groups_est` + rule | | 0.0% (−1.5, +1.0, +0.2, +0.4) | −2.2% (−2.7, −1.9, −1.5, −2.6) |
+| C, `contig` (verl synchronous split) | | −3.4% (+1.5, +0.4, −17.0, +1.5) | −12.2% (−0.7, −12.1, −16.1, −20.1) |
+
+- **Why whole-prompt placement loses.** Per-GPU engine logs: `groups_est` balances tokens well (batch 0, N=4: 397k to 411k per GPU) but not acceptance. Acceptance is shared within a prompt, so the GPU that gets the low-acceptance prompts (batch 0: 0.758 against 0.783 to 0.812) needs about 20% more iterations for the same tokens and finishes last. Round robin gives every GPU 2 answers of each prompt at N=4, so it averages length and acceptance.
+- **Ceiling for any static placement (offline, no GPU).** A per-GPU time model fitted on the 87 finished k=6 GPU runs (seconds = 0.00207 × sum of request cycles + 0.0382 × longest request's cycles − 33.6; r = 0.997, leave-one-batch-out median error 1.9%, picks the slowest GPU in 28 of 29 placements) predicts, mean over batches 0 to 3 at N=2 / N=4: oracle free placement on true iterations +1.0 / +0.4%, oracle whole groups on true iterations +0.9 / −0.3%, whole groups on estimated iterations (estimate-trace length ÷ per-prompt tokens per cycle from another replay) +0.6 / −0.1%. Round robin's slowest GPU is 1.4% (N=2) and 3.4% (N=4) above its mean GPU, which bounds every static placement. Per-prompt mean acceptance correlates 0.95 to 0.97 between independent replays of the same prompts.
+- **Reading.** H1 as written (GRASS against A1) is likely rejected at N=4. The large, consistent effect is H2 (split prompts across GPUs against verl's contiguous split). G-D averages about +1% but varies from −2.0 to +6.2% per batch. Moving work off the slowest GPU near the end is the only placement-type lever above the static ceiling; it needs cross-engine migration and is future work. The headline for the freeze is Sydney's choice (asked Dec 1, 00:00 ET).
+
 ## Where the project stands (Mon Nov 30, evening)
 
 - **Why the reorientation.** Every lever was measured or simulated on one GPU first. There, a rollout of 256 answers is held back by memory: the KV pool holds fewer answers than the 128 slots allow, and the lower bound needs 28.6K engine iterations for memory against 11.7K for the longest answer. Fewer than 16 requests run for only 1.7% of the time. Scheduling cannot reach 5% on one GPU (headroom table, 10 profiling batches), and putting the speculation cycles in step, which the simulator liked, was 2 to 3% slower on the GPU at full scale (Nov 26). Sydney decided on Nov 30 that 1 GPU is too trivial a setting and that the main comparison is 1 against 2 against 4 GPUs (Deviations Log).
