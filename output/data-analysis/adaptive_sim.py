@@ -28,6 +28,8 @@ Draft policies (the draft length of an answer is chosen at the start of each cyc
   fixed      6 always: S3R.
   schedule   4 while 5 to 12 answers run on the GPU, otherwise 6: the earlier shortcut, as a check
              against its measured result.
+  adaptive_run  as "adaptive" below, but an answer starts from the acceptance of all rounds finished so far
+             on its GPU in the same rollout instead of the profiling average, and drafts 6 while there are none.
   adaptive   argmin over k of [share * fixed * (k + 2) + work(k, context)] / expected tokens(k, a),
              the expected GPU time per generated token. share = 1 / (answers running on the GPU): the
              fixed cost of an iteration is split evenly, no knowledge of who finishes last.
@@ -67,6 +69,7 @@ FIXED = COST["forwards"]
 CAP = 8192
 EPOCH = 128          # iterations between two plans of the joint policy
 HALF_LIFE = 32       # cycles; chosen on the profiling batches (Sydney, 2026-12-01): one-step-ahead prediction of the next cycle is best at 16 to 32, the simulated gain is flat from 16 to 128
+PLAIN_FORMULA = True  # the controller expects 1 + a + ... + a^k tokens per cycle (Sydney, 2026-12-01); False: exponents by position
 PRIOR_TOKENS = 30    # weight of the profiling average in the controller's estimate
 BLOCK = 64           # cycles per block of the measured acceptance
 KMAX = 10
@@ -77,9 +80,11 @@ ARMS = {  # name: (placement, draft policy, candidate draft lengths)
     "adaptive draft length, each answer for itself":        ("rr", "selfish", (2, 3, 4, 5, 6)),
     "adaptive draft length alone, k <= 6":                  ("rr", "adaptive", (2, 3, 4, 5, 6)),
     "adaptive draft length alone, k <= 8":                  ("rr", "adaptive", (2, 3, 4, 5, 6, 7, 8)),
+    "adaptive alone, k <= 8, start from the run's average":  ("rr", "adaptive_run", (2, 3, 4, 5, 6, 7, 8)),
     "group-aware scheduling alone (draft 6)":               ("prompt_est", "fixed", (6,)),
     "both independently, k <= 6":                           ("prompt_est", "adaptive", (2, 3, 4, 5, 6)),
     "both independently, k <= 8":                           ("prompt_est", "adaptive", (2, 3, 4, 5, 6, 7, 8)),
+    "both independently, k <= 8, start from the run's average": ("prompt_est", "adaptive_run", (2, 3, 4, 5, 6, 7, 8)),
     "joint draft on S3R placement, k <= 8":                 ("rr", "joint", (2, 3, 4, 5, 6, 7, 8)),
     "GRASS (joint), k <= 6":                                ("prompt_est", "joint", (2, 3, 4, 5, 6)),
     "GRASS (joint), k <= 8":                                ("prompt_est", "joint", (2, 3, 4, 5, 6, 7, 8)),
@@ -169,7 +174,11 @@ def simulate(parts, policy, ks, prompt, length, acc, start, uniforms, cum, a0, e
     ks = np.asarray(ks)
     gen = np.zeros(n, dtype=int); it = np.zeros(n, dtype=int); wsum = np.zeros(n)
     acc_s = np.zeros(n); rej_s = np.zeros(n)
+    g_acc = np.zeros(len(parts)); g_rej = np.zeros(len(parts))   # per GPU, all rounds of this rollout so far
     decay = 0.5 ** (1.0 / HALF_LIFE)
+    truth_cum = cum                     # the simulated acceptance keeps the measured pattern by position
+    if PLAIN_FORMULA:
+        cum = np.arange(1.0, KMAX + 1)  # what the controllers assume
     k_plan = np.full(n, 6)
     crit = np.zeros(n, dtype=bool)
     used = np.zeros(KMAX + 1)
@@ -218,6 +227,16 @@ def simulate(parts, policy, ks, prompt, length, acc, start, uniforms, cum, a0, e
                 k = np.full(len(m), 6)
             elif policy == "schedule":
                 k = np.where((running[gpu[m]] >= 5) & (running[gpu[m]] <= 12), 4, 6)
+            elif policy == "adaptive_run":
+                # no number from other batches: an answer starts from the acceptance of all rounds finished so
+                # far on its GPU in this rollout; while there are none, draft 6 as S3R does
+                seen = g_acc[gpu[m]] + g_rej[gpu[m]]
+                a_run = g_acc[gpu[m]] / np.maximum(seen, 1e-9)
+                a_m = (acc_s[m] + PRIOR_TOKENS * a_run) / (acc_s[m] + rej_s[m] + PRIOR_TOKENS)
+                share = 1.0 / np.maximum(running[gpu[m]], 1)
+                cost = np.stack([(share * FIXED * (kk + 2) + work(kk, ctx)) / expected_tokens(kk, a_m, cum)
+                                 for kk in ks], 1)
+                k = np.where(seen > 0, ks[cost.argmin(1)], 6)
             elif policy in ("adaptive", "selfish", "critical", "critical_true"):
                 share = 1.0 if policy == "selfish" else 1.0 / np.maximum(running[gpu[m]], 1)
                 if policy.startswith("critical"):
@@ -233,7 +252,7 @@ def simulate(parts, policy, ks, prompt, length, acc, start, uniforms, cum, a0, e
             blk = (start[m] <= gen[m][:, None]).sum(1) - 1
             a_true = acc[m, blk]
             j = np.arange(1, KMAX + 1)
-            p = a_true[:, None] ** (cum[None, :] - np.r_[0.0, cum[:-1]][None, :])   # conditional per position
+            p = a_true[:, None] ** (truth_cum[None, :] - np.r_[0.0, truth_cum[:-1]][None, :])   # conditional per position
             u = uniforms[m[:, None], gen[m][:, None] + j[None, :]]
             ok = (u < p) & (j[None, :] <= k[:, None])
             accepted = np.cumprod(ok, 1).sum(1)
@@ -242,6 +261,8 @@ def simulate(parts, policy, ks, prompt, length, acc, start, uniforms, cum, a0, e
             wsum[m] += work(k, ctx)
             acc_s[m] = decay * acc_s[m] + accepted
             rej_s[m] = decay * rej_s[m] + (accepted < k)
+            np.add.at(g_acc, gpu[m], accepted)
+            np.add.at(g_rej, gpu[m], accepted < k)
             np.add.at(used, k, 1)
     seconds = np.array([FIXED * it[idx].max() + wsum[idx].sum() for idx in parts if len(idx)])
     return seconds, used
