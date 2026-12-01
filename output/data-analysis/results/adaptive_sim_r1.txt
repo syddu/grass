@@ -2,68 +2,80 @@ Adaptive draft length, simulated from measured acceptance and cycle costs (adapt
 Profiling average acceptance per token 0.929; position exponents 0.70, 0.93, 1.05, 1.12, 1.15, 1.17
 Change against S3R at the same number of GPUs, positive = faster. Not measured on a GPU.
 
-8 GPUs, 32 answers each: S3R 131.5 s
-  S3R (dealt in turn, draft 6)                           131.5 s  +0.00%  (batches +0.0, +0.0, +0.0, +0.0)  cycles by draft length 6: 100%
-  schedule 12:4 (the earlier shortcut)                   131.4 s  +0.05%  (batches +0.1, +0.1, +0.0, +0.0)  cycles by draft length 4: 3%, 6: 97%
-  adaptive draft length, each answer for itself          128.7 s  +2.04%  (batches +6.0, +1.3, +0.8, +0.0)  cycles by draft length 2: 1%, 3: 21%, 4: 39%, 5: 21%, 6: 18%
-  adaptive draft length alone, k <= 6                    127.8 s  +2.70%  (batches +6.3, +1.7, +2.3, +0.6)  cycles by draft length 3: 1%, 4: 4%, 5: 15%, 6: 80%
-  adaptive draft length alone, k <= 8                    125.6 s  +4.43%  (batches +7.8, +3.7, +3.7, +2.5)  cycles by draft length 3: 1%, 4: 5%, 5: 17%, 6: 24%, 7: 21%, 8: 33%
-  adaptive alone, k <= 8, start from the run's average   125.6 s  +4.36%  (batches +7.7, +3.6, +3.7, +2.4)  cycles by draft length 4: 3%, 5: 15%, 6: 24%, 7: 21%, 8: 37%
-  group-aware scheduling alone (draft 6)                 131.5 s  +0.00%  (batches +0.0, +0.0, +0.0, +0.0)  cycles by draft length 6: 100%
-  both independently, k <= 6                             127.8 s  +2.70%  (batches +6.3, +1.7, +2.3, +0.6)  cycles by draft length 3: 1%, 4: 4%, 5: 15%, 6: 80%
-  both independently, k <= 8                             125.6 s  +4.43%  (batches +7.8, +3.7, +3.7, +2.5)  cycles by draft length 3: 1%, 4: 5%, 5: 17%, 6: 24%, 7: 21%, 8: 33%
-  both independently, k <= 8, start from the run's average   125.6 s  +4.36%  (batches +7.7, +3.6, +3.7, +2.4)  cycles by draft length 4: 3%, 5: 15%, 6: 24%, 7: 21%, 8: 37%
-  joint draft on S3R placement, k <= 8                   131.7 s  -0.20%  (batches -1.2, -0.6, +3.2, -2.2)  cycles by draft length 3: 2%, 4: 4%, 5: 4%, 6: 4%, 7: 4%, 8: 81%
-  GRASS (joint), k <= 6                                  129.4 s  +1.51%  (batches +2.0, +0.3, +3.5, +0.3)  cycles by draft length 3: 2%, 4: 4%, 5: 4%, 6: 90%
-  GRASS (joint), k <= 8                                  131.7 s  -0.20%  (batches -1.2, -0.6, +3.2, -2.2)  cycles by draft length 3: 2%, 4: 4%, 5: 4%, 6: 4%, 7: 4%, 8: 81%
-  GRASS (joint), steps placement, k <= 8                 131.7 s  -0.21%  (batches -1.3, -0.6, +3.2, -2.2)  cycles by draft length 3: 2%, 4: 4%, 5: 4%, 6: 4%, 7: 4%, 8: 81%
-  GRASS with true remaining lengths (ceiling), k <= 8    123.1 s  +6.24%  (batches +10.5, +5.7, +5.7, +3.1)  cycles by draft length 3: 4%, 4: 6%, 5: 6%, 6: 6%, 7: 6%, 8: 72%
-  one draft length per GPU (as TurboSpec), k <= 6        130.4 s  +0.84%  (batches +2.1, +0.3, +0.7, +0.2)  cycles by draft length 3: 3%, 5: 3%, 6: 94%
-  critical-path draft on S3R placement, k <= 6           128.1 s  +2.47%  (batches +5.6, +1.4, +3.4, -0.5)  cycles by draft length 3: 9%, 4: 12%, 5: 13%, 6: 66%
-  GRASS (critical path), k <= 6                          128.1 s  +2.47%  (batches +5.6, +1.4, +3.4, -0.5)  cycles by draft length 3: 9%, 4: 12%, 5: 13%, 6: 66%
-  GRASS (critical path), k <= 8                          126.3 s  +3.87%  (batches +6.9, +3.0, +4.4, +1.1)  cycles by draft length 3: 9%, 4: 14%, 5: 13%, 6: 18%, 7: 16%, 8: 30%
-  GRASS (critical path), true lengths, k <= 8            123.0 s  +6.35%  (batches +10.9, +5.6, +5.6, +3.4)  cycles by draft length 2: 1%, 3: 15%, 4: 12%, 5: 9%, 6: 15%, 7: 17%, 8: 32%
+8 GPUs, 32 answers each: S3R 130.7 s
+  S3R (dealt in turn, draft 6)                           130.7 s  +0.00%  (batches +0.0, +0.0, +0.0, +0.0)  cycles by draft length 6: 100%
+  schedule 12:4 (the earlier shortcut)                   130.6 s  +0.05%  (batches +0.1, +0.2, +0.0, -0.0)  cycles by draft length 4: 3%, 6: 97%
+  adaptive draft length, each answer for itself          128.1 s  +1.90%  (batches +5.8, +1.1, +0.7, +0.0)  cycles by draft length 2: 1%, 3: 21%, 4: 39%, 5: 21%, 6: 18%
+  adaptive draft length alone, k <= 6                    127.0 s  +2.69%  (batches +6.2, +1.8, +2.2, +0.6)  cycles by draft length 3: 1%, 4: 4%, 5: 15%, 6: 80%
+  adaptive draft length alone, k <= 8                    125.0 s  +4.28%  (batches +7.7, +3.6, +3.5, +2.3)  cycles by draft length 3: 1%, 4: 5%, 5: 17%, 6: 24%, 7: 21%, 8: 33%
+  adaptive alone, k <= 8, start from the run's average   124.9 s  +4.35%  (batches +7.9, +3.7, +3.5, +2.3)  cycles by draft length 4: 3%, 5: 15%, 6: 24%, 7: 21%, 8: 37%
+  adaptive alone, 1 to 8                                 124.8 s  +4.38%  (batches +8.0, +3.7, +3.5, +2.3)  cycles by draft length 4: 3%, 5: 15%, 6: 24%, 7: 21%, 8: 37%
+  adaptive alone, plain decoding or 2 to 8               122.6 s  +6.08%  (batches +10.6, +5.2, +5.3, +3.2)  cycles by draft length 0: 56%, 4: 1%, 5: 6%, 6: 11%, 7: 10%, 8: 16%
+  plain decoding always                                  179.9 s  -37.70%  (batches -32.2, -40.7, -40.0, -37.9)  cycles by draft length 0: 100%
+  group-aware scheduling alone (draft 6)                 130.7 s  +0.00%  (batches +0.0, +0.0, +0.0, +0.0)  cycles by draft length 6: 100%
+  both independently, k <= 6                             127.0 s  +2.69%  (batches +6.2, +1.8, +2.2, +0.6)  cycles by draft length 3: 1%, 4: 4%, 5: 15%, 6: 80%
+  both independently, k <= 8                             125.0 s  +4.28%  (batches +7.7, +3.6, +3.5, +2.3)  cycles by draft length 3: 1%, 4: 5%, 5: 17%, 6: 24%, 7: 21%, 8: 33%
+  both independently, k <= 8, start from the run's average   124.9 s  +4.35%  (batches +7.9, +3.7, +3.5, +2.3)  cycles by draft length 4: 3%, 5: 15%, 6: 24%, 7: 21%, 8: 37%
+  both independently, plain decoding or 2 to 8           122.6 s  +6.08%  (batches +10.6, +5.2, +5.3, +3.2)  cycles by draft length 0: 56%, 4: 1%, 5: 6%, 6: 11%, 7: 10%, 8: 16%
+  joint draft on S3R placement, k <= 8                   130.9 s  -0.28%  (batches -0.6, -1.0, +2.9, -2.4)  cycles by draft length 3: 2%, 4: 4%, 5: 4%, 6: 4%, 7: 4%, 8: 81%
+  GRASS (joint), k <= 6                                  128.6 s  +1.51%  (batches +2.3, +0.4, +3.1, +0.1)  cycles by draft length 3: 2%, 4: 4%, 5: 4%, 6: 90%
+  GRASS (joint), k <= 8                                  130.9 s  -0.28%  (batches -0.6, -1.0, +2.9, -2.4)  cycles by draft length 3: 2%, 4: 4%, 5: 4%, 6: 4%, 7: 4%, 8: 81%
+  GRASS (joint), steps placement, k <= 8                 131.0 s  -0.29%  (batches -0.6, -1.0, +2.9, -2.4)  cycles by draft length 3: 2%, 4: 4%, 5: 4%, 6: 4%, 7: 4%, 8: 81%
+  GRASS with true remaining lengths (ceiling), k <= 8    123.1 s  +5.69%  (batches +9.4, +5.3, +5.2, +2.9)  cycles by draft length 3: 4%, 4: 6%, 5: 6%, 6: 6%, 7: 6%, 8: 72%
+  one draft length per GPU (as TurboSpec), k <= 6        129.2 s  +1.08%  (batches +2.6, +0.5, +0.8, +0.3)  cycles by draft length 3: 3%, 5: 3%, 6: 94%
+  critical-path draft on S3R placement, k <= 6           127.4 s  +2.37%  (batches +5.5, +1.4, +3.1, -0.6)  cycles by draft length 3: 9%, 4: 12%, 5: 13%, 6: 66%
+  GRASS (critical path), k <= 6                          127.4 s  +2.37%  (batches +5.5, +1.4, +3.1, -0.6)  cycles by draft length 3: 9%, 4: 12%, 5: 13%, 6: 66%
+  GRASS (critical path), k <= 8                          125.8 s  +3.65%  (batches +6.7, +3.0, +4.0, +0.9)  cycles by draft length 3: 9%, 4: 14%, 5: 13%, 6: 18%, 7: 16%, 8: 30%
+  GRASS (critical path), true lengths, k <= 8            122.9 s  +5.84%  (batches +10.0, +5.1, +5.0, +3.1)  cycles by draft length 2: 1%, 3: 15%, 4: 12%, 5: 9%, 6: 15%, 7: 17%, 8: 32%
 
-16 GPUs, 16 answers each: S3R 109.2 s
-  S3R (dealt in turn, draft 6)                           109.2 s  +0.00%  (batches +0.0, +0.0, +0.0, +0.0)  cycles by draft length 6: 100%
-  schedule 12:4 (the earlier shortcut)                   108.7 s  +0.36%  (batches +1.8, -0.3, +0.1, -0.2)  cycles by draft length 4: 39%, 6: 61%
-  adaptive draft length, each answer for itself          104.2 s  +4.44%  (batches +9.8, +2.1, +3.9, +1.9)  cycles by draft length 2: 1%, 3: 21%, 4: 39%, 5: 21%, 6: 18%
-  adaptive draft length alone, k <= 6                    103.8 s  +4.80%  (batches +10.0, +2.7, +4.3, +2.2)  cycles by draft length 3: 1%, 4: 12%, 5: 28%, 6: 59%
-  adaptive draft length alone, k <= 8                    103.0 s  +5.52%  (batches +10.5, +3.7, +5.2, +2.8)  cycles by draft length 3: 1%, 4: 12%, 5: 29%, 6: 26%, 7: 15%, 8: 16%
-  adaptive alone, k <= 8, start from the run's average   103.0 s  +5.56%  (batches +10.5, +3.9, +5.1, +2.7)  cycles by draft length 3: 1%, 4: 10%, 5: 28%, 6: 26%, 7: 16%, 8: 19%
-  group-aware scheduling alone (draft 6)                 107.6 s  +1.36%  (batches -2.6, +4.5, +3.7, -0.2)  cycles by draft length 6: 100%
-  both independently, k <= 6                             102.4 s  +6.03%  (batches +7.2, +8.5, +7.4, +1.0)  cycles by draft length 3: 1%, 4: 12%, 5: 28%, 6: 59%
-  both independently, k <= 8                             101.6 s  +6.82%  (batches +8.0, +9.3, +7.9, +2.1)  cycles by draft length 3: 1%, 4: 13%, 5: 29%, 6: 26%, 7: 15%, 8: 16%
-  both independently, k <= 8, start from the run's average   101.6 s  +6.77%  (batches +8.1, +9.3, +8.0, +1.8)  cycles by draft length 3: 1%, 4: 11%, 5: 28%, 6: 26%, 7: 16%, 8: 19%
-  joint draft on S3R placement, k <= 8                   110.0 s  -0.94%  (batches +0.2, -3.0, +4.0, -4.9)  cycles by draft length 3: 3%, 4: 7%, 5: 6%, 6: 5%, 7: 4%, 8: 75%
-  GRASS (joint), k <= 6                                  105.7 s  +3.03%  (batches -0.0, +5.1, +7.4, -0.4)  cycles by draft length 3: 3%, 4: 7%, 5: 5%, 6: 86%
-  GRASS (joint), k <= 8                                  109.2 s  -0.14%  (batches -4.7, +2.3, +6.6, -4.8)  cycles by draft length 3: 3%, 4: 8%, 5: 6%, 6: 5%, 7: 4%, 8: 75%
-  GRASS (joint), steps placement, k <= 8                 109.3 s  -0.30%  (batches -4.6, +2.0, +6.5, -5.1)  cycles by draft length 3: 3%, 4: 7%, 5: 6%, 6: 5%, 7: 4%, 8: 75%
-  GRASS with true remaining lengths (ceiling), k <= 8    100.5 s  +7.75%  (batches +9.9, +9.6, +9.2, +2.3)  cycles by draft length 3: 7%, 4: 9%, 5: 7%, 6: 7%, 7: 6%, 8: 64%
-  one draft length per GPU (as TurboSpec), k <= 6        107.4 s  +1.51%  (batches +4.1, +0.5, +1.3, +0.1)  cycles by draft length 3: 2%, 4: 1%, 5: 26%, 6: 71%
-  critical-path draft on S3R placement, k <= 6           103.8 s  +4.80%  (batches +9.9, +2.1, +6.1, +1.1)  cycles by draft length 3: 9%, 4: 19%, 5: 22%, 6: 49%
-  GRASS (critical path), k <= 6                          102.4 s  +5.97%  (batches +6.8, +8.2, +8.7, +0.2)  cycles by draft length 3: 9%, 4: 19%, 5: 22%, 6: 49%
-  GRASS (critical path), k <= 8                          101.7 s  +6.69%  (batches +7.5, +9.0, +9.3, +1.0)  cycles by draft length 3: 9%, 4: 20%, 5: 23%, 6: 20%, 7: 12%, 8: 15%
-  GRASS (critical path), true lengths, k <= 8            100.0 s  +8.24%  (batches +9.5, +10.5, +9.9, +3.1)  cycles by draft length 3: 15%, 4: 19%, 5: 17%, 6: 19%, 7: 13%, 8: 16%
+16 GPUs, 16 answers each: S3R 108.4 s
+  S3R (dealt in turn, draft 6)                           108.4 s  +0.00%  (batches +0.0, +0.0, +0.0, +0.0)  cycles by draft length 6: 100%
+  schedule 12:4 (the earlier shortcut)                   108.1 s  +0.31%  (batches +1.7, -0.3, +0.1, -0.2)  cycles by draft length 4: 39%, 6: 61%
+  adaptive draft length, each answer for itself          103.9 s  +4.07%  (batches +8.5, +2.2, +3.7, +1.9)  cycles by draft length 2: 1%, 3: 21%, 4: 39%, 5: 21%, 6: 18%
+  adaptive draft length alone, k <= 6                    103.5 s  +4.47%  (batches +8.8, +2.8, +4.1, +2.1)  cycles by draft length 3: 1%, 4: 12%, 5: 28%, 6: 59%
+  adaptive draft length alone, k <= 8                    102.6 s  +5.24%  (batches +9.6, +3.8, +4.9, +2.7)  cycles by draft length 3: 1%, 4: 12%, 5: 29%, 6: 26%, 7: 15%, 8: 16%
+  adaptive alone, k <= 8, start from the run's average   102.6 s  +5.28%  (batches +9.7, +3.8, +5.0, +2.6)  cycles by draft length 3: 1%, 4: 10%, 5: 28%, 6: 26%, 7: 16%, 8: 19%
+  adaptive alone, 1 to 8                                 102.6 s  +5.28%  (batches +9.7, +3.8, +5.0, +2.6)  cycles by draft length 3: 1%, 4: 10%, 5: 28%, 6: 26%, 7: 16%, 8: 19%
+  adaptive alone, plain decoding or 2 to 8                99.9 s  +7.79%  (batches +11.7, +6.4, +8.5, +4.6)  cycles by draft length 0: 75%, 4: 1%, 5: 7%, 6: 7%, 7: 5%, 8: 5%
+  plain decoding always                                  121.6 s  -12.15%  (batches -10.1, -14.5, -12.9, -11.1)  cycles by draft length 0: 100%
+  group-aware scheduling alone (draft 6)                 106.8 s  +1.47%  (batches -3.0, +5.3, +3.7, -0.0)  cycles by draft length 6: 100%
+  both independently, k <= 6                             101.9 s  +5.85%  (batches +6.5, +8.7, +7.0, +1.2)  cycles by draft length 3: 1%, 4: 12%, 5: 28%, 6: 59%
+  both independently, k <= 8                             101.1 s  +6.64%  (batches +7.3, +9.5, +7.5, +2.2)  cycles by draft length 3: 1%, 4: 13%, 5: 29%, 6: 26%, 7: 15%, 8: 16%
+  both independently, k <= 8, start from the run's average   101.1 s  +6.62%  (batches +7.5, +9.4, +7.6, +1.9)  cycles by draft length 4: 11%, 5: 27%, 6: 26%, 7: 16%, 8: 19%
+  both independently, plain decoding or 2 to 8            97.2 s  +10.20%  (batches +12.8, +11.5, +11.6, +4.8)  cycles by draft length 0: 74%, 4: 2%, 5: 7%, 6: 7%, 7: 5%, 8: 5%
+  joint draft on S3R placement, k <= 8                   109.3 s  -0.91%  (batches +0.5, -2.9, +3.3, -4.6)  cycles by draft length 3: 3%, 4: 7%, 5: 6%, 6: 5%, 7: 4%, 8: 75%
+  GRASS (joint), k <= 6                                  104.9 s  +3.12%  (batches -0.1, +5.8, +7.0, -0.2)  cycles by draft length 3: 3%, 4: 7%, 5: 5%, 6: 86%
+  GRASS (joint), k <= 8                                  108.0 s  +0.18%  (batches -4.5, +3.2, +6.5, -4.5)  cycles by draft length 3: 3%, 4: 8%, 5: 6%, 6: 5%, 7: 4%, 8: 75%
+  GRASS (joint), steps placement, k <= 8                 108.1 s  +0.13%  (batches -3.8, +3.2, +5.9, -4.8)  cycles by draft length 3: 3%, 4: 7%, 5: 6%, 6: 5%, 7: 4%, 8: 75%
+  GRASS with true remaining lengths (ceiling), k <= 8    100.5 s  +7.17%  (batches +8.3, +9.5, +8.7, +2.2)  cycles by draft length 3: 7%, 4: 9%, 5: 7%, 6: 7%, 7: 6%, 8: 64%
+  one draft length per GPU (as TurboSpec), k <= 6        106.5 s  +1.73%  (batches +4.7, +0.5, +1.6, +0.1)  cycles by draft length 3: 2%, 4: 1%, 5: 26%, 6: 71%
+  critical-path draft on S3R placement, k <= 6           103.6 s  +4.29%  (batches +8.3, +2.2, +5.6, +1.0)  cycles by draft length 3: 9%, 4: 19%, 5: 22%, 6: 49%
+  GRASS (critical path), k <= 6                          102.0 s  +5.76%  (batches +6.1, +8.5, +8.1, +0.3)  cycles by draft length 3: 9%, 4: 19%, 5: 22%, 6: 49%
+  GRASS (critical path), k <= 8                          101.2 s  +6.48%  (batches +6.8, +9.3, +8.8, +1.1)  cycles by draft length 3: 9%, 4: 20%, 5: 23%, 6: 20%, 7: 12%, 8: 15%
+  GRASS (critical path), true lengths, k <= 8             99.8 s  +7.78%  (batches +8.4, +10.4, +9.3, +3.0)  cycles by draft length 3: 15%, 4: 19%, 5: 17%, 6: 19%, 7: 13%, 8: 16%
 
-32 GPUs, 8 answers each: S3R 97.3 s
-  S3R (dealt in turn, draft 6)                            97.3 s  +0.00%  (batches +0.0, +0.0, +0.0, +0.0)  cycles by draft length 6: 100%
-  schedule 12:4 (the earlier shortcut)                    94.1 s  +3.22%  (batches +5.6, +2.0, +3.5, +1.8)  cycles by draft length 4: 91%, 6: 9%
-  adaptive draft length, each answer for itself           91.0 s  +6.34%  (batches +11.6, +4.1, +5.9, +3.7)  cycles by draft length 2: 1%, 3: 21%, 4: 39%, 5: 21%, 6: 18%
-  adaptive draft length alone, k <= 6                     90.9 s  +6.42%  (batches +11.7, +4.3, +6.0, +3.7)  cycles by draft length 3: 4%, 4: 26%, 5: 32%, 6: 39%
-  adaptive draft length alone, k <= 8                     90.6 s  +6.67%  (batches +11.8, +4.6, +6.4, +3.9)  cycles by draft length 3: 4%, 4: 27%, 5: 33%, 6: 19%, 7: 9%, 8: 9%
-  adaptive alone, k <= 8, start from the run's average    90.7 s  +6.66%  (batches +11.7, +4.8, +6.3, +3.9)  cycles by draft length 3: 3%, 4: 25%, 5: 32%, 6: 19%, 7: 9%, 8: 11%
-  group-aware scheduling alone (draft 6)                  95.3 s  +1.97%  (batches +0.0, +3.6, +3.7, +0.6)  cycles by draft length 6: 100%
-  both independently, k <= 6                              88.8 s  +8.48%  (batches +11.8, +8.8, +10.1, +3.2)  cycles by draft length 3: 4%, 4: 26%, 5: 32%, 6: 38%
-  both independently, k <= 8                              88.5 s  +8.81%  (batches +12.1, +9.3, +10.5, +3.3)  cycles by draft length 3: 4%, 4: 27%, 5: 33%, 6: 19%, 7: 9%, 8: 9%
-  both independently, k <= 8, start from the run's average    88.6 s  +8.77%  (batches +12.1, +9.3, +10.4, +3.3)  cycles by draft length 3: 3%, 4: 25%, 5: 32%, 6: 19%, 7: 9%, 8: 11%
-  joint draft on S3R placement, k <= 8                    96.9 s  +0.19%  (batches -0.6, +1.3, +5.8, -5.7)  cycles by draft length 3: 4%, 4: 11%, 5: 9%, 6: 5%, 7: 3%, 8: 67%
-  GRASS (joint), k <= 6                                   92.5 s  +4.74%  (batches +2.9, +4.5, +10.9, +0.6)  cycles by draft length 3: 4%, 4: 10%, 5: 7%, 6: 79%
-  GRASS (joint), k <= 8                                   96.5 s  +0.62%  (batches -2.8, +1.3, +8.4, -4.4)  cycles by draft length 3: 5%, 4: 12%, 5: 8%, 6: 5%, 7: 3%, 8: 68%
-  GRASS (joint), steps placement, k <= 8                  96.8 s  +0.34%  (batches -1.8, +0.7, +7.0, -4.6)  cycles by draft length 3: 5%, 4: 12%, 5: 8%, 6: 4%, 7: 3%, 8: 68%
-  GRASS with true remaining lengths (ceiling), k <= 8     88.0 s  +9.31%  (batches +13.1, +9.1, +11.3, +3.7)  cycles by draft length 3: 11%, 4: 14%, 5: 9%, 6: 6%, 7: 5%, 8: 55%
-  one draft length per GPU (as TurboSpec), k <= 6         93.5 s  +3.80%  (batches +8.3, +2.0, +2.8, +2.0)  cycles by draft length 4: 13%, 5: 54%, 6: 33%
-  critical-path draft on S3R placement, k <= 6            90.8 s  +6.54%  (batches +11.4, +4.4, +6.9, +3.5)  cycles by draft length 3: 11%, 4: 29%, 5: 27%, 6: 33%
-  GRASS (critical path), k <= 6                           88.7 s  +8.57%  (batches +11.7, +8.8, +11.1, +2.8)  cycles by draft length 3: 11%, 4: 29%, 5: 27%, 6: 33%
-  GRASS (critical path), k <= 8                           88.5 s  +8.86%  (batches +12.0, +9.1, +11.4, +2.9)  cycles by draft length 3: 11%, 4: 30%, 5: 28%, 6: 16%, 7: 7%, 8: 8%
-  GRASS (critical path), true lengths, k <= 8             87.7 s  +9.65%  (batches +12.8, +10.0, +11.5, +4.3)  cycles by draft length 3: 16%, 4: 29%, 5: 23%, 6: 15%, 7: 8%, 8: 8%
+32 GPUs, 8 answers each: S3R 96.5 s
+  S3R (dealt in turn, draft 6)                            96.5 s  +0.00%  (batches +0.0, +0.0, +0.0, +0.0)  cycles by draft length 6: 100%
+  schedule 12:4 (the earlier shortcut)                    93.5 s  +3.05%  (batches +5.1, +2.1, +3.2, +1.8)  cycles by draft length 4: 91%, 6: 9%
+  adaptive draft length, each answer for itself           90.5 s  +6.17%  (batches +11.2, +4.2, +5.6, +3.7)  cycles by draft length 2: 1%, 3: 21%, 4: 39%, 5: 21%, 6: 18%
+  adaptive draft length alone, k <= 6                     90.4 s  +6.24%  (batches +11.2, +4.3, +5.7, +3.7)  cycles by draft length 3: 4%, 4: 26%, 5: 32%, 6: 39%
+  adaptive draft length alone, k <= 8                     90.1 s  +6.51%  (batches +11.3, +4.6, +6.1, +4.0)  cycles by draft length 3: 4%, 4: 27%, 5: 33%, 6: 19%, 7: 9%, 8: 9%
+  adaptive alone, k <= 8, start from the run's average    90.0 s  +6.62%  (batches +11.4, +4.8, +6.2, +4.0)  cycles by draft length 2: 1%, 3: 3%, 4: 24%, 5: 32%, 6: 19%, 7: 9%, 8: 11%
+  adaptive alone, 1 to 8                                  90.0 s  +6.67%  (batches +11.6, +4.8, +6.2, +4.0)  cycles by draft length 3: 3%, 4: 24%, 5: 32%, 6: 19%, 7: 9%, 8: 11%
+  adaptive alone, plain decoding or 2 to 8                85.4 s  +11.36%  (batches +14.6, +10.4, +12.5, +7.9)  cycles by draft length 0: 95%, 5: 1%, 6: 1%, 7: 1%, 8: 1%
+  plain decoding always                                   90.0 s  +6.76%  (batches +9.1, +5.0, +5.6, +7.4)  cycles by draft length 0: 100%
+  group-aware scheduling alone (draft 6)                  94.1 s  +2.46%  (batches +0.4, +4.2, +4.4, +0.9)  cycles by draft length 6: 100%
+  both independently, k <= 6                              88.0 s  +8.62%  (batches +11.9, +8.7, +10.6, +3.3)  cycles by draft length 3: 4%, 4: 26%, 5: 32%, 6: 38%
+  both independently, k <= 8                              87.7 s  +8.97%  (batches +12.2, +9.3, +11.0, +3.4)  cycles by draft length 3: 4%, 4: 27%, 5: 33%, 6: 19%, 7: 9%, 8: 9%
+  both independently, k <= 8, start from the run's average    87.6 s  +9.04%  (batches +12.4, +9.2, +11.1, +3.4)  cycles by draft length 2: 1%, 3: 3%, 4: 25%, 5: 32%, 6: 19%, 7: 9%, 8: 11%
+  both independently, plain decoding or 2 to 8            83.1 s  +13.70%  (batches +18.0, +14.5, +15.6, +6.7)  cycles by draft length 0: 95%, 5: 1%, 6: 1%, 7: 1%, 8: 1%
+  joint draft on S3R placement, k <= 8                    96.1 s  +0.24%  (batches -0.2, +1.3, +5.3, -5.5)  cycles by draft length 3: 4%, 4: 11%, 5: 9%, 6: 5%, 7: 3%, 8: 67%
+  GRASS (joint), k <= 6                                   91.1 s  +5.51%  (batches +4.6, +5.7, +10.8, +0.9)  cycles by draft length 3: 4%, 4: 10%, 5: 7%, 6: 79%
+  GRASS (joint), k <= 8                                   94.8 s  +1.64%  (batches +0.2, +2.6, +8.0, -4.2)  cycles by draft length 3: 5%, 4: 12%, 5: 8%, 6: 5%, 7: 3%, 8: 68%
+  GRASS (joint), steps placement, k <= 8                  95.1 s  +1.33%  (batches +1.2, +1.7, +6.6, -4.2)  cycles by draft length 3: 5%, 4: 12%, 5: 8%, 6: 4%, 7: 3%, 8: 68%
+  GRASS with true remaining lengths (ceiling), k <= 8     87.7 s  +8.97%  (batches +12.4, +9.1, +10.8, +3.6)  cycles by draft length 3: 11%, 4: 14%, 5: 9%, 6: 6%, 7: 5%, 8: 55%
+  one draft length per GPU (as TurboSpec), k <= 6         92.6 s  +3.97%  (batches +8.4, +2.0, +3.1, +2.4)  cycles by draft length 4: 13%, 5: 54%, 6: 33%
+  critical-path draft on S3R placement, k <= 6            90.3 s  +6.37%  (batches +11.0, +4.4, +6.5, +3.6)  cycles by draft length 3: 11%, 4: 29%, 5: 27%, 6: 33%
+  GRASS (critical path), k <= 6                           87.9 s  +8.76%  (batches +11.9, +8.8, +11.3, +3.0)  cycles by draft length 3: 11%, 4: 29%, 5: 27%, 6: 33%
+  GRASS (critical path), k <= 8                           87.6 s  +9.09%  (batches +12.2, +9.4, +11.7, +3.2)  cycles by draft length 3: 11%, 4: 30%, 5: 28%, 6: 16%, 7: 7%, 8: 8%
+  GRASS (critical path), true lengths, k <= 8             87.0 s  +9.65%  (batches +12.7, +10.0, +11.7, +4.2)  cycles by draft length 3: 16%, 4: 29%, 5: 23%, 6: 15%, 7: 8%, 8: 8%

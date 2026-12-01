@@ -64,7 +64,8 @@ sys.path.insert(0, str(D)); sys.path.insert(0, str(D.parent / "code"))
 import joint_sim as J  # noqa: E402
 from grass.joint import Planner  # noqa: E402
 
-COST = json.load(open(D / "results/cycle_cost_l40s.json"))["coef"]
+_FIT = json.load(open(D / "results/cycle_cost_l40s.json"))
+COST, PLAIN = _FIT["coef"], _FIT["plain"]
 FIXED = COST["forwards"]
 CAP = 8192
 EPOCH = 128          # iterations between two plans of the joint policy
@@ -81,10 +82,14 @@ ARMS = {  # name: (placement, draft policy, candidate draft lengths)
     "adaptive draft length alone, k <= 6":                  ("rr", "adaptive", (2, 3, 4, 5, 6)),
     "adaptive draft length alone, k <= 8":                  ("rr", "adaptive", (2, 3, 4, 5, 6, 7, 8)),
     "adaptive alone, k <= 8, start from the run's average":  ("rr", "adaptive_run", (2, 3, 4, 5, 6, 7, 8)),
+    "adaptive alone, 1 to 8":                               ("rr", "adaptive_run", (1, 2, 3, 4, 5, 6, 7, 8)),
+    "adaptive alone, plain decoding or 2 to 8":             ("rr", "adaptive_run", (0, 2, 3, 4, 5, 6, 7, 8)),
+    "plain decoding always":                                ("rr", "plain", (0,)),
     "group-aware scheduling alone (draft 6)":               ("prompt_est", "fixed", (6,)),
     "both independently, k <= 6":                           ("prompt_est", "adaptive", (2, 3, 4, 5, 6)),
     "both independently, k <= 8":                           ("prompt_est", "adaptive", (2, 3, 4, 5, 6, 7, 8)),
     "both independently, k <= 8, start from the run's average": ("prompt_est", "adaptive_run", (2, 3, 4, 5, 6, 7, 8)),
+    "both independently, plain decoding or 2 to 8":         ("prompt_est", "adaptive_run", (0, 2, 3, 4, 5, 6, 7, 8)),
     "joint draft on S3R placement, k <= 8":                 ("rr", "joint", (2, 3, 4, 5, 6, 7, 8)),
     "GRASS (joint), k <= 6":                                ("prompt_est", "joint", (2, 3, 4, 5, 6)),
     "GRASS (joint), k <= 8":                                ("prompt_est", "joint", (2, 3, 4, 5, 6, 7, 8)),
@@ -99,9 +104,19 @@ ARMS = {  # name: (placement, draft policy, candidate draft lengths)
 
 
 def work(k, ctx):
-    """Seconds of GPU work of one cycle: k draft steps and one verification."""
+    """Seconds of GPU work of one cycle: k draft steps and one verification. k = 0 is one step of plain
+    decoding (no draft, one token, full attention)."""
     sparse = np.maximum(192.0, 0.05 * ctx)
-    return k * (COST["n_draft"] + COST["kv_draft"] * sparse) + COST["n_verify"] + COST["kv_verify"] * ctx
+    spec = k * (COST["n_draft"] + COST["kv_draft"] * sparse) + COST["n_verify"] + COST["kv_verify"] * ctx
+    return np.where(np.asarray(k) == 0, PLAIN["n_normal"] + PLAIN["kv_normal"] * ctx, spec)
+
+
+def passes(k, alone):
+    """Forward passes that one cycle keeps the GPU busy for: k draft steps, the verification and the
+    waiting step. An answer alone on its GPU waits without a forward pass (measured: grid runs with one
+    request), and a plain step (k = 0) is one pass."""
+    k = np.asarray(k)
+    return np.where(k == 0, 1, k + 2 - np.asarray(alone))
 
 
 def expected_tokens(k, a, cum):
@@ -175,6 +190,7 @@ def simulate(parts, policy, ks, prompt, length, acc, start, uniforms, cum, a0, e
     gen = np.zeros(n, dtype=int); it = np.zeros(n, dtype=int); wsum = np.zeros(n)
     acc_s = np.zeros(n); rej_s = np.zeros(n)
     g_acc = np.zeros(len(parts)); g_rej = np.zeros(len(parts))   # per GPU, all rounds of this rollout so far
+    idle = np.zeros(len(parts))
     decay = 0.5 ** (1.0 / HALF_LIFE)
     truth_cum = cum                     # the simulated acceptance keeps the measured pattern by position
     if PLAIN_FORMULA:
@@ -225,6 +241,8 @@ def simulate(parts, policy, ks, prompt, length, acc, start, uniforms, cum, a0, e
             ctx = (prompt[m] + gen[m]).astype(float)
             if policy == "fixed":
                 k = np.full(len(m), 6)
+            elif policy == "plain":
+                k = np.zeros(len(m), dtype=int)
             elif policy == "schedule":
                 k = np.where((running[gpu[m]] >= 5) & (running[gpu[m]] <= 12), 4, 6)
             elif policy == "adaptive_run":
@@ -234,7 +252,8 @@ def simulate(parts, policy, ks, prompt, length, acc, start, uniforms, cum, a0, e
                 a_run = g_acc[gpu[m]] / np.maximum(seen, 1e-9)
                 a_m = (acc_s[m] + PRIOR_TOKENS * a_run) / (acc_s[m] + rej_s[m] + PRIOR_TOKENS)
                 share = 1.0 / np.maximum(running[gpu[m]], 1)
-                cost = np.stack([(share * FIXED * (kk + 2) + work(kk, ctx)) / expected_tokens(kk, a_m, cum)
+                alone = running[gpu[m]] <= 1
+                cost = np.stack([(share * FIXED * passes(kk, alone) + work(kk, ctx)) / expected_tokens(kk, a_m, cum)
                                  for kk in ks], 1)
                 k = np.where(seen > 0, ks[cost.argmin(1)], 6)
             elif policy in ("adaptive", "selfish", "critical", "critical_true"):
@@ -257,14 +276,16 @@ def simulate(parts, policy, ks, prompt, length, acc, start, uniforms, cum, a0, e
             ok = (u < p) & (j[None, :] <= k[:, None])
             accepted = np.cumprod(ok, 1).sum(1)
             gen[m] = np.minimum(gen[m] + accepted + 1, length[m])
-            it[m] += k + 2
+            it[m] += np.where(k == 0, 1, k + 2)
             wsum[m] += work(k, ctx)
-            acc_s[m] = decay * acc_s[m] + accepted
-            rej_s[m] = decay * rej_s[m] + (accepted < k)
+            np.add.at(idle, gpu[m], (k > 0) & (running[gpu[m]] <= 1))   # waiting steps without a forward pass
+            spec = k > 0                                               # a plain step is no evidence on acceptance
+            acc_s[m] = np.where(spec, decay * acc_s[m] + accepted, acc_s[m])
+            rej_s[m] = np.where(spec, decay * rej_s[m] + (accepted < k), rej_s[m])
             np.add.at(g_acc, gpu[m], accepted)
             np.add.at(g_rej, gpu[m], accepted < k)
             np.add.at(used, k, 1)
-    seconds = np.array([FIXED * it[idx].max() + wsum[idx].sum() for idx in parts if len(idx)])
+    seconds = np.array([FIXED * (it[idx].max() - idle[s]) + wsum[idx].sum() for s, idx in enumerate(parts) if len(idx)])
     return seconds, used
 
 
