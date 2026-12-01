@@ -8,8 +8,9 @@
 #   SBATCH_ARGS   partition and time, e.g. "-p mit_normal_gpu -t 02:00:00"
 #   JOB_ENV       settings for slurm/adaptive_test.sbatch, e.g. "ADAPT_SHARDS=32 ADAPT_SHARES='0 1'". The job
 #                 writes its small result files to $WATCH_ROOT/results/req-<REQ_ID>/ (ADAPT_OUT).
-#   RELEASE_ID / RELEASE_JOBS   optional: once no test job is left, run `scontrol release` on these
-#                 job ids (jobs of the other experiments that were held for the test), once per id
+#   RELEASE_JOBS  optional: job ids of the other experiments that were held for the test. `scontrol release`
+#                 is run on them once: with RELEASE_NOW=1 as soon as no test job is left, otherwise
+#                 RELEASE_IDLE_MIN minutes after the last test job ended
 # At most MAX_SUBMITS test jobs are ever submitted by one watcher. Nothing is cancelled or deleted.
 set -u
 MAX_SUBMITS=8
@@ -19,7 +20,7 @@ out="$da/results/adaptive_test"
 mkdir -p "$out" "$state" "$root/logs"
 say() { echo "[$(date '+%m-%d %H:%M:%S')] $*"; }
 
-REQ_ID=""; ENGINE_SHA=""; SBATCH_ARGS=""; JOB_ENV=""; RELEASE_ID=""; RELEASE_JOBS=""
+REQ_ID=""; ENGINE_SHA=""; SBATCH_ARGS=""; JOB_ENV=""; RELEASE_JOBS=""; RELEASE_NOW=0; RELEASE_IDLE_MIN=""
 req="$da/slurm/adaptive_request.env"
 # shellcheck disable=SC1090
 [ -f "$req" ] && source "$req"
@@ -80,7 +81,7 @@ body="$state/status.body.new"
         fin="$(sacct -X -n -j "$jid" -o State,Elapsed,ExitCode 2>/dev/null | head -1 | xargs)"
         case "$fin" in
           ""|PENDING*|RUNNING*|REQUEUED*) active=$((active + 1)); echo "$id: job $jid between states" ;;
-          *) echo "$fin" > "$state/$id.done" ;;
+          *) echo "$fin" > "$state/$id.done"; date +%s > "$state/last_active" ;;
         esac
       fi
     fi
@@ -98,10 +99,18 @@ body="$state/status.body.new"
     fi
   done
   # --- release the jobs that were held for the test, once the test is over --------------------------
-  if [ -n "$RELEASE_ID" ] && [ "$active" -eq 0 ] && [ ! -e "$state/release-$RELEASE_ID" ]; then
-    # shellcheck disable=SC2086
-    scontrol release $RELEASE_JOBS > "$state/release-$RELEASE_ID" 2>&1
-    echo "exit $?" >> "$state/release-$RELEASE_ID"
+  # RELEASE_NOW=1: as soon as no test job is left. Otherwise RELEASE_IDLE_MIN minutes after the last test
+  # job ended without a new request, so that the held jobs are not forgotten if nobody says so.
+  [ "$active" -gt 0 ] && date +%s > "$state/last_active"
+  if [ -n "$RELEASE_JOBS" ] && [ "$active" -eq 0 ] && [ ! -e "$state/release-done" ] && ls "$state"/req-*.done >/dev/null 2>&1; then
+    idle=$(( ( $(date +%s) - $(cat "$state/last_active" 2>/dev/null || date +%s) ) / 60 ))
+    if [ "${RELEASE_NOW:-0}" = 1 ] || [ "$idle" -ge "${RELEASE_IDLE_MIN:-100000}" ]; then
+      # shellcheck disable=SC2086
+      scontrol release $RELEASE_JOBS > "$state/release-done" 2>&1
+      echo "exit $? (jobs $RELEASE_JOBS, $idle minutes after the last test job)" >> "$state/release-done"
+    else
+      echo "held jobs ($RELEASE_JOBS) will be released on RELEASE_NOW=1 or after ${RELEASE_IDLE_MIN:-no limit} idle minutes (now $((idle / 10 * 10))+)"
+    fi
   fi
   for f in "$state"/release-*; do
     [ -e "$f" ] || continue

@@ -3,7 +3,121 @@
 #SBATCH -G l40s:1
 #SBATCH -c 16
 #SBATCH --mem=96G
-#SBATCH -t 02:00:00
-# Quick GPU test of adaptive draft length with the fallback to direct decoding. Being written; the
-# watcher (scripts/engaging/adaptive_watch.sh) submits it only when slurm/adaptive_request.env names it.
-echo "== adaptive test job: not ready yet"; exit 3
+#SBATCH -t 03:00:00
+# Quick GPU test of adaptive draft length with the fallback to direct decoding (engine fork,
+# serve/scheduler/adaptive_draft.py). Submitted by the watcher (scripts/engaging/adaptive_watch.sh), which sets
+#   ADAPT_ENGINE_SRC  a checkout of the engine fork at the commit under test. It is put first on the Python
+#                     path; the shared build in $GRASS_ENGINE_SRC (conda environment, FlashInfer, kernels) is
+#                     used as it is and is not touched, so jobs that run at the same time are not affected.
+#   ADAPT_OUT         directory for the small result files (the watcher commits them)
+# and optionally
+#   ADAPT_BATCH=0  ADAPT_SHARDS=32  ADAPT_SHARES="0 1 2 3"   which shares of which split are replayed
+#   ADAPT_STAGES="check speed"                               what to run
+#
+# check  16 requests x 512 tokens at temperature 0 (greedy), where speculation must give the same text as
+#        direct decoding up to rounding: direct decoding, S3R (draft 6), adaptive with a forced pattern that
+#        goes through every switch (direct step, short and long drafts, back and forth), and the engine
+#        built for drafts up to 8 but drafting 6. adaptive_test_report.py compares the token ids.
+# speed  the shares ADAPT_SHARES of profiling batch ADAPT_BATCH split over ADAPT_SHARDS GPUs (S3R's split),
+#        forced lengths, temperature 1, one run per share and arm on this GPU:
+#          s3r        draft 6, the baseline                                (engine built for draft 6)
+#          fb1        adaptive 2 to 8 or a direct step; step costs fitted from the s3r runs of this job;
+#                     a direct step is costed as a verification (upper bound), nothing else is known yet
+#          fb2        the same with step costs fitted from the s3r and fb1 runs (fb1 contains direct steps)
+#          adapt      adaptive 2 to 8 without direct decoding, costs from the s3r runs
+#          plain      direct decoding only (reference)
+#          s3r-r2     the baseline a second time: how much two identical runs differ
+#          s3r8       draft 6 on the engine built for drafts up to 8: what the larger build alone costs
+#        s3r and fb1 come first because the later arms need their timings; the rest is shuffled per share.
+# A run whose .json exists is skipped, so a requeued job continues where it stopped.
+set -euo pipefail
+repo="$(cd "$SLURM_SUBMIT_DIR/../.." && pwd)"
+source "$repo/scripts/engaging/engine_env.sh"
+nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
+eng="${ADAPT_ENGINE_SRC:?engine checkout}"; out="${ADAPT_OUT:?result directory}"
+[ -d "$GRASS_ENGINE_SRC/.git" ] || { echo "== no engine build for $GRASS_GPU_TAG on this account"; exit 2; }
+[ -d "$eng/serve" ] || { echo "== no engine source at $eng"; exit 2; }
+echo "== shared engine build at $(git -C "$GRASS_ENGINE_SRC" rev-parse HEAD) (not touched); engine under test $(git -C "$eng" rev-parse HEAD)"
+export GRASS_ENGINE_SRC="$eng"     # profile_engine.py records its commit with every run
+export PYTHONPATH="$eng${PYTHONPATH:+:$PYTHONPATH}"
+
+module load miniforge
+# shellcheck disable=SC1091
+source "$(conda info --base)/etc/profile.d/conda.sh"
+set +u; conda activate "$GRASS_ENGINE_ENV"; set -u
+module load cuda/12.9.1 gcc/12.2.0 2>&1 || true
+
+da="$SLURM_SUBMIT_DIR"
+scratch="$GRASS_SCRATCH/runs/adaptive_test/req-${ADAPT_REQ:-0}"
+mkdir -p "$out" "$scratch"
+cd "$eng/serve"
+python - "$eng" <<'PY' || { echo "== the engine under test is not the one Python imports"; exit 2; }
+import importlib.util, os, sys
+for m in ("serve.scheduler.spec_scheduler", "serve.scheduler.adaptive_draft", "serve.run", "serve.request.request"):
+    origin = os.path.realpath(importlib.util.find_spec(m).origin)
+    print("== import", m, "from", origin)
+    assert origin.startswith(os.path.realpath(sys.argv[1]) + os.sep), origin
+PY
+run() { torchrun --standalone --nproc_per_node=1 "$da/profile_engine.py" "$@" --scratch "$scratch" --results "$out"; }
+nvidia-smi --query-gpu=timestamp,utilization.gpu,memory.used,memory.total,power.draw --format=csv -l 5 \
+  > "$out/gpu-$SLURM_JOB_ID.csv" 2>/dev/null &
+smi_pid=$!
+trap 'kill $smi_pid 2>/dev/null || true' EXIT
+stages=" ${ADAPT_STAGES:-check speed} "
+status=0
+
+# --- check: same text as direct decoding at temperature 0 ---------------------------------------------
+if [[ "$stages" == *" check "* ]]; then
+  small=(grid --batch 16 --tokens 512 --temperature 0 --save-tokens)
+  run "${small[@]}" --mode full                                   || { echo "== CHECK RUN FAILED: direct decoding"; exit 4; }
+  run "${small[@]}" --mode pillar --stride 6                      || { echo "== CHECK RUN FAILED: S3R"; exit 4; }
+  run "${small[@]}" --mode pillar --stride 8 --adaptive "2-8+plain" --run-tag nocost \
+                                                                  || { echo "== CHECK RUN FAILED: engine for drafts up to 8, drafting 6"; exit 4; }
+  run "${small[@]}" --mode pillar --stride 8 --adaptive "2-8+plain,force=0/0/6/0/3/8/8/0/2/5/0/0/0/7/4" --run-tag forced \
+                                                                  || { echo "== CHECK RUN FAILED: adaptive, forced pattern"; exit 4; }
+  python "$da/adaptive_test_report.py" check "$out" | tee "$out/check.txt"
+  grep -q "^CHECK PASSED" "$out/check.txt" || { echo "== CHECK FAILED: outputs differ from direct decoding more than S3R's do; no speed runs"; exit 5; }
+  echo "== CHECK OK"
+fi
+
+# --- speed ---------------------------------------------------------------------------------------------
+if [[ "$stages" == *" speed "* ]]; then
+  export GRASS_HOST_KV_FACTOR="$GRASS_HOST_KV_FACTOR_REPLAY"
+  bid="${ADAPT_BATCH:-0}"; n="${ADAPT_SHARDS:-32}"; shares="${ADAPT_SHARES:-0 1 2 3}"
+  b2="$(printf %02d "$bid")"
+  table="$da/results/lengths/profiling-batch$b2.csv"
+  [ -f "$table" ] || { echo "== no length table $table"; exit 2; }
+  replay() {   # replay <share> <arguments of the arm>
+    local g="$1"; shift
+    run replay --batch 128 --lengths forced --batch-id "$bid" --length-table "$table" --shards "$n" --shard "$g" --placement rr \
+      --kv-token-budget "$GRASS_KV_TOKEN_BUDGET" "$@"
+  }
+  arm() {      # arm <name> <share>
+    case "$1" in
+      s3r)    replay "$2" --mode pillar --stride 6 ;;
+      s3r-r2) replay "$2" --mode pillar --stride 6 --run-tag r2 ;;
+      plain)  replay "$2" --mode full ;;
+      s3r8)   replay "$2" --mode pillar --stride 8 --adaptive "2-8" --run-tag nocost ;;
+      adapt)  replay "$2" --mode pillar --stride 8 --adaptive "2-8"       --adaptive-cost "$out/cost1.json" --run-tag c1 ;;
+      fb1)    replay "$2" --mode pillar --stride 8 --adaptive "2-8+plain" --adaptive-cost "$out/cost1.json" --run-tag c1 ;;
+      fb2)    replay "$2" --mode pillar --stride 8 --adaptive "2-8+plain" --adaptive-cost "$out/cost2.json" --run-tag c2 ;;
+      *) echo "unknown arm $1" >&2; return 2 ;;
+    esac || { echo "== RUN FAILED: $1 share $2"; status=4; }
+  }
+  base="replay-b$b2-forced"
+  for g in $shares; do arm s3r "$g"; done
+  [ -f "$out/cost1.json" ] || python "$da/fit_live_cost.py" --out "$out/cost1.json" $(for g in $shares; do echo "$out/$base-k06-n${n}rr-g$g.csv"; done) \
+    || { echo "== NO STEP COSTS from the S3R runs; nothing more to run"; exit 6; }
+  for g in $shares; do arm fb1 "$g"; done
+  [ -f "$out/cost2.json" ] || python "$da/fit_live_cost.py" --out "$out/cost2.json" \
+      $(for g in $shares; do echo "$out/$base-k06-n${n}rr-g$g.csv" "$out/$base-k08-n${n}rr-g$g-a2-8p-c1.csv"; done) \
+    || { echo "== no second fit; fb2 uses the first"; cp "$out/cost1.json" "$out/cost2.json"; }
+  for g in $shares; do
+    order=$(python3 -c 'import sys, random; l = "fb2 adapt plain s3r-r2 s3r8".split(); random.Random(int(sys.argv[1])).shuffle(l); print(" ".join(l))' "$((1000 * bid + 37 * n + g))")
+    echo "== share $g, order: $order"
+    for a in $order; do arm "$a" "$g"; done
+  done
+  python "$da/adaptive_test_report.py" speed "$out" | tee "$out/speed.txt" || true
+fi
+ls "$out" | head -150
+exit $status
