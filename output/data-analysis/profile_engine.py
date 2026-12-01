@@ -138,7 +138,8 @@ def joint_plan(args, rows) -> tuple[list, dict]:
     planner = joint.Planner(coef, args.plan_kv_budget, [int(r["prompt_tokens"]) for r in rows],
                             [float(np.quantile(lengths[p], 0.75)) for p in prompts],
                             joint.power_from_tpc(np.array([tpc[p] for p in prompts])),
-                            short=dict(joint.SHORT_DRAFT_S) if args.plan_short_draft == "cautious" else {})
+                            short=dict(joint.SHORT_DRAFT_S) if args.plan_short_draft == "cautious" else {},
+                            margin=joint.DRAFT_MARGIN if args.plan_short_draft == "cautious" else 0.0)
     parts, ks, seconds = joint.plan(planner, args.shards, groups=prompts)
     return parts, {"joint_tail_draft": int(ks[args.shard]), "joint_draft_rule": f"{joint.TAIL}:{int(ks[args.shard])}",
                    "joint_predicted_seconds": round(seconds[args.shard], 2),

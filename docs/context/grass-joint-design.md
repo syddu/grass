@@ -17,6 +17,7 @@ Status: draft, written overnight on Dec 1 for the noon freeze, not yet approved 
 - **What the proposal promised.** A joint method in which one cost model picks scheduling and draft length together, tested against each lever alone and against the two simply stacked.
 - **Recommendation.** Build candidate J2 below, "planned joint". Before a rollout it uses two numbers per prompt from the previous epoch (how long its answers ran, and how often its drafts were accepted) to predict every GPU's finish time. It then chooses where each answer goes and each GPU's draft length for its final stretch, so that the slowest GPU finishes as early as possible.
 - **Expected size (simulated, 4 profiling batches).** Nothing at 1 to 8 GPUs. At 16 GPUs +1.1% to +3.1%, at 32 GPUs +3.4% to +4.9%. The two ends of each range come from two versions of the simulator's cost for short drafts (see "How far to trust the simulator").
+- **First measurements (Dec 1, partial) back the cautious end.** Placement gains match the predictions (+1.8% at 16 GPUs, +4.2% on the one 32-GPU batch so far). The fixed draft rule loses 1 to 3% on real GPUs, so the joint method keeps draft length 6 everywhere on this workload; see "First measured check".
 - **Does joint beat stacking?** Only partly. The two levers are close to additive, so there is no large extra gain from combining them cleverly. The joint method's real advantage is safety: its cost model declines to shorten drafts where that would lose time, which a fixed rule cannot do. Under the cautious cost version it beats stacking by 2.3 points at 32 GPUs (all 4 batches positive); under the optimistic version the two are tied.
 - **The larger prize is out of reach of any plan made before the rollout.** With perfect knowledge of every single answer the gain would be +8% to +12% at 32 GPUs. Per-prompt estimates capture about two fifths of that, because answers to the same prompt still differ (one hits the token cap, its sibling stops early).
 
@@ -132,6 +133,26 @@ The 8, 16 and 32 GPU replays of batches 0 to 3 (baseline, PR 6 placement, prompt
 | Draft rule, cautious cost | −0.1% | −0.1% | −0.8% |
 
 If the measured draft rule lands near the optimistic row, short drafts pay in the tail and J2's draft half is worth about as much as the rule. If it lands near the cautious row, a fixed rule is not safe at high GPU counts and the cost-model guard is what makes the joint method better than stacking. Either way the result picks the cost version J2 should use.
+
+### First measured check (Dec 1, 10 AM ET; partial, single runs, not yet committed)
+
+From the replays on real L40S GPUs, reported by the experiments thread. Change against the baseline, + = faster.
+
+| Arm | 8 GPUs | 16 GPUs | 32 GPUs |
+|---|---|---|---|
+| PR 6 placement, measured | +0.3% (4 batches) | +1.8% (batches 1 to 3: +4.7, +1.3, −0.6) | +4.2% (batch 1 only) |
+| PR 6 placement, predicted | 0.0% | +1.4% (batches 1 to 3: +5.6, +3.8, −0.7) | +3.9% for batch 1 |
+| Draft rule, measured | −2.9% (4 batches, all negative) | −0.8% (batches 1 to 3) | pending |
+| Draft rule, predicted optimistic / cautious | +0.1 / −0.1 | +1.4 / −0.1 | +3.7 / −0.8 |
+| Stacked (PR 6 + rule), measured | −0.9% | +0.4% | pending |
+| Stacked, predicted optimistic / cautious | +0.1 / −0.1 | +2.8 / +0.5 | +5.8 / +1.3 |
+
+What this settles:
+
+- **Placement predictions hold** in size and in which batches gain. Group-aware placement does pay from 16 GPUs up on real hardware, so far.
+- **The fixed draft rule loses time** at 8 and 16 GPUs. The cautious cost version is the right one, and it is still too kind: the rule loses 1 to 3% where it predicts about 0. Something about changing the draft length mid-run costs more than either version models.
+- **Consequence for J2.** It uses the cautious cost, and a draft length other than 6 is chosen only if the model predicts a saving above 3% of that GPU's time (`grass.joint.DRAFT_MARGIN`). On batches 0 to 3 the model then keeps draft length 6 on every GPU at every GPU count. On this workload the joint method's decision is therefore: place by predicted steps, and leave the draft length alone.
+- **Updated expectation.** GRASS-J: about +1% at 16 GPUs and +3% at 32 (the cautious column). It should beat the stacked arm, because the stacked arm carries the rule's loss. It is not yet distinguishable from PR 6's placement alone (simulated +1.1 against +1.4 at 16 GPUs, +3.4 against +2.3 at 32), so the acceptance signal's own contribution is unproven.
 
 ## Data Sources / Material Basis
 
