@@ -13,3 +13,7 @@
 
 - submitted: replay-b6-n4-k6=31247908
 - finished runs (have/want):  b4/N4=0/16 b5/N4=2/16 b6/N4=0/16 b4/N16=0/64 b5/N16=3/64 b6/N16=0/64 b4/N1,2=0/9 b5/N1,2=0/9 b6/N1,2=0/9 b4/N8=0/32 b5/N8=1/32 b6/N8=0/32
+
+### 2026-12-01 17:47 EST (teammate.sh)
+
+- finished runs (have/want):  b4/N4=0/16 b5/N4=6/16 b6/N4=2/16 b4/N16=0/64 b5/N16=9/64 b6/N16=0/64 b4/N1,2=0/9 b5/N1,2=2/9 b6/N1,2=0/9 b4/N8=0/32 b5/N8=6/32 b6/N8=0/32
