@@ -123,7 +123,7 @@ Reading the table:
 
 ### Predictions for the replays running now
 
-The 8, 16 and 32 GPU replays of batches 0 to 3 (baseline, PR 6 placement, prompts kept together, baseline + draft rule) finish this morning. Written down before they do:
+The 8, 16 and 32 GPU replays of batches 0 to 3 (baseline, PR 6 placement, prompts kept together, baseline + draft rule) are expected between about 10 AM and 2 PM ET on Dec 1; the 16 and 32 GPU ones may land after the noon freeze. Written down before any of them finished:
 
 | Arm against the baseline | 8 GPUs | 16 GPUs | 32 GPUs |
 |---|---|---|---|
@@ -137,7 +137,7 @@ If the measured draft rule lands near the optimistic row, short drafts pay in th
 
 - Length traces of the 10 profiling batches (`results/lengths`) and the independent second trace of batches 0 to 3 (`results/lengths-est`).
 - Measured per-answer cycles and tokens from the 1, 2 and 4 GPU replays (`results/engine_timing/l40s-mg`, 200 runs), and the draft-length grid at 1 to 32 answers (`l40s-dla`, `l40s-dlb`).
-- The 8, 16 and 32 GPU replays in progress.
+- The 8, 16 and 32 GPU replays in progress (the 16 and 32 GPU ones may finish after the noon freeze).
 - For the evaluation batches, J2 needs a length estimate and an acceptance estimate per prompt from a run that is independent of the one being timed. Those do not exist yet for the 20 evaluation batches.
 
 ## Output Target
