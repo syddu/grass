@@ -92,6 +92,7 @@ ARMS = {  # name: (placement, draft policy, candidate draft lengths)
     "both independently, k <= 8":                           ("prompt_est", "adaptive", (2, 3, 4, 5, 6, 7, 8)),
     "both independently, k <= 8, start from the run's average": ("prompt_est", "adaptive_run", (2, 3, 4, 5, 6, 7, 8)),
     "both independently, plain decoding or 2 to 8":         ("prompt_est", "adaptive_run", (0, 2, 3, 4, 5, 6, 7, 8)),
+    "adaptive alone, plain or 2 to 8, plain costed as a verification": ("rr", "adaptive_bound", (0, 2, 3, 4, 5, 6, 7, 8)),
     "both independently, plain decoding or 2 to 8, no way back": ("prompt_est", "adaptive_oneway", (0, 2, 3, 4, 5, 6, 7, 8)),
     "joint draft on S3R placement, k <= 8":                 ("rr", "joint", (2, 3, 4, 5, 6, 7, 8)),
     "GRASS (joint), k <= 6":                                ("prompt_est", "joint", (2, 3, 4, 5, 6)),
@@ -249,7 +250,7 @@ def simulate(parts, policy, ks, prompt, length, acc, start, uniforms, cum, a0, e
                 k = np.zeros(len(m), dtype=int)
             elif policy == "schedule":
                 k = np.where((running[gpu[m]] >= 5) & (running[gpu[m]] <= 12), 4, 6)
-            elif policy in ("adaptive_run", "adaptive_oneway"):
+            elif policy in ("adaptive_run", "adaptive_oneway", "adaptive_bound"):
                 # no number from other batches: an answer starts from the acceptance of all rounds finished so
                 # far on its GPU in this rollout; while there are none, draft 6 as S3R does
                 seen = g_acc[gpu[m]] + g_rej[gpu[m]]
@@ -257,8 +258,12 @@ def simulate(parts, policy, ks, prompt, length, acc, start, uniforms, cum, a0, e
                 a_m = (acc_s[m] + PRIOR_TOKENS * a_run) / (acc_s[m] + rej_s[m] + PRIOR_TOKENS)
                 share = 1.0 / np.maximum(running[gpu[m]], 1)
                 alone = running[gpu[m]] <= 1
-                cost = np.stack([(share * FIXED * passes(kk, alone) + work(kk, ctx)) / expected_tokens(kk, a_m, cum)
-                                 for kk in ks], 1)
+                # adaptive_bound: no direct step has been timed yet, so the controller costs one as a
+                # verification (an upper bound); the simulated truth keeps the measured cost
+                bound = COST["n_verify"] + COST["kv_verify"] * ctx
+                cost = np.stack([(share * FIXED * passes(kk, alone)
+                                  + (bound if policy == "adaptive_bound" and kk == 0 else work(kk, ctx)))
+                                 / expected_tokens(kk, a_m, cum) for kk in ks], 1)
                 k = np.where(seen > 0, ks[cost.argmin(1)], 6)
                 if policy == "adaptive_oneway":      # an answer that went to plain decoding stays there
                     k = np.where(locked[m], 0, k)
