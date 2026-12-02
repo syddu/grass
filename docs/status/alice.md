@@ -44,3 +44,12 @@
 
 - submitted: accest-4=31286818 replay-b4-n16-k6=31286820 replay-b4-n8-k6=31286821 replay-b4-n1,2-k6=31286822 accest-5=31286824
 - finished runs (have/want):  adaptive:b0/N16=48/48 adaptive:b0/N32=73/96 adaptive:b0/N8=24/24 adaptive:b0/N4,2,1=20/20 adaptive:b4/N16=0/64 b4/N16=0/64 adaptive:b4/N32=0/128 adaptive:b4/N8=0/32 b4/N8=0/32 adaptive:b4/N4,2,1=0/26 b4/N4=16/16 b4/N1,2=0/9 adaptive:b5/N16=0/64 b5/N16=64/64 adaptive:b5/N32=0/128 adaptive:b5/N8=0/32 b5/N8=32/32 adaptive:b5/N4,2,1=0/26 b5/N4=16/16 b5/N1,2=9/9 adaptive:b6/N16=0/64 b6/N16=0/64 adaptive:b6/N32=0/128 adaptive:b6/N8=0/32 b6/N8=0/32 adaptive:b6/N4,2,1=0/26 b6/N4=16/16 b6/N1,2=0/9
+
+### 2026-12-02 00:03 EST (teammate.sh)
+
+- finished runs (have/want):  adaptive:b0/N16=48/48 adaptive:b0/N32=79/96 adaptive:b0/N8=24/24 adaptive:b0/N4,2,1=20/20 adaptive:b4/N16=0/64 b4/N16=3/64 adaptive:b4/N32=0/128 adaptive:b4/N8=0/32 b4/N8=2/32 adaptive:b4/N4,2,1=0/26 b4/N4=16/16 b4/N1,2=0/9 adaptive:b5/N16=0/64 b5/N16=64/64 adaptive:b5/N32=0/128 adaptive:b5/N8=0/32 b5/N8=32/32 adaptive:b5/N4,2,1=0/26 b5/N4=16/16 b5/N1,2=9/9 adaptive:b6/N16=0/64 b6/N16=0/64 adaptive:b6/N32=0/128 adaptive:b6/N8=0/32 b6/N8=0/32 adaptive:b6/N4,2,1=0/26 b6/N4=16/16 b6/N1,2=0/9
+
+### 2026-12-02 00:24 EST (teammate.sh)
+
+- submitted: adaptive-b4-n16=31290036 adaptive-b4-n32=31290039
+- finished runs (have/want):  adaptive:b0/N16=48/48 adaptive:b0/N32=87/96 adaptive:b0/N8=24/24 adaptive:b0/N4,2,1=20/20 adaptive:b4/N16=0/64 b4/N16=11/64 adaptive:b4/N32=0/128 adaptive:b4/N8=0/32 b4/N8=6/32 adaptive:b4/N4,2,1=0/26 b4/N4=16/16 b4/N1,2=1/9 adaptive:b5/N16=0/64 b5/N16=64/64 adaptive:b5/N32=0/128 adaptive:b5/N8=0/32 b5/N8=32/32 adaptive:b5/N4,2,1=0/26 b5/N4=16/16 b5/N1,2=9/9 adaptive:b6/N16=0/64 b6/N16=0/64 adaptive:b6/N32=0/128 adaptive:b6/N8=0/32 b6/N8=0/32 adaptive:b6/N4,2,1=0/26 b6/N4=16/16 b6/N1,2=0/9
