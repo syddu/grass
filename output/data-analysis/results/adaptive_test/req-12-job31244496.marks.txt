@@ -43,3 +43,11 @@
 == 70412 direct-decoding steps in these runs: the cost of a direct step is measured
 == replay-b01-forced-k08-n32rr-g3-a2-8p-x: 8 requests, prompt tokens 121 to 221, requested output tokens 4540 to 8192 (sum 59041), ignore_eos=True
 == engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8445, 'ignore_eos': True, 'spec_stride': 8}
+== adaptive draft length: rounds per draft length (index 0 = direct steps) [29635, 0, 9, 449, 2581, 1696, 649, 250, 346]; direct steps taken to measure their cost 0
+== replay-b01-forced-k08-n32rr-g3-a2-8p-x: RUN OK  83.3 s in the engine loop, 10064 iterations, 59068 output tokens, acceptance 0.820, most requests offloaded at once 0
+== replay-b01-forced-k06-n32rr-g3: 8 requests, prompt tokens 121 to 221, requested output tokens 4540 to 8192 (sum 59041), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8445, 'ignore_eos': True, 'spec_stride': 6}
+== replay-b01-forced-k06-n32rr-g3: RUN OK  93.8 s in the engine loop, 12971 iterations, 59071 output tokens, acceptance 0.779, most requests offloaded at once 0
+== batch 1, 32 GPU(s), share 4, order: s3r grass
+== replay-b01-forced-k06-n32rr-g4: 8 requests, prompt tokens 121 to 221, requested output tokens 4775 to 8192 (sum 56440), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8445, 'ignore_eos': True, 'spec_stride': 6}
