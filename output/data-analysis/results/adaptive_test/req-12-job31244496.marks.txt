@@ -75,3 +75,10 @@
 == replay-b01-forced-k06-n32rr-g6: 8 requests, prompt tokens 121 to 221, requested output tokens 4851 to 8192 (sum 59858), ignore_eos=True
 == engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8445, 'ignore_eos': True, 'spec_stride': 6}
 == replay-b01-forced-k06-n32rr-g6: RUN OK  92.1 s in the engine loop, 12675 iterations, 59889 output tokens, acceptance 0.796, most requests offloaded at once 0
+== step costs from 6 run(s), 955 windows, 495 s: forward pass 5.965 ms; per query token 0.0235 ms; per KV token read 0.1525 us + 0.0157 us per query token; direct step 0.0235 ms + 0.1682 us/KV token; predicted/measured 1.000
+== fitted on the 6 earlier run(s) of adaptive draft length
+== 1 of 956 windows left out as disturbed (more than 8% off the fit)
+== 158966 direct-decoding steps in these runs: the cost of a direct step is measured
+== replay-b01-forced-k08-n32rr-g6-a2-8p-x: 8 requests, prompt tokens 121 to 221, requested output tokens 4851 to 8192 (sum 59858), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8445, 'ignore_eos': True, 'spec_stride': 8}
+[2026-12-01T20:38:34.145] error: *** JOB 31244496 ON node2902 CANCELLED AT 2026-12-01T20:38:34 DUE TO PREEMPTION ***
