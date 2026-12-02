@@ -212,34 +212,72 @@ fi
 #     what a direct step costs (adaptive_draft.py); from the second grass run on that cost is measured.
 # The cost file of each grass run is kept (cost-b<batch>-n<N>-g<share>.json) and recorded in the run's .json,
 # so the report can tell the first rollouts from the later ones. A requeued job continues where it stopped.
+# ADAPT_PLACEMENTS (default "rr") lists how the adaptive runs split the batch over the GPUs. Per share
+# index the job runs S3R once (rr, draft 6: the reference) and adaptive draft length once per placement:
+#   rr                    S3R's split: adaptive draft length alone
+#   group                 group-aware scheduling: prompt_est at 8 or more GPUs, groups_est at 4 or fewer
+#                         (as in the draft-length-6 replays), on the estimate trace in results/lengths-est:
+#                         "both independently"
+#   prompt_est, groups_est, or any other --placement kind of profile_engine.py (e.g. the joint method)
+# On 1 GPU there is no split, so all placements are the same run and it is run once. The arm order is
+# shuffled per share; the first run of the job is S3R. The step costs are one chain per job: before each
+# adaptive run they are fitted on all adaptive runs of the job so far, whatever their placement (the costs
+# belong to the GPU); the job's first adaptive run is the learning run. With ADAPT_WARMUP=1 that learning
+# run is an extra, unscored run (adaptive draft length on rr, run tag "warm", right after the job's first S3R
+# run), so every scored adaptive run, and the plan of the joint method, uses measured step costs.
 if [[ "$stages" == *" exp "* ]]; then
   export GRASS_HOST_KV_FACTOR="$GRASS_HOST_KV_FACTOR_REPLAY"
+  resolve() {   # <placement> <N> -> placement kind used at N GPUs
+    if [ "$2" = 1 ]; then echo rr
+    elif [ "$1" = group ]; then if [ "$2" -ge 8 ]; then echo prompt_est; else echo groups_est; fi
+    else echo "$1"; fi
+  }
   for bid in ${ADAPT_BATCHES:-0}; do
     b2="$(printf %02d "$bid")"
     table="$da/results/lengths/profiling-batch$b2.csv"
+    est="$da/results/lengths-est/profiling-batch$b2.csv"
+    acc="$da/results/acceptance-est/profiling-batch$b2.csv"
     [ -f "$table" ] || { echo "== no length table $table"; exit 2; }
     for n in ${ADAPT_NS:-4}; do
+      kinds=""
+      for p in ${ADAPT_PLACEMENTS:-rr}; do k=$(resolve "$p" "$n"); [[ " $kinds " == *" $k "* ]] || kinds+=" $k"; done
       for ((g = 0; g < n; g++)); do
-        order=$(python3 -c 'import sys, random; l = "s3r grass".split(); random.Random(int(sys.argv[1])).shuffle(l); print(" ".join(l))' "$((3000 * bid + 37 * n + g))")
-        ls "$out"/replay-*.csv >/dev/null 2>&1 || order="s3r grass"
+        arms="s3r"; for k in $kinds; do arms+=" x:$k"; done
+        order=$(python3 -c 'import sys, random; l = sys.argv[2].split(); random.Random(int(sys.argv[1])).shuffle(l); print(" ".join(l))' "$((3000 * bid + 37 * n + g))" "$arms")
+        ls "$out"/replay-*.csv >/dev/null 2>&1 || order="s3r ${order/s3r/}"
         echo "== batch $bid, $n GPU(s), share $g, order: $order"
         for a in $order; do
           common=(replay --batch 128 --lengths forced --batch-id "$bid" --length-table "$table" --shards "$n" --shard "$g"
-                  --placement rr --kv-token-budget "$GRASS_KV_TOKEN_BUDGET")
+                  --kv-token-budget "$GRASS_KV_TOKEN_BUDGET")
           if [ "$a" = s3r ]; then
-            run "${common[@]}" --mode pillar --stride 6 || { echo "== RUN FAILED: s3r batch $bid N $n share $g"; status=4; }
-          else
-            cost="$out/cost-b$b2-n$n-g$g.json"
-            if [ "$n" -gt 1 ]; then done_json="$out/replay-b$b2-forced-k08-n${n}rr-g$g-a2-8p-x.json"
-            else done_json="$out/replay-b$b2-forced-k08-a2-8p-x.json"; fi
-            if [ ! -f "$done_json" ] && [ ! -f "$cost" ]; then
-              python "$da/fit_live_cost.py" --out "$cost" "$out"/replay-*.csv \
-                || echo "== NO STEP COSTS for batch $bid N $n share $g: this run drafts 6 tokens per round, as S3R"
-            fi
-            extra=(); [ -f "$cost" ] && extra=(--adaptive-cost "$cost")
-            run "${common[@]}" --mode pillar --stride 8 --adaptive "2-8+plain" ${extra[@]+"${extra[@]}"} --run-tag x \
-              || { echo "== RUN FAILED: grass batch $bid N $n share $g"; status=4; }
+            run "${common[@]}" --placement rr --mode pillar --stride 6 || { echo "== RUN FAILED: s3r batch $bid N $n share $g"; status=4; }
+            continue
           fi
+          pl="${a#x:}"; plarg=(--placement "$pl")
+          if [ "$pl" != rr ]; then
+            [ -f "$est" ] || { echo "== no estimate table $est for placement $pl"; status=4; continue; }
+            plarg+=(--estimate-table "$est")
+            if [ "$pl" != groups_est ] && [ "$pl" != prompt_est ] && [ -f "$acc" ]; then plarg+=(--acceptance-table "$acc"); fi
+          fi
+          if [ "${ADAPT_WARMUP:-0}" = 1 ] && ! ls "$out"/*-a2-8p-*.csv >/dev/null 2>&1; then
+            wcost="$out/cost-warm.json"
+            [ -f "$wcost" ] || python "$da/fit_live_cost.py" --out "$wcost" "$out"/replay-*.csv \
+              || echo "== NO STEP COSTS for the warm-up: it drafts 6 tokens per round, as S3R"
+            wextra=(); [ -f "$wcost" ] && wextra=(--adaptive-cost "$wcost")
+            echo "== warm-up (unscored learning run): adaptive on rr, batch $bid N $n share $g"
+            run "${common[@]}" --placement rr --mode pillar --stride 8 --adaptive "2-8+plain" ${wextra[@]+"${wextra[@]}"} --run-tag warm \
+              || { echo "== RUN FAILED: warm-up"; status=4; }
+          fi
+          if [ "$pl" = rr ]; then cost="$out/cost-b$b2-n$n-g$g.json"; else cost="$out/cost-b$b2-n$n-g$g-$pl.json"; fi
+          if [ "$n" -gt 1 ]; then done_json="$out/replay-b$b2-forced-k08-n${n}$pl-g$g-a2-8p-x.json"
+          else done_json="$out/replay-b$b2-forced-k08-a2-8p-x.json"; fi
+          if [ ! -f "$done_json" ] && [ ! -f "$cost" ]; then
+            python "$da/fit_live_cost.py" --out "$cost" "$out"/replay-*.csv \
+              || echo "== NO STEP COSTS for batch $bid N $n share $g ($pl): this run drafts 6 tokens per round, as S3R"
+          fi
+          extra=(); [ -f "$cost" ] && extra=(--adaptive-cost "$cost")
+          run "${common[@]}" "${plarg[@]}" --mode pillar --stride 8 --adaptive "2-8+plain" ${extra[@]+"${extra[@]}"} --run-tag x \
+            || { echo "== RUN FAILED: adaptive ($pl) batch $bid N $n share $g"; status=4; }
         done
       done
       python "$da/adaptive_test_report.py" exp "$out" > "$out/exp.txt" 2>&1 || true
@@ -247,5 +285,5 @@ if [[ "$stages" == *" exp "* ]]; then
     done
   done
 fi
-ls "$out" | head -400
+ls "$out" | head -400 || true   # head closes the pipe early (exit 141); not a failure
 exit $status

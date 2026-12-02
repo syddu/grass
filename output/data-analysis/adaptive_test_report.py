@@ -208,7 +208,8 @@ def exp(*dirs):
             if d.get("mode") == "pillar" and d.get("stride") == 6 and not d.get("adaptive") and p.stem.endswith(("-k06", f"-g{d.get('shard', 0)}")):
                 arm = "s3r"
             elif d.get("adaptive") == "2-8+plain" and p.stem.endswith("-x"):
-                arm = "grass"
+                pl = d.get("placement") or "rr"     # adaptive draft length on S3R's split, or with another placement
+                arm = "grass" if pl == "rr" else f"grass:{pl}"
             else:
                 continue
             c = d.get("adaptive_cost")
@@ -266,6 +267,24 @@ def exp(*dirs):
             return "none" if not len(v) else f"{v.mean():+5.1f}% +- {v.std(ddof=1) / np.sqrt(len(v)) if len(v) > 1 else float('nan'):.1f} ({len(v)} shares)"
         roll = f"rollout {np.mean(e['roll']):+5.1f}% (per batch {', '.join(f'{x:+.1f}' for x in e['roll'])}); GPU seconds {np.mean(e['gpu']):+5.1f}%" if e["roll"] else "no complete batch yet"
         print(f"  {n:2d} GPU(s): {roll}; shares with measured costs {ms(e['share'])}; first shares {ms(e['share_first'])}; nodes {', '.join(sorted(e['nodes']))}")
+    other = sorted({a for *_, a in runs if a.startswith("grass:")})
+    if other:
+        print("\nAdaptive draft length with another placement (e.g. group-aware scheduling: 'both independently') against")
+        print("S3R of the same job. The shares differ between placements, so only the rollout time (slowest share) compares.")
+        for b, n in sorted({(b, n) for b, n, _, _ in runs}, key=lambda x: (x[1], x[0])):
+            for arm in other:
+                s3r = [runs.get((b, n, g, "s3r")) for g in range(n)]
+                oth = [runs.get((b, n, g, arm)) for g in range(n)]
+                if not any(oth):
+                    continue
+                if all(s3r) and all(oth):
+                    t0 = max(r["engine_seconds"] for r in s3r); t1 = max(r["engine_seconds"] for r in oth)
+                    fb = sorted({str(r.get("joint_fallback")) for r in oth if r.get("joint_fallback")})
+                    first = [g for g, r in enumerate(oth) if r["state"] != "measured"]
+                    print(f"batch {b}, {n:2d} GPU(s), {arm[6:]}: rollout {t0:6.1f} s -> {t1:6.1f} s ({100 * (t0 / t1 - 1):+5.1f}%)"
+                          + (f"; first/learning shares {first}" if first else "") + (f"; JOINT FALLBACK: {'; '.join(fb)}" if fb else ""))
+                else:
+                    print(f"batch {b}, {n:2d} GPU(s), {arm[6:]}: {sum(map(bool, oth))} of {n} shares done")
 
 
 if __name__ == "__main__":
