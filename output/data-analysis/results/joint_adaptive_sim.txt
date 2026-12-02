@@ -1,0 +1,38 @@
+Joint candidates on top of adaptive draft length with direct decoding, simulated (joint_adaptive_sim.py), batches 0-3.
+Rollout time saved against S3R at the same number of GPUs (mean; per batch), and GPU seconds saved. Not measured on a GPU.
+
+8 GPUs: S3R 130.7 s   (rollout time change vs S3R; per batch; GPU seconds change)
+  S3R                                       +0.00%  (+0.0, +0.0, +0.0, +0.0)   GPU s  +0.0%
+  group-aware scheduling                    +0.00%  (+0.0, +0.0, +0.0, +0.0)   GPU s  +0.0%
+  adaptive draft length                     +6.06%  (+10.0, +5.6, +5.3, +3.3)   GPU s  +4.9%
+  both independently                        +6.06%  (+10.0, +5.6, +5.3, +3.3)   GPU s  +4.9%
+  joint placement (mean length)             +5.79%  (+10.0, +5.6, +4.3, +3.3)   GPU s  +5.0%
+  joint placement (q75 length)              +6.06%  (+10.0, +5.6, +5.3, +3.3)   GPU s  +4.9%
+  joint placement, no acceptance            +6.06%  (+10.0, +5.6, +5.3, +3.3)   GPU s  +4.9%
+  both indep. + critical answers           -19.05%  (-7.6, -15.1, -30.2, -23.3)   GPU s -18.8%
+  joint placement + critical answers       -18.84%  (-7.6, -15.1, -29.4, -23.3)   GPU s -18.6%
+  joint placement, true values (ceiling)    +6.88%  (+11.8, +5.5, +5.8, +4.4)   GPU s  +4.9%
+
+16 GPUs: S3R 108.4 s   (rollout time change vs S3R; per batch; GPU seconds change)
+  S3R                                       +0.00%  (+0.0, +0.0, +0.0, +0.0)   GPU s  +0.0%
+  group-aware scheduling                    +1.47%  (-3.0, +5.3, +3.7, -0.0)   GPU s  -0.2%
+  adaptive draft length                     +7.80%  (+11.9, +6.6, +8.3, +4.3)   GPU s  +6.1%
+  both independently                       +10.33%  (+13.2, +11.6, +11.4, +5.2)   GPU s  +6.0%
+  joint placement (mean length)             +9.62%  (+11.1, +12.2, +10.3, +4.9)   GPU s  +6.1%
+  joint placement (q75 length)             +10.42%  (+13.0, +11.0, +11.4, +6.2)   GPU s  +6.1%
+  joint placement, no acceptance            +9.84%  (+12.5, +10.8, +11.0, +5.2)   GPU s  +6.0%
+  both indep. + critical answers            -3.10%  (+2.6, +0.7, -6.2, -9.5)   GPU s  -6.1%
+  joint placement + critical answers        -3.66%  (+0.5, -0.7, -6.1, -8.3)   GPU s  -6.1%
+  joint placement, true values (ceiling)   +11.31%  (+14.7, +11.9, +12.9, +5.7)   GPU s  +5.9%
+
+32 GPUs: S3R 96.5 s   (rollout time change vs S3R; per batch; GPU seconds change)
+  S3R                                       +0.00%  (+0.0, +0.0, +0.0, +0.0)   GPU s  +0.0%
+  group-aware scheduling                    +2.46%  (+0.4, +4.2, +4.4, +0.9)   GPU s  -0.2%
+  adaptive draft length                    +11.38%  (+16.1, +11.6, +11.4, +6.4)   GPU s  +8.7%
+  both independently                       +13.59%  (+18.2, +14.8, +15.3, +5.9)   GPU s  +8.1%
+  joint placement (mean length)            +12.15%  (+16.2, +9.8, +16.7, +5.9)   GPU s  +8.8%
+  joint placement (q75 length)             +13.41%  (+16.1, +14.0, +16.1, +7.4)   GPU s  +8.5%
+  joint placement, no acceptance           +12.90%  (+18.2, +13.3, +14.9, +5.2)   GPU s  +8.5%
+  both indep. + critical answers           +11.12%  (+16.5, +11.5, +12.1, +4.4)   GPU s  +6.4%
+  joint placement + critical answers        +6.76%  (+12.5, +1.4, +10.8, +2.3)   GPU s  +6.8%
+  joint placement, true values (ceiling)   +15.03%  (+18.2, +14.8, +17.1, +10.0)   GPU s  +8.9%
