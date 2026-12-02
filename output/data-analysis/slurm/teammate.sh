@@ -12,7 +12,7 @@
 #            group-aware scheduling at draft length 6 (1 to 16 GPUs); 16 and 32 GPUs first. Before a
 #            batch's joint runs, a 1-GPU replay of its independent estimate trace gives the acceptance table.
 #
-#   cd ~/grass && git pull --no-rebase --no-edit origin main && bash output/data-analysis/slurm/teammate.sh alice all --loop
+#   cd ~/grass && git fetch origin main && git merge --no-edit FETCH_HEAD && bash output/data-analysis/slurm/teammate.sh alice all --loop
 #
 # Results: results/adaptive_test/<name>-b<batch>-n<GPUs>/ and results/engine_timing/l40s-mg/.
 #

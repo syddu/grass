@@ -303,8 +303,8 @@ GRASS_GRES=h200:1 GRASS_SET=grid slurm/submit.sh sweep slurm/engine_profile.sbat
 On an Engaging login node, inside tmux (`tmux new -s grass`; if an older loop runs there, Ctrl-c it first):
 
 ```bash
-cd ~/grass && git pull --no-rebase --no-edit origin main && bash output/data-analysis/slurm/teammate.sh alice all --loop      # Alice
-cd ~/grass && git pull --no-rebase --no-edit origin main && bash output/data-analysis/slurm/teammate.sh rebecca all --loop    # Rebecca
+cd ~/grass && git fetch origin main && git merge --no-edit FETCH_HEAD && bash output/data-analysis/slurm/teammate.sh alice all --loop      # Alice
+cd ~/grass && git fetch origin main && git merge --no-edit FETCH_HEAD && bash output/data-analysis/slurm/teammate.sh rebecca all --loop    # Rebecca
 ```
 
 It keeps all your GPU slots busy and submits in this order, so that whatever finishes first is the most
