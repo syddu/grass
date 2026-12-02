@@ -86,3 +86,12 @@
 == 263451 direct-decoding steps in these runs: the cost of a direct step is measured
 == replay-b02-forced-k08-n4joint_adapt-g3-a2-8p-x: 64 requests, prompt tokens 83 to 311, requested output tokens 1280 to 8192 (sum 426039), ignore_eos=True
 == engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8535, 'ignore_eos': True, 'spec_stride': 8}
+== adaptive draft length: rounds per draft length (index 0 = direct steps) [38639, 0, 1, 614, 9285, 22046, 17709, 9645, 10442]; direct steps taken to measure their cost 0
+== replay-b02-forced-k08-n4joint_adapt-g3-a2-8p-x: RUN OK  192.1 s in the engine loop, 13288 iterations, 426299 output tokens, acceptance 0.782, most requests offloaded at once 2
+== batch 2, 2 GPU(s), share 0, order: x:groups_est s3r x:joint_adapt
+== step costs from 9 run(s), 1667 windows, 1518 s: forward pass 5.955 ms; per query token 0.0216 ms; per KV token read 0.1471 us + 0.0142 us per query token; direct step 0.0216 ms + 0.1613 us/KV token; predicted/measured 1.000
+== fitted on the 9 earlier run(s) of adaptive draft length
+== 1 of 1668 windows left out as disturbed (more than 8% off the fit)
+== 300137 direct-decoding steps in these runs: the cost of a direct step is measured
+== replay-b02-forced-k08-n2groups_est-g0-a2-8p-x: 128 requests, prompt tokens 91 to 311, requested output tokens 1379 to 8192 (sum 852056), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8535, 'ignore_eos': True, 'spec_stride': 8}
