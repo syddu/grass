@@ -109,3 +109,13 @@
 == 290854 direct-decoding steps in these runs: the cost of a direct step is measured
 == replay-b02-forced-k08-n8prompt_est-g5-a2-8p-x: 32 requests, prompt tokens 83 to 311, requested output tokens 1447 to 8192 (sum 218728), ignore_eos=True
 == engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8535, 'ignore_eos': True, 'spec_stride': 8}
+== adaptive draft length: rounds per draft length (index 0 = direct steps) [29020, 0, 81, 354, 5493, 11530, 8500, 4868, 3852]; direct steps taken to measure their cost 0
+== replay-b02-forced-k08-n8prompt_est-g5-a2-8p-x: RUN OK  126.8 s in the engine loop, 12021 iterations, 218853 output tokens, acceptance 0.788, most requests offloaded at once 0
+== step costs from 12 run(s), 2231 windows, 1494 s: forward pass 6.121 ms; per query token 0.0167 ms; per KV token read 0.1515 us + 0.0113 us per query token; direct step 0.0167 ms + 0.1629 us/KV token; predicted/measured 1.000
+== fitted on the 12 earlier run(s) of adaptive draft length
+== 1 of 2232 windows left out as disturbed (more than 8% off the fit)
+== 318418 direct-decoding steps in these runs: the cost of a direct step is measured
+== replay-b02-forced-k08-n8joint_adapt-g5-a2-8p-x: 32 requests, prompt tokens 83 to 311, requested output tokens 1447 to 8192 (sum 218728), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8535, 'ignore_eos': True, 'spec_stride': 8}
+== adaptive draft length: rounds per draft length (index 0 = direct steps) [28643, 0, 0, 346, 5535, 12072, 9447, 3842, 3744]; direct steps taken to measure their cost 0
+== replay-b02-forced-k08-n8joint_adapt-g5-a2-8p-x: RUN OK  126.3 s in the engine loop, 11809 iterations, 218837 output tokens, acceptance 0.787, most requests offloaded at once 0
