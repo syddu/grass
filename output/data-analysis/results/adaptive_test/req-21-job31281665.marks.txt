@@ -1,12 +1,3 @@
-== adaptive draft length: rounds per draft length (index 0 = direct steps) [16189, 0, 85, 29, 2025, 5202, 3538, 2042, 1074]; direct steps taken to measure their cost 4000
-== replay-b02-forced-k08-n16rr-g0-a2-8p-warm: RUN OK  92.5 s in the engine loop, 11556 iterations, 92374 output tokens, acceptance 0.792, most requests offloaded at once 0
-== step costs from 1 run(s), 180 windows, 92 s: forward pass 6.285 ms; per query token 0.0248 ms; per KV token read 0.1273 us + 0.0100 us per query token; direct step 0.0248 ms + 0.1373 us/KV token; predicted/measured 1.000
-== fitted on the 1 earlier run(s) of adaptive draft length
-== 15365 direct-decoding steps in these runs: the cost of a direct step is measured
-== replay-b02-forced-k08-n16prompt_est-g0-a2-8p-x: 16 requests, prompt tokens 91 to 311, requested output tokens 1475 to 8192 (sum 107447), ignore_eos=True
-== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8535, 'ignore_eos': True, 'spec_stride': 8}
-== adaptive draft length: rounds per draft length (index 0 = direct steps) [37126, 0, 2, 509, 4488, 3985, 1861, 1102, 1339]; direct steps taken to measure their cost 0
-== replay-b02-forced-k08-n16prompt_est-g0-a2-8p-x: RUN OK  96.8 s in the engine loop, 10758 iterations, 107495 output tokens, acceptance 0.827, most requests offloaded at once 0
 == step costs from 2 run(s), 347 windows, 188 s: forward pass 5.935 ms; per query token 0.0294 ms; per KV token read 0.1504 us + 0.0124 us per query token; direct step 0.0294 ms + 0.1628 us/KV token; predicted/measured 1.000
 == fitted on the 2 earlier run(s) of adaptive draft length
 == 1 of 348 windows left out as disturbed (more than 8% off the fit)
@@ -198,3 +189,12 @@
 == batch 2, 16 GPU(s), share 10, order: s3r x:joint_adapt x:prompt_est
 == replay-b02-forced-k06-n16rr-g10: 16 requests, prompt tokens 93 to 311, requested output tokens 1346 to 8192 (sum 117352), ignore_eos=True
 == engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8535, 'ignore_eos': True, 'spec_stride': 6}
+== replay-b02-forced-k06-n16rr-g10: RUN OK  108.2 s in the engine loop, 12777 iterations, 117416 output tokens, acceptance 0.765, most requests offloaded at once 0
+== step costs from 21 run(s), 3630 windows, 2016 s: forward pass 5.919 ms; per query token 0.0291 ms; per KV token read 0.1513 us + 0.0122 us per query token; direct step 0.0291 ms + 0.1635 us/KV token; predicted/measured 1.000
+== fitted on the 21 earlier run(s) of adaptive draft length
+== 2 of 3632 windows left out as disturbed (more than 8% off the fit)
+== 588957 direct-decoding steps in these runs: the cost of a direct step is measured
+== replay-b02-forced-k08-n16joint_adapt-g10-a2-8p-x: 16 requests, prompt tokens 91 to 311, requested output tokens 1379 to 8192 (sum 107274), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8535, 'ignore_eos': True, 'spec_stride': 8}
+== adaptive draft length: rounds per draft length (index 0 = direct steps) [31340, 0, 78, 688, 5499, 4761, 2266, 759, 1082]; direct steps taken to measure their cost 0
+== replay-b02-forced-k08-n16joint_adapt-g10-a2-8p-x: RUN OK  98.1 s in the engine loop, 11194 iterations, 107324 output tokens, acceptance 0.805, most requests offloaded at once 0
