@@ -1,35 +1,425 @@
-name, memory.total [MiB], driver_version
-NVIDIA L40S, 46068 MiB, 595.112.07
-== shared engine build at e90ffc24b992a05e5a7bb8ff6a21b586e368ad2f (not touched); engine under test bb29cefbade1c3e2653b3a36fd12c4acb28b6351
-== import serve.scheduler.spec_scheduler from /orcd/scratch/orcd/014/sydneydu/grass/adaptive-watch/engine/bb29cefbade1c3e2653b3a36fd12c4acb28b6351/serve/scheduler/spec_scheduler.py
-== import serve.scheduler.adaptive_draft from /orcd/scratch/orcd/014/sydneydu/grass/adaptive-watch/engine/bb29cefbade1c3e2653b3a36fd12c4acb28b6351/serve/scheduler/adaptive_draft.py
-== import serve.run from /orcd/scratch/orcd/014/sydneydu/grass/adaptive-watch/engine/bb29cefbade1c3e2653b3a36fd12c4acb28b6351/serve/run.py
-== import serve.request.request from /orcd/scratch/orcd/014/sydneydu/grass/adaptive-watch/engine/bb29cefbade1c3e2653b3a36fd12c4acb28b6351/serve/request/request.py
+2026-12-02 05:05:37 - [WARNING] - (serve.model.graph_model) - Needed 66560 exceeds the capacity 4000, skipping batch size 512...
+2026-12-02 05:05:37 - [WARNING] - (serve.model.graph_model) - Needed 82944 exceeds the capacity 4000, skipping batch size 640...
+Capturing graph: 100%|██████████| 12/12 [00:00<00:00, 13.96it/s, Used Mem: 0.170 GB]
+2026-12-02 05:05:37 - [INFO] - (serve.model.graph_model) - CUDA graph construction finished.
+2026-12-02 05:05:37 - [INFO] - (serve.utils) - model compilation done, elapsed 2.3294s
+2026-12-02 05:05:37 - [INFO] - (serve.run) - Running SpecScheduler with args: {'model_name': 'Qwen/Qwen3-1.7B', 'max_batch_size': 16, 'num_requests': 16, 'admit_policy': 'offloading', 'tp_ranks': 1, 'kv_cache': 'pillar', 'eos_token_id': [], 'enable_wandb': False, 'async_cpu': True, 'enable_cuda_graph': True, 'chunk_size': 2048, 'batch_policy': 'greedy', 'trace_name': 'grid-b016-k06-t512-temp0-pool', 'temperature': 0.0, 'enable_torch_profiler': False, 'profiler_result_dir': '/home/sydneydu/orcd/scratch/grass/runs/adaptive_test/req-23/grid-b016-k06-t512-temp0-pool/engine', 'spec_stride': 6, 'budget_ratio': 0.05, 'num_min_budget': 192, 'num_sink_tokens': 4}
+Specgen inference:   0%|          | 0/16 [00:00<?, ?it/s]2026-12-02 05:05:38 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 99, batch size 16, GEMM bsz 26, KV-Cache Utils: 87.65%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-02 05:05:39 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 190
+2026-12-02 05:05:39 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 223
+2026-12-02 05:05:39 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 249
+2026-12-02 05:05:39 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 199, batch size 13, GEMM bsz 24, KV-Cache Utils: 97.67%, Host KV-Cache Utils: 4.23%, remaining: 0, completed: 0, offloaded: 3
+2026-12-02 05:05:39 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 271
+2026-12-02 05:05:40 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 299
+2026-12-02 05:05:40 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 332
+2026-12-02 05:05:40 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 299, batch size 10, GEMM bsz 21, KV-Cache Utils: 96.03%, Host KV-Cache Utils: 9.92%, remaining: 0, completed: 0, offloaded: 6
+2026-12-02 05:05:40 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 371
+2026-12-02 05:05:41 - [WARNING] - (serve.scheduler.scheduler) - Skip offloading STALL request, tweaking the strict monotonous length.
+2026-12-02 05:05:41 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 416
+2026-12-02 05:05:41 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 399, batch size 8, GEMM bsz 13, KV-Cache Utils: 93.33%, Host KV-Cache Utils: 14.86%, remaining: 0, completed: 0, offloaded: 8
+2026-12-02 05:05:41 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 459
+2026-12-02 05:05:42 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 499, batch size 7, GEMM bsz 19, KV-Cache Utils: 96.38%, Host KV-Cache Utils: 17.77%, remaining: 0, completed: 0, offloaded: 9
+2026-12-02 05:05:42 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 534
+2026-12-02 05:05:42 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 599, batch size 6, GEMM bsz 11, KV-Cache Utils: 95.08%, Host KV-Cache Utils: 21.15%, remaining: 0, completed: 0, offloaded: 10
+Specgen inference:   6%|▋         | 1/16 [00:05<01:26,  5.77s/it]2026-12-02 05:05:43 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 859
+Specgen inference:  25%|██▌       | 4/16 [00:06<00:14,  1.18s/it]2026-12-02 05:05:43 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1611
+2026-12-02 05:05:43 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1188
+2026-12-02 05:05:43 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 812
+2026-12-02 05:05:43 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 699, batch size 6, GEMM bsz 12, KV-Cache Utils: 83.60%, Host KV-Cache Utils: 9.92%, remaining: 0, completed: 4, offloaded: 6
+Specgen inference:  31%|███▏      | 5/16 [00:06<00:10,  1.06it/s]2026-12-02 05:05:43 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1002
+2026-12-02 05:05:43 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1391
+2026-12-02 05:05:43 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1115
+2026-12-02 05:05:43 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1473
+2026-12-02 05:05:43 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1241
+2026-12-02 05:05:43 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1034
+2026-12-02 05:05:44 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 799, batch size 9, GEMM bsz 8, KV-Cache Utils: 87.95%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 7, offloaded: 0
+2026-12-02 05:05:44 - [WARNING] - (serve.scheduler.scheduler) - Skip offloading STALL request, tweaking the strict monotonous length.
+2026-12-02 05:05:44 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 341
+2026-12-02 05:05:45 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 899, batch size 8, GEMM bsz 5, KV-Cache Utils: 96.28%, Host KV-Cache Utils: 2.14%, remaining: 0, completed: 7, offloaded: 1
+2026-12-02 05:05:45 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 372
+Specgen inference:  50%|█████     | 8/16 [00:08<00:06,  1.31it/s]2026-12-02 05:05:45 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 999, batch size 6, GEMM bsz 5, KV-Cache Utils: 83.25%, Host KV-Cache Utils: 4.49%, remaining: 0, completed: 8, offloaded: 2
+Specgen inference:  56%|█████▋    | 9/16 [00:09<00:05,  1.24it/s]2026-12-02 05:05:46 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1265
+2026-12-02 05:05:46 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 918
+2026-12-02 05:05:46 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1099, batch size 6, GEMM bsz 3, KV-Cache Utils: 77.30%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 10, offloaded: 0
+Specgen inference:  75%|███████▌  | 12/16 [00:09<00:01,  2.02it/s]Specgen inference:  81%|████████▏ | 13/16 [00:09<00:01,  2.32it/s]2026-12-02 05:05:47 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1199, batch size 3, GEMM bsz 3, KV-Cache Utils: 37.43%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 13, offloaded: 0
+Specgen inference:  88%|████████▊ | 14/16 [00:10<00:00,  2.57it/s]2026-12-02 05:05:47 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1299, batch size 2, GEMM bsz 1, KV-Cache Utils: 26.20%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 14, offloaded: 0
+Specgen inference:  94%|█████████▍| 15/16 [00:11<00:00,  1.80it/s]2026-12-02 05:05:48 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1400, batch size 1, GEMM bsz 1, KV-Cache Utils: 14.82%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 15, offloaded: 0
+Specgen inference: 100%|██████████| 16/16 [00:11<00:00,  1.95it/s]Specgen inference: 100%|██████████| 16/16 [00:11<00:00,  1.39it/s]
+2026-12-02 05:05:48 - [INFO] - (serve.scheduler.scheduler) - GRASS iteration log: 1460 rows written to /home/sydneydu/orcd/scratch/grass/runs/adaptive_test/req-23/grid-b016-k06-t512-temp0-pool/iter_log.npz
+2026-12-02 05:05:48 - [INFO] - (serve.run) - Benchmarking Results:
++-----------------------------+-----------+
+| Metric                      |     Value |
++=============================+===========+
+| time (s)                    |   11.5375 |
++-----------------------------+-----------+
+| Finished Requests           |   16      |
++-----------------------------+-----------+
+| Total Input Tokens          | 2266      |
++-----------------------------+-----------+
+| Total Output Tokens         | 8261      |
++-----------------------------+-----------+
+| Avg. Input Tokens           |  141.62   |
++-----------------------------+-----------+
+| Avg. Output Tokens          |  516.31   |
++-----------------------------+-----------+
+| Input Throughput (tok/s)    |  196.4    |
++-----------------------------+-----------+
+| Output Throughput (tok/s)   |  716.02   |
++-----------------------------+-----------+
+| Total Throughput (tok/s)    |  912.42   |
++-----------------------------+-----------+
+| Graph Captured Tokens       | 7759      |
++-----------------------------+-----------+
+| Graph Padded Tokens         | 1977      |
++-----------------------------+-----------+
+| Graph Captured Ratio        |   39.35   |
++-----------------------------+-----------+
+| Graph Padded Ratio          |   10.03   |
++-----------------------------+-----------+
+| Accepted Speculative Tokens | 6899      |
++-----------------------------+-----------+
+| Total Speculative Tokens    | 8052      |
++-----------------------------+-----------+
+| Acceptance Rate             |   85.68   |
++-----------------------------+-----------+
+== grid-b016-k06-t512-temp0-pool: RUN OK  11.5 s in the engine loop, 1460 iterations, 8261 output tokens, acceptance 0.857, most requests offloaded at once 10
 /home/sydneydu/orcd/scratch/grass/engine/l40s/conda/lib/python3.12/site-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
   import pynvml  # type: ignore[import]
 /home/sydneydu/orcd/scratch/grass/engine/l40s/conda/lib/python3.12/site-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
   import pynvml  # type: ignore[import]
-== grid-b016-full-t512-temp0: 16 requests, prompt tokens 91 to 207, requested output tokens 512 to 512 (sum 8192), ignore_eos=True
-== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 0.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'full', 'max_batch_size': 16, 'mem_fraction': 0.8, 'clip_length': 8431, 'ignore_eos': True}
-2026-12-02 05:03:05 - [INFO] - (serve.run) - Tensor parallelism with 1 ranks.
-2026-12-02 05:03:05 - [INFO] - (serve.run) - [debug]: enabled=False, torch_profiler=False
-2026-12-02 05:03:05 - [INFO] - (serve.run) - [Model]: ModelArgs(max_position_embeddings=40960, scaling_factor=1.0, low_freq_factor=None, high_freq_factor=None, vocab_size=151936, num_hidden_layers=28, num_attention_heads=16, num_key_value_heads=8, hidden_size=2048, intermediate_size=6144, head_dim=128, rope_theta=1000000, rms_norm_eps=1e-06, attention_bias=False, tie_word_embeddings=True, eos_token_id=151645, original_max_position_embeddings=None, model_name='Qwen/Qwen3-1.7B')
-2026-12-02 05:03:05 - [INFO] - (serve.run) - [Specgen]: clip_length=8431, max_position_embeddings=40960
-2026-12-02 05:03:05 - [INFO] - (root) - [Specgen Config] clip_length=8431, max_position_embeddings=40960
-2026-12-02 05:03:05 - [INFO] - (root) - [Specgen Config] All requests bounded: max_total_length (input+output) <= 8431
-2026-12-02 05:03:05 - [INFO] - (root) - GPU Size: 35.52 GB, Model Size: 3.17 GB, Available KV Memory: 32.35 GB, tokens per rank: 295K
-2026-12-02 05:03:06 - [INFO] - (serve.run) - eos_token_id: []
-2026-12-02 05:03:06 - [INFO] - (serve.utils) - model loading start
-Merging weights:   0%|          | 0/28 [00:00<?, ?it/s]Merging weights: 100%|██████████| 28/28 [00:00<00:00, 3024.17it/s]
-2026-12-02 05:03:18 - [INFO] - (serve.utils) - model loading done, elapsed 12.9606s
-2026-12-02 05:03:18 - [INFO] - (serve.utils) - model sharding start
-2026-12-02 05:03:18 - [INFO] - (serve.utils) - model sharding done, elapsed 0.0028s
-2026-12-02 05:03:18 - [WARNING] - (serve.run) - Adjust RejectionSampler.MAX_SPEC_LEN to 20 to fit the spec_stride 16
-2026-12-02 05:03:18 - [INFO] - (serve.utils) - kv_pool initialization start
-2026-12-02 05:03:18 - [INFO] - (serve.model.model) - Host KV store: 454287 pages (1.5 x GPU pool of 302858), pinned
-2026-12-02 05:03:35 - [INFO] - (serve.utils) - kv_pool initialization done, elapsed 17.0052s
-2026-12-02 05:03:35 - [INFO] - (serve.utils) - attaching kv_pool start
-2026-12-02 05:03:35 - [INFO] - (serve.utils) - attaching kv_pool done, elapsed 0.0002s
-2026-12-02 05:03:35 - [INFO] - (serve.utils) - model compilation start
-2026-12-02 05:03:35 - [INFO] - (serve.model.graph_model) - Capturing CUDA graphs for batch sizes: [1, 2, 4, 8, 16, 32, 64, 128, 256, 384, 512, 640]
-Capturing graph:   0%|          | 0/12 [00:00<?, ?it/s]
+== grid-b016-k08-t512-a2-8p-temp0-f1pool: 16 requests, prompt tokens 91 to 207, requested output tokens 512 to 512 (sum 8192), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 0.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 16, 'mem_fraction': 0.8, 'clip_length': 8431, 'ignore_eos': True, 'spec_stride': 8}
+2026-12-02 05:05:56 - [INFO] - (serve.run) - Tensor parallelism with 1 ranks.
+2026-12-02 05:05:56 - [INFO] - (serve.run) - [debug]: enabled=False, torch_profiler=False
+2026-12-02 05:05:56 - [INFO] - (serve.run) - [Model]: ModelArgs(max_position_embeddings=40960, scaling_factor=1.0, low_freq_factor=None, high_freq_factor=None, vocab_size=151936, num_hidden_layers=28, num_attention_heads=16, num_key_value_heads=8, hidden_size=2048, intermediate_size=6144, head_dim=128, rope_theta=1000000, rms_norm_eps=1e-06, attention_bias=False, tie_word_embeddings=True, eos_token_id=151645, original_max_position_embeddings=None, model_name='Qwen/Qwen3-1.7B')
+2026-12-02 05:05:56 - [INFO] - (serve.run) - [Specgen]: clip_length=8431, max_position_embeddings=40960
+2026-12-02 05:05:56 - [INFO] - (root) - [Specgen Config] clip_length=8431, max_position_embeddings=40960
+2026-12-02 05:05:56 - [INFO] - (root) - [Specgen Config] All requests bounded: max_total_length (input+output) <= 8431
+2026-12-02 05:05:56 - [INFO] - (root) - GPU Size: 35.52 GB, Model Size: 3.17 GB, Available KV Memory: 32.35 GB, tokens per rank: 3K
+2026-12-02 05:05:57 - [INFO] - (serve.run) - eos_token_id: []
+2026-12-02 05:05:57 - [INFO] - (serve.utils) - model loading start
+Merging weights:   0%|          | 0/28 [00:00<?, ?it/s]Merging weights: 100%|██████████| 28/28 [00:00<00:00, 2601.41it/s]
+2026-12-02 05:06:10 - [INFO] - (serve.utils) - model loading done, elapsed 12.9221s
+2026-12-02 05:06:10 - [INFO] - (serve.utils) - model sharding start
+2026-12-02 05:06:10 - [INFO] - (serve.utils) - model sharding done, elapsed 0.0029s
+2026-12-02 05:06:10 - [INFO] - (serve.utils) - kv_pool initialization start
+2026-12-02 05:06:10 - [INFO] - (serve.model.model) - Host KV store: 16000 pages (4.0 x GPU pool of 4000), pinned
+2026-12-02 05:06:10,841 - INFO - backend.py:315 - flashinfer.jit: RAFT_INCLUDE_DIR: /home/sydneydu/orcd/scratch/grass/engine/l40s/conda/include
+2026-12-02 05:07:01 - [INFO] - (serve.utils) - kv_pool initialization done, elapsed 51.3923s
+2026-12-02 05:07:01 - [INFO] - (serve.utils) - attaching kv_pool start
+2026-12-02 05:07:01 - [INFO] - (serve.utils) - attaching kv_pool done, elapsed 0.0002s
+2026-12-02 05:07:01 - [INFO] - (serve.utils) - model compilation start
+2026-12-02 05:07:01 - [INFO] - (serve.model.graph_model) - Capturing CUDA graphs for batch sizes: [1, 2, 4, 8, 16, 32, 64, 128, 256, 384, 512, 640]
+Capturing graph:   0%|          | 0/12 [00:00<?, ?it/s]Capturing graph:   0%|          | 0/12 [00:00<?, ?it/s, Used Mem: 0.025 GB]Capturing graph:   8%|▊         | 1/12 [00:00<00:08,  1.26it/s, Used Mem: 0.025 GB]Capturing graph:   8%|▊         | 1/12 [00:00<00:08,  1.26it/s, Used Mem: 0.027 GB]Capturing graph:  17%|█▋        | 2/12 [00:00<00:04,  2.34it/s, Used Mem: 0.027 GB]Capturing graph:  17%|█▋        | 2/12 [00:01<00:04,  2.34it/s, Used Mem: 0.050 GB]Capturing graph:  25%|██▌       | 3/12 [00:01<00:02,  3.20it/s, Used Mem: 0.050 GB]Capturing graph:  25%|██▌       | 3/12 [00:01<00:02,  3.20it/s, Used Mem: 0.073 GB]Capturing graph:  33%|███▎      | 4/12 [00:01<00:02,  3.80it/s, Used Mem: 0.073 GB]Capturing graph:  33%|███▎      | 4/12 [00:01<00:02,  3.80it/s, Used Mem: 0.096 GB]Capturing graph:  42%|████▏     | 5/12 [00:01<00:01,  4.26it/s, Used Mem: 0.096 GB]2026-12-02 05:07:03 - [WARNING] - (serve.model.graph_model) - Needed 5120 exceeds the capacity 4000, skipping batch size 32...
+2026-12-02 05:07:03 - [WARNING] - (serve.model.graph_model) - Needed 9216 exceeds the capacity 4000, skipping batch size 64...
+2026-12-02 05:07:03 - [WARNING] - (serve.model.graph_model) - Needed 17408 exceeds the capacity 4000, skipping batch size 128...
+2026-12-02 05:07:03 - [WARNING] - (serve.model.graph_model) - Needed 33792 exceeds the capacity 4000, skipping batch size 256...
+2026-12-02 05:07:03 - [WARNING] - (serve.model.graph_model) - Needed 50176 exceeds the capacity 4000, skipping batch size 384...
+2026-12-02 05:07:03 - [WARNING] - (serve.model.graph_model) - Needed 66560 exceeds the capacity 4000, skipping batch size 512...
+2026-12-02 05:07:03 - [WARNING] - (serve.model.graph_model) - Needed 82944 exceeds the capacity 4000, skipping batch size 640...
+Capturing graph: 100%|██████████| 12/12 [00:01<00:00,  7.94it/s, Used Mem: 0.096 GB]
+Capturing graph:   0%|          | 0/12 [00:00<?, ?it/s]Capturing graph:   0%|          | 0/12 [00:00<?, ?it/s, Used Mem: 0.099 GB]Capturing graph:   8%|▊         | 1/12 [00:00<00:01,  6.02it/s, Used Mem: 0.099 GB]Capturing graph:   8%|▊         | 1/12 [00:00<00:01,  6.02it/s, Used Mem: 0.101 GB]Capturing graph:  17%|█▋        | 2/12 [00:00<00:01,  5.88it/s, Used Mem: 0.101 GB]Capturing graph:  17%|█▋        | 2/12 [00:00<00:01,  5.88it/s, Used Mem: 0.124 GB]Capturing graph:  25%|██▌       | 3/12 [00:00<00:01,  5.85it/s, Used Mem: 0.124 GB]Capturing graph:  25%|██▌       | 3/12 [00:00<00:01,  5.85it/s, Used Mem: 0.147 GB]Capturing graph:  33%|███▎      | 4/12 [00:00<00:01,  5.87it/s, Used Mem: 0.147 GB]Capturing graph:  33%|███▎      | 4/12 [00:00<00:01,  5.87it/s, Used Mem: 0.170 GB]Capturing graph:  42%|████▏     | 5/12 [00:00<00:01,  5.86it/s, Used Mem: 0.170 GB]2026-12-02 05:07:03 - [WARNING] - (serve.model.graph_model) - Needed 5120 exceeds the capacity 4000, skipping batch size 32...
+2026-12-02 05:07:03 - [WARNING] - (serve.model.graph_model) - Needed 9216 exceeds the capacity 4000, skipping batch size 64...
+2026-12-02 05:07:03 - [WARNING] - (serve.model.graph_model) - Needed 17408 exceeds the capacity 4000, skipping batch size 128...
+2026-12-02 05:07:03 - [WARNING] - (serve.model.graph_model) - Needed 33792 exceeds the capacity 4000, skipping batch size 256...
+2026-12-02 05:07:03 - [WARNING] - (serve.model.graph_model) - Needed 50176 exceeds the capacity 4000, skipping batch size 384...
+2026-12-02 05:07:03 - [WARNING] - (serve.model.graph_model) - Needed 66560 exceeds the capacity 4000, skipping batch size 512...
+2026-12-02 05:07:03 - [WARNING] - (serve.model.graph_model) - Needed 82944 exceeds the capacity 4000, skipping batch size 640...
+Capturing graph: 100%|██████████| 12/12 [00:00<00:00, 14.09it/s, Used Mem: 0.170 GB]
+2026-12-02 05:07:03 - [INFO] - (serve.model.graph_model) - CUDA graph construction finished.
+2026-12-02 05:07:03 - [INFO] - (serve.utils) - model compilation done, elapsed 2.3645s
+2026-12-02 05:07:03 - [INFO] - (serve.run) - Running SpecScheduler with args: {'model_name': 'Qwen/Qwen3-1.7B', 'max_batch_size': 16, 'num_requests': 16, 'admit_policy': 'offloading', 'tp_ranks': 1, 'kv_cache': 'pillar', 'eos_token_id': [], 'enable_wandb': False, 'async_cpu': True, 'enable_cuda_graph': True, 'chunk_size': 2048, 'batch_policy': 'greedy', 'trace_name': 'grid-b016-k08-t512-a2-8p-temp0-f1pool', 'temperature': 0.0, 'enable_torch_profiler': False, 'profiler_result_dir': '/home/sydneydu/orcd/scratch/grass/runs/adaptive_test/req-23/grid-b016-k08-t512-a2-8p-temp0-f1pool/engine', 'spec_stride': 8, 'budget_ratio': 0.05, 'num_min_budget': 192, 'num_sink_tokens': 4}
+Specgen inference:   0%|          | 0/16 [00:00<?, ?it/s]2026-12-02 05:07:04 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 99, batch size 16, GEMM bsz 16, KV-Cache Utils: 89.22%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-02 05:07:05 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 180
+2026-12-02 05:07:05 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 222
+2026-12-02 05:07:05 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 235
+2026-12-02 05:07:05 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 265
+2026-12-02 05:07:06 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 199, batch size 12, GEMM bsz 36, KV-Cache Utils: 97.35%, Host KV-Cache Utils: 5.84%, remaining: 0, completed: 0, offloaded: 4
+2026-12-02 05:07:06 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 287
+2026-12-02 05:07:06 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 321
+2026-12-02 05:07:06 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 357
+2026-12-02 05:07:06 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 299, batch size 9, GEMM bsz 9, KV-Cache Utils: 94.80%, Host KV-Cache Utils: 11.98%, remaining: 0, completed: 0, offloaded: 7
+2026-12-02 05:07:07 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 404
+2026-12-02 05:07:07 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 461
+2026-12-02 05:07:07 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 399, batch size 7, GEMM bsz 7, KV-Cache Utils: 90.20%, Host KV-Cache Utils: 17.43%, remaining: 0, completed: 0, offloaded: 9
+2026-12-02 05:07:08 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 532
+2026-12-02 05:07:08 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 499, batch size 6, GEMM bsz 5, KV-Cache Utils: 90.18%, Host KV-Cache Utils: 20.79%, remaining: 0, completed: 0, offloaded: 10
+2026-12-02 05:07:08 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 635
+Specgen inference:   6%|▋         | 1/16 [00:04<01:14,  4.98s/it]2026-12-02 05:07:08 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 671
+2026-12-02 05:07:09 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 599, batch size 5, GEMM bsz 3, KV-Cache Utils: 83.88%, Host KV-Cache Utils: 20.79%, remaining: 0, completed: 1, offloaded: 10
+Specgen inference:  12%|█▎        | 2/16 [00:05<00:29,  2.12s/it]2026-12-02 05:07:09 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 745
+Specgen inference:  19%|█▉        | 3/16 [00:05<00:15,  1.22s/it]2026-12-02 05:07:09 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 898
+2026-12-02 05:07:09 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1197
+2026-12-02 05:07:09 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 827
+2026-12-02 05:07:09 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1154
+2026-12-02 05:07:09 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 860
+2026-12-02 05:07:09 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1289
+2026-12-02 05:07:09 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1037
+2026-12-02 05:07:09 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 802
+2026-12-02 05:07:09 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 699, batch size 9, GEMM bsz 15, KV-Cache Utils: 90.18%, Host KV-Cache Utils: 1.21%, remaining: 0, completed: 6, offloaded: 1
+Specgen inference:  44%|████▍     | 7/16 [00:06<00:04,  2.06it/s]2026-12-02 05:07:10 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 799, batch size 8, GEMM bsz 13, KV-Cache Utils: 91.80%, Host KV-Cache Utils: 1.21%, remaining: 0, completed: 7, offloaded: 1
+Specgen inference:  50%|█████     | 8/16 [00:06<00:04,  1.85it/s]2026-12-02 05:07:11 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 899, batch size 7, GEMM bsz 12, KV-Cache Utils: 91.27%, Host KV-Cache Utils: 1.21%, remaining: 0, completed: 8, offloaded: 1
+Specgen inference:  56%|█████▋    | 9/16 [00:07<00:03,  1.88it/s]Specgen inference:  62%|██████▎   | 10/16 [00:07<00:03,  1.97it/s]2026-12-02 05:07:11 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1017
+Specgen inference:  69%|██████▉   | 11/16 [00:07<00:02,  2.47it/s]2026-12-02 05:07:11 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 999, batch size 5, GEMM bsz 9, KV-Cache Utils: 60.88%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 11, offloaded: 0
+Specgen inference:  75%|███████▌  | 12/16 [00:08<00:01,  2.38it/s]Specgen inference:  88%|████████▊ | 14/16 [00:08<00:00,  3.66it/s]2026-12-02 05:07:12 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1099, batch size 2, GEMM bsz 10, KV-Cache Utils: 22.90%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 14, offloaded: 0
+2026-12-02 05:07:13 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1210, batch size 1, GEMM bsz 1, KV-Cache Utils: 9.65%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 15, offloaded: 0
+2026-12-02 05:07:13 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1321, batch size 1, GEMM bsz 3, KV-Cache Utils: 12.07%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 15, offloaded: 0
+2026-12-02 05:07:14 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1433, batch size 1, GEMM bsz 1, KV-Cache Utils: 14.50%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 15, offloaded: 0
+Specgen inference: 100%|██████████| 16/16 [00:10<00:00,  1.80it/s]Specgen inference: 100%|██████████| 16/16 [00:10<00:00,  1.52it/s]
+2026-12-02 05:07:14 - [INFO] - (serve.scheduler.scheduler) - GRASS adaptive draft length: chosen [2967, 0, 195, 200, 0, 201, 198, 0, 200], rounds accepted/rejected 4270/150, direct steps taken to measure their cost 0
+== adaptive draft length: rounds per draft length (index 0 = direct steps) [2967, 0, 195, 200, 0, 201, 198, 0, 200]; direct steps taken to measure their cost 0
+2026-12-02 05:07:14 - [INFO] - (serve.scheduler.scheduler) - GRASS iteration log: 1463 rows written to /home/sydneydu/orcd/scratch/grass/runs/adaptive_test/req-23/grid-b016-k08-t512-a2-8p-temp0-f1pool/iter_log.npz
+2026-12-02 05:07:14 - [INFO] - (serve.run) - Benchmarking Results:
++-----------------------------+-----------+
+| Metric                      |     Value |
++=============================+===========+
+| time (s)                    |   10.5296 |
++-----------------------------+-----------+
+| Finished Requests           |   16      |
++-----------------------------+-----------+
+| Total Input Tokens          | 2266      |
++-----------------------------+-----------+
+| Total Output Tokens         | 8247      |
++-----------------------------+-----------+
+| Avg. Input Tokens           |  141.62   |
++-----------------------------+-----------+
+| Avg. Output Tokens          |  515.44   |
++-----------------------------+-----------+
+| Input Throughput (tok/s)    |  215.2    |
++-----------------------------+-----------+
+| Output Throughput (tok/s)   |  783.22   |
++-----------------------------+-----------+
+| Total Throughput (tok/s)    |  998.42   |
++-----------------------------+-----------+
+| Graph Captured Tokens       | 8484      |
++-----------------------------+-----------+
+| Graph Padded Tokens         | 2381      |
++-----------------------------+-----------+
+| Graph Captured Ratio        |   53.72   |
++-----------------------------+-----------+
+| Graph Padded Ratio          |   15.08   |
++-----------------------------+-----------+
+| Accepted Speculative Tokens | 4270      |
++-----------------------------+-----------+
+| Total Speculative Tokens    | 4783      |
++-----------------------------+-----------+
+| Acceptance Rate             |   89.27   |
++-----------------------------+-----------+
+== grid-b016-k08-t512-a2-8p-temp0-f1pool: RUN OK  10.5 s in the engine loop, 1463 iterations, 8243 output tokens, acceptance 0.893, most requests offloaded at once 11
+/home/sydneydu/orcd/scratch/grass/engine/l40s/conda/lib/python3.12/site-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+/home/sydneydu/orcd/scratch/grass/engine/l40s/conda/lib/python3.12/site-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+== grid-b016-k08-t512-a2-8p-temp0-f2pool: 16 requests, prompt tokens 91 to 207, requested output tokens 512 to 512 (sum 8192), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 0.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 16, 'mem_fraction': 0.8, 'clip_length': 8431, 'ignore_eos': True, 'spec_stride': 8}
+2026-12-02 05:07:23 - [INFO] - (serve.run) - Tensor parallelism with 1 ranks.
+2026-12-02 05:07:23 - [INFO] - (serve.run) - [debug]: enabled=False, torch_profiler=False
+2026-12-02 05:07:23 - [INFO] - (serve.run) - [Model]: ModelArgs(max_position_embeddings=40960, scaling_factor=1.0, low_freq_factor=None, high_freq_factor=None, vocab_size=151936, num_hidden_layers=28, num_attention_heads=16, num_key_value_heads=8, hidden_size=2048, intermediate_size=6144, head_dim=128, rope_theta=1000000, rms_norm_eps=1e-06, attention_bias=False, tie_word_embeddings=True, eos_token_id=151645, original_max_position_embeddings=None, model_name='Qwen/Qwen3-1.7B')
+2026-12-02 05:07:23 - [INFO] - (serve.run) - [Specgen]: clip_length=8431, max_position_embeddings=40960
+2026-12-02 05:07:23 - [INFO] - (root) - [Specgen Config] clip_length=8431, max_position_embeddings=40960
+2026-12-02 05:07:23 - [INFO] - (root) - [Specgen Config] All requests bounded: max_total_length (input+output) <= 8431
+2026-12-02 05:07:23 - [INFO] - (root) - GPU Size: 35.52 GB, Model Size: 3.17 GB, Available KV Memory: 32.35 GB, tokens per rank: 3K
+2026-12-02 05:07:23 - [INFO] - (serve.run) - eos_token_id: []
+2026-12-02 05:07:23 - [INFO] - (serve.utils) - model loading start
+Merging weights:   0%|          | 0/28 [00:00<?, ?it/s]Merging weights: 100%|██████████| 28/28 [00:00<00:00, 2951.21it/s]
+2026-12-02 05:07:36 - [INFO] - (serve.utils) - model loading done, elapsed 13.0478s
+2026-12-02 05:07:36 - [INFO] - (serve.utils) - model sharding start
+2026-12-02 05:07:36 - [INFO] - (serve.utils) - model sharding done, elapsed 0.0028s
+2026-12-02 05:07:36 - [INFO] - (serve.utils) - kv_pool initialization start
+2026-12-02 05:07:36 - [INFO] - (serve.model.model) - Host KV store: 16000 pages (4.0 x GPU pool of 4000), pinned
+2026-12-02 05:07:37,211 - INFO - backend.py:315 - flashinfer.jit: RAFT_INCLUDE_DIR: /home/sydneydu/orcd/scratch/grass/engine/l40s/conda/include
+2026-12-02 05:07:37 - [INFO] - (serve.utils) - kv_pool initialization done, elapsed 0.7745s
+2026-12-02 05:07:37 - [INFO] - (serve.utils) - attaching kv_pool start
+2026-12-02 05:07:37 - [INFO] - (serve.utils) - attaching kv_pool done, elapsed 0.0001s
+2026-12-02 05:07:37 - [INFO] - (serve.utils) - model compilation start
+2026-12-02 05:07:37 - [INFO] - (serve.model.graph_model) - Capturing CUDA graphs for batch sizes: [1, 2, 4, 8, 16, 32, 64, 128, 256, 384, 512, 640]
+Capturing graph:   0%|          | 0/12 [00:00<?, ?it/s]Capturing graph:   0%|          | 0/12 [00:00<?, ?it/s, Used Mem: 0.025 GB]Capturing graph:   8%|▊         | 1/12 [00:00<00:07,  1.47it/s, Used Mem: 0.025 GB]Capturing graph:   8%|▊         | 1/12 [00:00<00:07,  1.47it/s, Used Mem: 0.027 GB]Capturing graph:  17%|█▋        | 2/12 [00:00<00:04,  2.44it/s, Used Mem: 0.027 GB]Capturing graph:  17%|█▋        | 2/12 [00:01<00:04,  2.44it/s, Used Mem: 0.050 GB]Capturing graph:  25%|██▌       | 3/12 [00:01<00:02,  3.23it/s, Used Mem: 0.050 GB]Capturing graph:  25%|██▌       | 3/12 [00:01<00:02,  3.23it/s, Used Mem: 0.073 GB]Capturing graph:  33%|███▎      | 4/12 [00:01<00:02,  3.80it/s, Used Mem: 0.073 GB]Capturing graph:  33%|███▎      | 4/12 [00:01<00:02,  3.80it/s, Used Mem: 0.096 GB]Capturing graph:  42%|████▏     | 5/12 [00:01<00:01,  4.17it/s, Used Mem: 0.096 GB]2026-12-02 05:07:38 - [WARNING] - (serve.model.graph_model) - Needed 5120 exceeds the capacity 4000, skipping batch size 32...
+2026-12-02 05:07:38 - [WARNING] - (serve.model.graph_model) - Needed 9216 exceeds the capacity 4000, skipping batch size 64...
+2026-12-02 05:07:38 - [WARNING] - (serve.model.graph_model) - Needed 17408 exceeds the capacity 4000, skipping batch size 128...
+2026-12-02 05:07:38 - [WARNING] - (serve.model.graph_model) - Needed 33792 exceeds the capacity 4000, skipping batch size 256...
+2026-12-02 05:07:38 - [WARNING] - (serve.model.graph_model) - Needed 50176 exceeds the capacity 4000, skipping batch size 384...
+2026-12-02 05:07:38 - [WARNING] - (serve.model.graph_model) - Needed 66560 exceeds the capacity 4000, skipping batch size 512...
+2026-12-02 05:07:38 - [WARNING] - (serve.model.graph_model) - Needed 82944 exceeds the capacity 4000, skipping batch size 640...
+Capturing graph: 100%|██████████| 12/12 [00:01<00:00,  8.10it/s, Used Mem: 0.096 GB]
+Capturing graph:   0%|          | 0/12 [00:00<?, ?it/s]Capturing graph:   0%|          | 0/12 [00:00<?, ?it/s, Used Mem: 0.099 GB]Capturing graph:   8%|▊         | 1/12 [00:00<00:02,  5.31it/s, Used Mem: 0.099 GB]Capturing graph:   8%|▊         | 1/12 [00:00<00:02,  5.31it/s, Used Mem: 0.101 GB]Capturing graph:  17%|█▋        | 2/12 [00:00<00:01,  5.29it/s, Used Mem: 0.101 GB]Capturing graph:  17%|█▋        | 2/12 [00:00<00:01,  5.29it/s, Used Mem: 0.124 GB]Capturing graph:  25%|██▌       | 3/12 [00:00<00:01,  5.23it/s, Used Mem: 0.124 GB]Capturing graph:  25%|██▌       | 3/12 [00:00<00:01,  5.23it/s, Used Mem: 0.147 GB]Capturing graph:  33%|███▎      | 4/12 [00:00<00:01,  5.46it/s, Used Mem: 0.147 GB]Capturing graph:  33%|███▎      | 4/12 [00:00<00:01,  5.46it/s, Used Mem: 0.170 GB]Capturing graph:  42%|████▏     | 5/12 [00:00<00:01,  5.50it/s, Used Mem: 0.170 GB]2026-12-02 05:07:39 - [WARNING] - (serve.model.graph_model) - Needed 5120 exceeds the capacity 4000, skipping batch size 32...
+2026-12-02 05:07:39 - [WARNING] - (serve.model.graph_model) - Needed 9216 exceeds the capacity 4000, skipping batch size 64...
+2026-12-02 05:07:39 - [WARNING] - (serve.model.graph_model) - Needed 17408 exceeds the capacity 4000, skipping batch size 128...
+2026-12-02 05:07:39 - [WARNING] - (serve.model.graph_model) - Needed 33792 exceeds the capacity 4000, skipping batch size 256...
+2026-12-02 05:07:39 - [WARNING] - (serve.model.graph_model) - Needed 50176 exceeds the capacity 4000, skipping batch size 384...
+2026-12-02 05:07:39 - [WARNING] - (serve.model.graph_model) - Needed 66560 exceeds the capacity 4000, skipping batch size 512...
+2026-12-02 05:07:39 - [WARNING] - (serve.model.graph_model) - Needed 82944 exceeds the capacity 4000, skipping batch size 640...
+Capturing graph: 100%|██████████| 12/12 [00:00<00:00, 13.02it/s, Used Mem: 0.170 GB]
+2026-12-02 05:07:39 - [INFO] - (serve.model.graph_model) - CUDA graph construction finished.
+2026-12-02 05:07:39 - [INFO] - (serve.utils) - model compilation done, elapsed 2.4042s
+2026-12-02 05:07:39 - [INFO] - (serve.run) - Running SpecScheduler with args: {'model_name': 'Qwen/Qwen3-1.7B', 'max_batch_size': 16, 'num_requests': 16, 'admit_policy': 'offloading', 'tp_ranks': 1, 'kv_cache': 'pillar', 'eos_token_id': [], 'enable_wandb': False, 'async_cpu': True, 'enable_cuda_graph': True, 'chunk_size': 2048, 'batch_policy': 'greedy', 'trace_name': 'grid-b016-k08-t512-a2-8p-temp0-f2pool', 'temperature': 0.0, 'enable_torch_profiler': False, 'profiler_result_dir': '/home/sydneydu/orcd/scratch/grass/runs/adaptive_test/req-23/grid-b016-k08-t512-a2-8p-temp0-f2pool/engine', 'spec_stride': 8, 'budget_ratio': 0.05, 'num_min_budget': 192, 'num_sink_tokens': 4}
+Specgen inference:   0%|          | 0/16 [00:00<?, ?it/s]2026-12-02 05:07:40 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 99, batch size 16, GEMM bsz 24, KV-Cache Utils: 88.22%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-02 05:07:41 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 192
+2026-12-02 05:07:41 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 224
+2026-12-02 05:07:41 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 238
+2026-12-02 05:07:41 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 264
+2026-12-02 05:07:41 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 199, batch size 12, GEMM bsz 17, KV-Cache Utils: 93.65%, Host KV-Cache Utils: 5.91%, remaining: 0, completed: 0, offloaded: 4
+2026-12-02 05:07:42 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 299
+2026-12-02 05:07:42 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 329
+2026-12-02 05:07:42 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 299, batch size 10, GEMM bsz 29, KV-Cache Utils: 99.20%, Host KV-Cache Utils: 9.85%, remaining: 0, completed: 0, offloaded: 6
+2026-12-02 05:07:42 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 362
+2026-12-02 05:07:43 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 405
+2026-12-02 05:07:43 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 399, batch size 8, GEMM bsz 4, KV-Cache Utils: 95.70%, Host KV-Cache Utils: 14.69%, remaining: 0, completed: 0, offloaded: 8
+2026-12-02 05:07:43 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 460
+2026-12-02 05:07:44 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 499, batch size 7, GEMM bsz 12, KV-Cache Utils: 98.32%, Host KV-Cache Utils: 17.59%, remaining: 0, completed: 0, offloaded: 9
+2026-12-02 05:07:44 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 537
+2026-12-02 05:07:45 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 599, batch size 6, GEMM bsz 6, KV-Cache Utils: 96.58%, Host KV-Cache Utils: 20.99%, remaining: 0, completed: 0, offloaded: 10
+Specgen inference:   6%|▋         | 1/16 [00:05<01:21,  5.41s/it]2026-12-02 05:07:45 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 858
+Specgen inference:  19%|█▉        | 3/16 [00:05<00:19,  1.51s/it]2026-12-02 05:07:45 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 963
+Specgen inference:  25%|██▌       | 4/16 [00:05<00:12,  1.02s/it]2026-12-02 05:07:45 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1194
+2026-12-02 05:07:45 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 823
+2026-12-02 05:07:45 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1136
+2026-12-02 05:07:45 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 829
+2026-12-02 05:07:45 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 699, batch size 7, GEMM bsz 6, KV-Cache Utils: 81.55%, Host KV-Cache Utils: 5.91%, remaining: 0, completed: 5, offloaded: 4
+Specgen inference:  38%|███▊      | 6/16 [00:06<00:06,  1.66it/s]2026-12-02 05:07:45 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1037
+2026-12-02 05:07:45 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 784
+2026-12-02 05:07:46 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 799, batch size 8, GEMM bsz 15, KV-Cache Utils: 92.30%, Host KV-Cache Utils: 2.67%, remaining: 0, completed: 6, offloaded: 2
+2026-12-02 05:07:46 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 340
+Specgen inference:  44%|████▍     | 7/16 [00:07<00:06,  1.35it/s]2026-12-02 05:07:47 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1163
+2026-12-02 05:07:47 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 926
+2026-12-02 05:07:47 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 899, batch size 7, GEMM bsz 18, KV-Cache Utils: 78.27%, Host KV-Cache Utils: 1.22%, remaining: 0, completed: 8, offloaded: 1
+Specgen inference:  56%|█████▋    | 9/16 [00:07<00:03,  1.85it/s]2026-12-02 05:07:47 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 983
+2026-12-02 05:07:47 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 999, batch size 7, GEMM bsz 5, KV-Cache Utils: 81.67%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 9, offloaded: 0
+Specgen inference:  62%|██████▎   | 10/16 [00:08<00:02,  2.02it/s]Specgen inference:  69%|██████▉   | 11/16 [00:08<00:02,  2.29it/s]Specgen inference:  75%|███████▌  | 12/16 [00:08<00:01,  2.50it/s]2026-12-02 05:07:48 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1099, batch size 4, GEMM bsz 3, KV-Cache Utils: 45.75%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 12, offloaded: 0
+Specgen inference:  81%|████████▏ | 13/16 [00:09<00:01,  2.38it/s]2026-12-02 05:07:49 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1199, batch size 3, GEMM bsz 3, KV-Cache Utils: 37.28%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 13, offloaded: 0
+Specgen inference:  88%|████████▊ | 14/16 [00:09<00:00,  2.30it/s]2026-12-02 05:07:49 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1300, batch size 2, GEMM bsz 2, KV-Cache Utils: 26.77%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 14, offloaded: 0
+Specgen inference:  94%|█████████▍| 15/16 [00:10<00:00,  2.02it/s]2026-12-02 05:07:50 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1409, batch size 1, GEMM bsz 1, KV-Cache Utils: 14.07%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 15, offloaded: 0
+Specgen inference: 100%|██████████| 16/16 [00:10<00:00,  1.86it/s]Specgen inference: 100%|██████████| 16/16 [00:10<00:00,  1.46it/s]
+2026-12-02 05:07:50 - [INFO] - (serve.scheduler.scheduler) - GRASS adaptive draft length: chosen [1091, 0, 157, 156, 157, 156, 157, 157, 313], rounds accepted/rejected 5883/230, direct steps taken to measure their cost 0
+== adaptive draft length: rounds per draft length (index 0 = direct steps) [1091, 0, 157, 156, 157, 156, 157, 157, 313]; direct steps taken to measure their cost 0
+2026-12-02 05:07:50 - [INFO] - (serve.scheduler.scheduler) - GRASS iteration log: 1458 rows written to /home/sydneydu/orcd/scratch/grass/runs/adaptive_test/req-23/grid-b016-k08-t512-a2-8p-temp0-f2pool/iter_log.npz
+2026-12-02 05:07:50 - [INFO] - (serve.run) - Benchmarking Results:
++-----------------------------+-----------+
+| Metric                      |     Value |
++=============================+===========+
+| time (s)                    |   10.9864 |
++-----------------------------+-----------+
+| Finished Requests           |   16      |
++-----------------------------+-----------+
+| Total Input Tokens          | 2266      |
++-----------------------------+-----------+
+| Total Output Tokens         | 8243      |
++-----------------------------+-----------+
+| Avg. Input Tokens           |  141.62   |
++-----------------------------+-----------+
+| Avg. Output Tokens          |  515.19   |
++-----------------------------+-----------+
+| Input Throughput (tok/s)    |  206.26   |
++-----------------------------+-----------+
+| Output Throughput (tok/s)   |  750.29   |
++-----------------------------+-----------+
+| Total Throughput (tok/s)    |  956.55   |
++-----------------------------+-----------+
+| Graph Captured Tokens       | 9152      |
++-----------------------------+-----------+
+| Graph Padded Tokens         | 2445      |
++-----------------------------+-----------+
+| Graph Captured Ratio        |   50.62   |
++-----------------------------+-----------+
+| Graph Padded Ratio          |   13.52   |
++-----------------------------+-----------+
+| Accepted Speculative Tokens | 5883      |
++-----------------------------+-----------+
+| Total Speculative Tokens    | 6735      |
++-----------------------------+-----------+
+| Acceptance Rate             |   87.35   |
++-----------------------------+-----------+
+== grid-b016-k08-t512-a2-8p-temp0-f2pool: RUN OK  11.0 s in the engine loop, 1458 iterations, 8241 output tokens, acceptance 0.873, most requests offloaded at once 10
+/home/sydneydu/orcd/scratch/grass/engine/l40s/conda/lib/python3.12/site-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+/home/sydneydu/orcd/scratch/grass/engine/l40s/conda/lib/python3.12/site-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+== grid-b016-k08-t512-a2-8p-temp0-f1: 16 requests, prompt tokens 91 to 207, requested output tokens 512 to 512 (sum 8192), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 0.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 16, 'mem_fraction': 0.8, 'clip_length': 8431, 'ignore_eos': True, 'spec_stride': 8}
+2026-12-02 05:07:58 - [INFO] - (serve.run) - Tensor parallelism with 1 ranks.
+2026-12-02 05:07:58 - [INFO] - (serve.run) - [debug]: enabled=False, torch_profiler=False
+2026-12-02 05:07:58 - [INFO] - (serve.run) - [Model]: ModelArgs(max_position_embeddings=40960, scaling_factor=1.0, low_freq_factor=None, high_freq_factor=None, vocab_size=151936, num_hidden_layers=28, num_attention_heads=16, num_key_value_heads=8, hidden_size=2048, intermediate_size=6144, head_dim=128, rope_theta=1000000, rms_norm_eps=1e-06, attention_bias=False, tie_word_embeddings=True, eos_token_id=151645, original_max_position_embeddings=None, model_name='Qwen/Qwen3-1.7B')
+2026-12-02 05:07:58 - [INFO] - (serve.run) - [Specgen]: clip_length=8431, max_position_embeddings=40960
+2026-12-02 05:07:58 - [INFO] - (root) - [Specgen Config] clip_length=8431, max_position_embeddings=40960
+2026-12-02 05:07:58 - [INFO] - (root) - [Specgen Config] All requests bounded: max_total_length (input+output) <= 8431
+2026-12-02 05:07:58 - [INFO] - (root) - GPU Size: 35.52 GB, Model Size: 3.17 GB, Available KV Memory: 32.35 GB, tokens per rank: 295K
+2026-12-02 05:07:59 - [INFO] - (serve.run) - eos_token_id: []
+2026-12-02 05:07:59 - [INFO] - (serve.utils) - model loading start
+Merging weights:   0%|          | 0/28 [00:00<?, ?it/s]Merging weights: 100%|██████████| 28/28 [00:00<00:00, 3025.34it/s]
+2026-12-02 05:08:12 - [INFO] - (serve.utils) - model loading done, elapsed 13.0710s
+2026-12-02 05:08:12 - [INFO] - (serve.utils) - model sharding start
+2026-12-02 05:08:12 - [INFO] - (serve.utils) - model sharding done, elapsed 0.0029s
+2026-12-02 05:08:12 - [INFO] - (serve.utils) - kv_pool initialization start
+2026-12-02 05:08:12 - [INFO] - (serve.model.model) - Host KV store: 454287 pages (1.5 x GPU pool of 302858), pinned
+2026-12-02 05:08:29,184 - INFO - backend.py:315 - flashinfer.jit: RAFT_INCLUDE_DIR: /home/sydneydu/orcd/scratch/grass/engine/l40s/conda/include
+2026-12-02 05:08:29 - [INFO] - (serve.utils) - kv_pool initialization done, elapsed 16.9062s
+2026-12-02 05:08:29 - [INFO] - (serve.utils) - attaching kv_pool start
+2026-12-02 05:08:29 - [INFO] - (serve.utils) - attaching kv_pool done, elapsed 0.0002s
+2026-12-02 05:08:29 - [INFO] - (serve.utils) - model compilation start
+2026-12-02 05:08:29 - [INFO] - (serve.model.graph_model) - Capturing CUDA graphs for batch sizes: [1, 2, 4, 8, 16, 32, 64, 128, 256, 384, 512, 640]
+Capturing graph:   0%|          | 0/12 [00:00<?, ?it/s]Capturing graph:   0%|          | 0/12 [00:00<?, ?it/s, Used Mem: 0.025 GB]Capturing graph:   8%|▊         | 1/12 [00:00<00:08,  1.36it/s, Used Mem: 0.025 GB]Capturing graph:   8%|▊         | 1/12 [00:00<00:08,  1.36it/s, Used Mem: 0.027 GB]Capturing graph:  17%|█▋        | 2/12 [00:00<00:04,  2.42it/s, Used Mem: 0.027 GB]Capturing graph:  17%|█▋        | 2/12 [00:01<00:04,  2.42it/s, Used Mem: 0.050 GB]Capturing graph:  25%|██▌       | 3/12 [00:01<00:02,  3.15it/s, Used Mem: 0.050 GB]Capturing graph:  25%|██▌       | 3/12 [00:01<00:02,  3.15it/s, Used Mem: 0.073 GB]Capturing graph:  33%|███▎      | 4/12 [00:01<00:02,  3.70it/s, Used Mem: 0.073 GB]Capturing graph:  33%|███▎      | 4/12 [00:01<00:02,  3.70it/s, Used Mem: 0.096 GB]Capturing graph:  42%|████▏     | 5/12 [00:01<00:01,  4.13it/s, Used Mem: 0.096 GB]Capturing graph:  42%|████▏     | 5/12 [00:01<00:01,  4.13it/s, Used Mem: 0.120 GB]Capturing graph:  50%|█████     | 6/12 [00:01<00:01,  4.33it/s, Used Mem: 0.120 GB]Capturing graph:  50%|█████     | 6/12 [00:01<00:01,  4.33it/s, Used Mem: 0.143 GB]Capturing graph:  58%|█████▊    | 7/12 [00:01<00:01,  4.55it/s, Used Mem: 0.143 GB]Capturing graph:  58%|█████▊    | 7/12 [00:02<00:01,  4.55it/s, Used Mem: 0.208 GB]Capturing graph:  67%|██████▋   | 8/12 [00:02<00:00,  4.64it/s, Used Mem: 0.208 GB]Capturing graph:  67%|██████▋   | 8/12 [00:02<00:00,  4.64it/s, Used Mem: 0.315 GB]Capturing graph:  75%|███████▌  | 9/12 [00:02<00:00,  4.38it/s, Used Mem: 0.315 GB]Capturing graph:  75%|███████▌  | 9/12 [00:02<00:00,  4.38it/s, Used Mem: 0.455 GB]Capturing graph:  83%|████████▎ | 10/12 [00:02<00:00,  3.92it/s, Used Mem: 0.455 GB]Capturing graph:  83%|████████▎ | 10/12 [00:03<00:00,  3.92it/s, Used Mem: 0.656 GB]Capturing graph:  92%|█████████▏| 11/12 [00:03<00:00,  3.64it/s, Used Mem: 0.656 GB]Capturing graph:  92%|█████████▏| 11/12 [00:03<00:00,  3.64it/s, Used Mem: 0.891 GB]Capturing graph: 100%|██████████| 12/12 [00:03<00:00,  3.38it/s, Used Mem: 0.891 GB]Capturing graph: 100%|██████████| 12/12 [00:03<00:00,  3.57it/s, Used Mem: 0.891 GB]
+Capturing graph:   0%|          | 0/12 [00:00<?, ?it/s]Capturing graph:   0%|          | 0/12 [00:00<?, ?it/s, Used Mem: 0.893 GB]Capturing graph:   8%|▊         | 1/12 [00:00<00:01,  5.85it/s, Used Mem: 0.893 GB]Capturing graph:   8%|▊         | 1/12 [00:00<00:01,  5.85it/s, Used Mem: 0.895 GB]Capturing graph:  17%|█▋        | 2/12 [00:00<00:01,  5.81it/s, Used Mem: 0.895 GB]Capturing graph:  17%|█▋        | 2/12 [00:00<00:01,  5.81it/s, Used Mem: 0.919 GB]Capturing graph:  25%|██▌       | 3/12 [00:00<00:01,  5.71it/s, Used Mem: 0.919 GB]Capturing graph:  25%|██▌       | 3/12 [00:00<00:01,  5.71it/s, Used Mem: 0.942 GB]Capturing graph:  33%|███▎      | 4/12 [00:00<00:01,  5.73it/s, Used Mem: 0.942 GB]Capturing graph:  33%|███▎      | 4/12 [00:00<00:01,  5.73it/s, Used Mem: 0.965 GB]Capturing graph:  42%|████▏     | 5/12 [00:00<00:01,  5.70it/s, Used Mem: 0.965 GB]Capturing graph:  42%|████▏     | 5/12 [00:01<00:01,  5.70it/s, Used Mem: 0.988 GB]Capturing graph:  50%|█████     | 6/12 [00:01<00:01,  5.68it/s, Used Mem: 0.988 GB]Capturing graph:  50%|█████     | 6/12 [00:01<00:01,  5.68it/s, Used Mem: 1.011 GB]Capturing graph:  58%|█████▊    | 7/12 [00:01<00:00,  5.62it/s, Used Mem: 1.011 GB]Capturing graph:  58%|█████▊    | 7/12 [00:01<00:00,  5.62it/s, Used Mem: 1.076 GB]Capturing graph:  67%|██████▋   | 8/12 [00:01<00:00,  5.44it/s, Used Mem: 1.076 GB]Capturing graph:  67%|██████▋   | 8/12 [00:01<00:00,  5.44it/s, Used Mem: 1.183 GB]Capturing graph:  75%|███████▌  | 9/12 [00:01<00:00,  5.03it/s, Used Mem: 1.183 GB]Capturing graph:  75%|███████▌  | 9/12 [00:01<00:00,  5.03it/s, Used Mem: 1.323 GB]Capturing graph:  83%|████████▎ | 10/12 [00:01<00:00,  4.50it/s, Used Mem: 1.323 GB]Capturing graph:  83%|████████▎ | 10/12 [00:02<00:00,  4.50it/s, Used Mem: 1.525 GB]Capturing graph:  92%|█████████▏| 11/12 [00:02<00:00,  3.86it/s, Used Mem: 1.525 GB]Capturing graph:  92%|█████████▏| 11/12 [00:02<00:00,  3.86it/s, Used Mem: 1.760 GB]Capturing graph: 100%|██████████| 12/12 [00:02<00:00,  3.37it/s, Used Mem: 1.760 GB]Capturing graph: 100%|██████████| 12/12 [00:02<00:00,  4.51it/s, Used Mem: 1.760 GB]
+2026-12-02 05:08:35 - [INFO] - (serve.model.graph_model) - CUDA graph construction finished.
+2026-12-02 05:08:35 - [INFO] - (serve.utils) - model compilation done, elapsed 6.0254s
+2026-12-02 05:08:35 - [INFO] - (serve.run) - Running SpecScheduler with args: {'model_name': 'Qwen/Qwen3-1.7B', 'max_batch_size': 16, 'num_requests': 16, 'admit_policy': 'offloading', 'tp_ranks': 1, 'kv_cache': 'pillar', 'eos_token_id': [], 'enable_wandb': False, 'async_cpu': True, 'enable_cuda_graph': True, 'chunk_size': 2048, 'batch_policy': 'greedy', 'trace_name': 'grid-b016-k08-t512-a2-8p-temp0-f1', 'temperature': 0.0, 'enable_torch_profiler': False, 'profiler_result_dir': '/home/sydneydu/orcd/scratch/grass/runs/adaptive_test/req-23/grid-b016-k08-t512-a2-8p-temp0-f1/engine', 'spec_stride': 8, 'budget_ratio': 0.05, 'num_min_budget': 192, 'num_sink_tokens': 4}
+Specgen inference:   0%|          | 0/16 [00:00<?, ?it/s]2026-12-02 05:08:36 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 99, batch size 16, GEMM bsz 16, KV-Cache Utils: 1.18%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-02 05:08:36 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 199, batch size 16, GEMM bsz 46, KV-Cache Utils: 1.65%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-02 05:08:37 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 299, batch size 16, GEMM bsz 16, KV-Cache Utils: 2.09%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-02 05:08:38 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 399, batch size 16, GEMM bsz 16, KV-Cache Utils: 2.53%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-02 05:08:38 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 499, batch size 16, GEMM bsz 12, KV-Cache Utils: 2.96%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+Specgen inference:   6%|▋         | 1/16 [00:04<01:05,  4.38s/it]2026-12-02 05:08:39 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 599, batch size 13, GEMM bsz 10, KV-Cache Utils: 2.76%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
+Specgen inference:  44%|████▍     | 7/16 [00:04<00:04,  2.10it/s]Specgen inference:  81%|████████▏ | 13/16 [00:04<00:00,  4.56it/s]Specgen inference: 100%|██████████| 16/16 [00:05<00:00,  3.18it/s]
+2026-12-02 05:08:40 - [INFO] - (serve.scheduler.scheduler) - GRASS adaptive draft length: chosen [2973, 0, 196, 200, 0, 200, 198, 0, 201], rounds accepted/rejected 4249/152, direct steps taken to measure their cost 0
+== adaptive draft length: rounds per draft length (index 0 = direct steps) [2973, 0, 196, 200, 0, 200, 198, 0, 201]; direct steps taken to measure their cost 0
+2026-12-02 05:08:40 - [INFO] - (serve.scheduler.scheduler) - GRASS iteration log: 694 rows written to /home/sydneydu/orcd/scratch/grass/runs/adaptive_test/req-23/grid-b016-k08-t512-a2-8p-temp0-f1/iter_log.npz
+2026-12-02 05:08:40 - [INFO] - (serve.run) - Benchmarking Results:
++-----------------------------+------------+
+| Metric                      |      Value |
++=============================+============+
+| time (s)                    |     5.0445 |
++-----------------------------+------------+
+| Finished Requests           |    16      |
++-----------------------------+------------+
+| Total Input Tokens          |  2266      |
++-----------------------------+------------+
+| Total Output Tokens         |  8233      |
++-----------------------------+------------+
+| Avg. Input Tokens           |   141.62   |
++-----------------------------+------------+
+| Avg. Output Tokens          |   514.56   |
++-----------------------------+------------+
+| Input Throughput (tok/s)    |   449.2    |
++-----------------------------+------------+
+| Output Throughput (tok/s)   |  1632.06   |
++-----------------------------+------------+
+| Total Throughput (tok/s)    |  2081.26   |
++-----------------------------+------------+
+| Graph Captured Tokens       | 15810      |
++-----------------------------+------------+
+| Graph Padded Tokens         |  4228      |
++-----------------------------+------------+
+| Graph Captured Ratio        |   100      |
++-----------------------------+------------+
+| Graph Padded Ratio          |    26.74   |
++-----------------------------+------------+
+| Accepted Speculative Tokens |  4249      |
++-----------------------------+------------+
+| Total Speculative Tokens    |  4788      |
++-----------------------------+------------+
+| Acceptance Rate             |    88.74   |
++-----------------------------+------------+
+== grid-b016-k08-t512-a2-8p-temp0-f1: RUN OK  5.0 s in the engine loop, 694 iterations, 8228 output tokens, acceptance 0.887, most requests offloaded at once 0
+/home/sydneydu/orcd/scratch/grass/engine/l40s/conda/lib/python3.12/site-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+/home/sydneydu/orcd/scratch/grass/engine/l40s/conda/lib/python3.12/site-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+== grid-b016-k08-t512-a2-8p-temp0-f2: 16 requests, prompt tokens 91 to 207, requested output tokens 512 to 512 (sum 8192), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 0.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 16, 'mem_fraction': 0.8, 'clip_length': 8431, 'ignore_eos': True, 'spec_stride': 8}
+2026-12-02 05:08:56 - [INFO] - (serve.run) - Tensor parallelism with 1 ranks.
+2026-12-02 05:08:56 - [INFO] - (serve.run) - [debug]: enabled=False, torch_profiler=False
+2026-12-02 05:08:56 - [INFO] - (serve.run) - [Model]: ModelArgs(max_position_embeddings=40960, scaling_factor=1.0, low_freq_factor=None, high_freq_factor=None, vocab_size=151936, num_hidden_layers=28, num_attention_heads=16, num_key_value_heads=8, hidden_size=2048, intermediate_size=6144, head_dim=128, rope_theta=1000000, rms_norm_eps=1e-06, attention_bias=False, tie_word_embeddings=True, eos_token_id=151645, original_max_position_embeddings=None, model_name='Qwen/Qwen3-1.7B')
+2026-12-02 05:08:56 - [INFO] - (serve.run) - [Specgen]: clip_length=8431, max_position_embeddings=40960
+2026-12-02 05:08:56 - [INFO] - (root) - [Specgen Config] clip_length=8431, max_position_embeddings=40960
+2026-12-02 05:08:56 - [INFO] - (root) - [Specgen Config] All requests bounded: max_total_length (input+output) <= 8431
+2026-12-02 05:08:56 - [INFO] - (root) - GPU Size: 35.52 GB, Model Size: 3.17 GB, Available KV Memory: 32.35 GB, tokens per rank: 295K
+2026-12-02 05:08:56 - [INFO] - (serve.run) - eos_token_id: []
+2026-12-02 05:08:56 - [INFO] - (serve.utils) - model loading start
