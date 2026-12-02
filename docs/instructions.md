@@ -506,3 +506,17 @@ This section was written before the second round. The expected split:
 - **All three, after the freeze on Tue Dec 1:** the 20 evaluation trace batches, split by batch across
   accounts (Sydney 0 to 6, Alice 7 to 13, Rebecca 14 to 19), and on Dec 8 and 9 the paired evaluation
   runs, where all arms of one batch run inside one job on one GPU.
+
+### Plain verl reference (Dec 2, after your current loop is done)
+
+The poster compares plain verl (no speculation, verl's contiguous split) with S3R and our method. When your
+`all` / `help` loop has nothing left to submit, stop it (Ctrl-c in its tmux window) and run:
+
+```bash
+cd ~/grass && git pull --no-rebase --no-edit origin main && bash output/data-analysis/slurm/teammate.sh <alice|rebecca> verl --loop
+```
+
+It runs plain decoding with the contiguous split for batches 0-3 at 32, 16, 8, 4 and 2 GPUs (one job per
+batch and GPU count, about 20-70 minutes each). Each job is claimed in `docs/status/<name>.md` before it is
+submitted, so the two of you never run the same one. Results go to `results/engine_timing/l40s-mg/`
+(`replay-bNN-forced-full-nNcontig-gG.json`) and are pushed automatically.

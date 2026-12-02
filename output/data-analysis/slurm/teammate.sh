@@ -40,11 +40,11 @@
 set -euo pipefail
 
 who="${1:-}"; mode="${2:-}"; loop=0; [ "${3:-}" = "--loop" ] && loop=1
-usage() { echo "usage: bash slurm/teammate.sh alice|rebecca all|poster|full|rerun [--loop]  or  sydney|alice help [--loop]  or  sydney gs32 [--loop]" >&2; exit 2; }
+usage() { echo "usage: bash slurm/teammate.sh alice|rebecca all|poster|full|rerun [--loop]  or  sydney|alice help [--loop]  or  sydney gs32 [--loop]  or  sydney|alice|rebecca verl [--loop]" >&2; exit 2; }
 case "$who" in
   alice)   own="4 5 6"; pbatch="0"; reruns="5:8 5:32" ;;
   rebecca) own="7 8 9"; pbatch="1"; reruns="" ;;
-  sydney)  own="9"; pbatch=""; reruns=""; [ "$mode" = help ] || [ "$mode" = gs32 ] || usage ;;   # the end of Rebecca's list
+  sydney)  own="9"; pbatch=""; reruns=""; [ "$mode" = help ] || [ "$mode" = gs32 ] || [ "$mode" = verl ] || usage ;;   # the end of Rebecca's list
   *) usage ;;
 esac
 # placements of the adaptive runs: rr = adaptive draft length alone; group = with group-aware scheduling
@@ -55,6 +55,7 @@ case "$mode" in
   full)   batches="$own" ;;
   help)   [ "$who" != rebecca ] || usage; own="9"; batches="$own" ;;   # Sydney or Alice takes Rebecca's batch 9
   rerun)  batches="" ;;
+  verl)   own="0 1 2 3"; [ "$who" = rebecca ] && own="3 2 1 0"; batches="" ;;   # plain verl: no speculation, verl's split
   gs32)   [ "$who" = sydney ] || usage; own="4 5 6 7 8 9"; batches="" ;;   # S3R + group-aware at 32 GPUs, batches 4-9          # fresh jobs for runs disturbed by a slow node (list below)
   *) usage ;;
 esac
@@ -125,9 +126,9 @@ submit() {   # <key> <runs finished now> <env assignments...> -- <sbatch file> [
     say "STOP $key: $MAX_TRIES jobs ended without finishing a single new run. Send Sydney the tail of the newest logs/ file for it."
     STOPPED=1; return 0
   fi
-  if [ "$mode" = help ]; then   # claim only when a slot is free, so a claimed job is a submitted job
+  if [ "$mode" = help ] || [ "$mode" = verl ]; then   # claim only when a slot is free, so a claimed job is a submitted job
     if ! room; then say "waiting $key: this account's job limit is reached (2 timing, 4 sweep)."; FULL=1; return 0; fi
-    claim "$key" || return 0; envs+=(GRASS_NICE=10000)
+    claim "$key" || return 0; [ "$mode" = help ] && envs+=(GRASS_NICE=10000)
   fi
   if [ "$dry" = 1 ]; then say "would submit $key: ${envs[*]} slurm/submit.sh <timing|sweep> $*"; return 0; fi
   local out kind
@@ -307,6 +308,19 @@ replay_jobs() {   # <batches> <N list, e.g. "4 1,2">: group-aware scheduling at 
   done
 }
 
+verl_jobs() {   # <batch> <N>: plain verl = plain decoding (no speculation) with verl's contiguous split, one job
+  local b="$1" n="$2" key h
+  key="verl-b$b-n$n"
+  h=$(ls "$res"/replay-b"$(nn "$b")"-forced-full-n"$n"contig-g[0-9].json "$res"/replay-b"$(nn "$b")"-forced-full-n"$n"contig-g[0-9][0-9].json 2>/dev/null | wc -l)
+  SUMMARY+=" verl-b$b/N$n=$h/$n"
+  [ "$h" -ge "$n" ] && return 0
+  other_has "$key" && return 0
+  LEFT=1
+  if job_active "$key"; then say "running $key ($h of $n shares written)"; MOVING=1; return 0; fi
+  submit "$key" "$h" GRASS_SET=replay GRASS_TAG=mg GRASS_BATCH_ID="$b" GRASS_SHARDS="$n" \
+    GRASS_REPLAY_ARMS="forced:0" GRASS_PLACEMENTS="contig" -- slurm/engine_profile.sbatch
+}
+
 once() {
   # the newest claims of the other accounts (docs/status/*.md) before anything is submitted
   if [ "$dry" != 1 ]; then (cd "$repo" && sync_main) || say "git pull failed; continuing with the local copy"; fi
@@ -341,6 +355,9 @@ once() {
   fi
   if [ "$mode" = gs32 ]; then           # Sydney's account: group-aware scheduling at 32 GPUs for batches 4-9
     for ob in $own; do replay_jobs "$ob" "32"; done
+  fi
+  if [ "$mode" = verl ]; then           # plain verl for batches 0-3, the largest GPU counts first
+    local vn; for vn in 32 16 8 4 2; do for ob in $own; do verl_jobs "$ob" "$vn"; done; done
   fi
   if [ "$mode" = rerun ]; then          # each listed (batch, GPU count) once more, in a new folder ...-r2
     local r; RTAG=-r2                   # (the first result stays; the analysis compares within a job)
