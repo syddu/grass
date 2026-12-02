@@ -1,6 +1,6 @@
 # GRASS: instructions for Alice, Rebecca and their agents
 
-Last updated: Tue 2026-12-01, early morning Eastern. The current rounds are "Third round" and "Fourth round" below.
+Last updated: Tue 2026-12-01, 8 PM Eastern. Start with "The short way: one script" below.
 
 This file says what Alice and Rebecca run on their own Engaging accounts, with exact commands. It is the
 only place tasks come from, and it is rewritten as results come in, so run `git pull` and read it again
@@ -298,30 +298,47 @@ GRASS_GRES=h200:1 GRASS_SET=grid slurm/submit.sh sweep slurm/engine_profile.sbat
    with plain decoding. Results go to `results/engine_timing/l40s/replay-b00-forced-k<NN>.csv` and
    `.json`.
 
-### The short way for the third and fourth round: one script
+### The short way: one script for everything that can run now
 
-After the setup above and an L40S engine build, the two rounds below are one command, run on an
-Engaging login node:
+After the setup above and an L40S engine build, everything below is one command, run on an Engaging
+login node:
 
 ```bash
-cd ~/grass && git pull && bash output/data-analysis/slurm/teammate.sh alice --loop      # Alice: batches 4, 5, 6
-cd ~/grass && git pull && bash output/data-analysis/slurm/teammate.sh rebecca --loop    # Rebecca: batches 7, 8, 9
+cd ~/grass && git pull && bash output/data-analysis/slurm/teammate.sh alice --loop      # Alice
+cd ~/grass && git pull && bash output/data-analysis/slurm/teammate.sh rebecca --loop    # Rebecca
 ```
 
-Since Dec 1 the script times S3R and the group-aware placements at draft length 6 only; the arm that
-changed the draft length with the number of running requests is no longer submitted. If your loop was
-started before that change: stop it (Ctrl-c), `git pull`, cancel your replay jobs that are still queued
-or running (`squeue -u $USER`, then `scancel <job id>` for the `engine_profile` ones), and start the
-same command again. Finished runs are kept; only the missing draft-length-6 runs are submitted.
+**If your loop is already running, restart it** so it picks up the new version: in its tmux window press
+Ctrl-c, then run the same command again. Nothing is lost: your finished runs and running jobs are kept.
+
+What it runs, in this order of priority (it submits as GPU slots free up: 2 on mit_normal_gpu, 4 on
+mit_preemptable):
+
+1. **Adaptive draft length with group-aware scheduling ("both independently")** on one batch on 1, 2, 4,
+   8, 16 and 32 GPUs: Alice batch 0, Rebecca batch 1. Every share is run with S3R (the reference) and with
+   adaptive draft length (proposal section 2.2, with direct decoding) on the group-aware split. Sydney's
+   account already has S3R, adaptive draft length alone and group-aware scheduling alone for these
+   batches, so this completes the methods for batches 0 and 1. Four jobs each, about 9 GPU-hours.
+   The engine for these runs is a separate checkout of the engine fork at a fixed commit, made by the
+   script in your scratch directory; your engine build is only read. Results go to
+   `results/adaptive_test/<name>-b<batch>-n<GPUs>/`. The joint method (GRASS) will be added here once it is
+   written; then `git pull` and restart the loop again.
+2. **Group-aware scheduling at draft length 6** on your batches (Alice 4, 5, 6; Rebecca 7, 8, 9), on 1, 2,
+   4, 8 and 16 GPUs, as before (the third and fourth round below).
+
+Timeouts and preemption: a run writes its result only when it has finished, and a job skips every run
+whose result exists. So when a job times out or is preempted, the next pass of the script submits it
+again (or Slurm requeues it on mit_preemptable) and it continues with the missing runs; finished runs
+are never repeated. If a job ends three times without finishing a single new run, the script prints
+`STOP <name>`, stops submitting that one and carries on with the rest; send Sydney the tail of its newest
+file in `output/data-analysis/logs/`.
 
 Start it inside `tmux` (`tmux new -s grass`, detach with Ctrl-b d, come back with `tmux attach -t grass`)
-so it survives a dropped connection. Every 15 minutes it looks at what exists, submits what is missing
-within the job limits (estimate traces first, then the replays at N = 4, 16, 1 and 2, 8), commits and
-pushes finished result files and `docs/status/<name>.md`, and prints what is left. It stops with
-`ALL DONE` or with a `STOP` line that names what a person has to look at. Without `--loop` it does one
-pass; running it again is always safe. It submits only through `slurm/submit.sh`, uses only the
-profiling split, and never cancels or deletes anything. If the engine build is missing it submits the
-build job first. The sections below say what it runs and why, and give the same commands by hand.
+so it survives a dropped connection. Every 15 minutes it looks at what exists, submits what is missing,
+commits and pushes finished result files and `docs/status/<name>.md`, and prints what is left. It ends
+with `ALL DONE`, or when a person has to look at something. Without `--loop` it does one pass; running it
+again is always safe. It submits only through `slurm/submit.sh` and never cancels or deletes anything.
+`GRASS_ONLY=adaptive` or `GRASS_ONLY=groups` in front of the command runs only one of the two parts.
 
 ### Third round (from Mon Nov 30): the same batch on 1, 2 and 4 GPUs
 
