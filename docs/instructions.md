@@ -343,6 +343,22 @@ and running it again is always safe. It submits only through `slurm/submit.sh` a
 deletes anything. The engine for the adaptive runs is a separate checkout of the engine fork at a fixed
 commit, which the script makes in your scratch directory; your engine build is only read.
 
+**Sydney's account helps with batch 9.** Sydney's account works through Rebecca's batch 9 from the end of
+her list backwards (1/2, 4, 8, 32, then 16 GPUs) and takes only the jobs Rebecca has not submitted yet. Before
+it submits a job, it records a claim in `docs/status/sydney.md` and pushes it. Its jobs have a low
+priority, so they start after the jobs already queued on Sydney's account. Your loop reads the other
+accounts' status files at the start of every pass and skips any job they have claimed or submitted
+(it prints `skipping <job>: sydney's account has it`), so no job runs twice. **Rebecca: restart your loop
+once** (Ctrl-c in tmux, then the same command as above) so that it picks up this check.
+
+Sydney's account runs it in its own clone, so that it never touches the files of her other jobs:
+
+```bash
+cd ~ && { [ -d grass-help9 ] || git clone -q ~/grass grass-help9; } && cd grass-help9 && git remote set-url origin "$(git -C ~/grass remote get-url origin)" && git fetch -q origin main && git checkout -q -B main FETCH_HEAD && tmux new -d -s help9 'bash output/data-analysis/slurm/teammate.sh sydney help --loop 2>&1 | tee -a ~/help9.log'
+```
+
+It commits only `docs/status/sydney.md` and the files of batch 9.
+
 ### Third round (from Mon Nov 30): the same batch on 1, 2 and 4 GPUs
 
 **Why.** The project now compares a rollout batch split over 1, 2 and 4 GPUs (plan, decision 8). In
