@@ -11,3 +11,8 @@
 - submitted: replay-b9-n8-k6=31326718
 - finished runs (have/want):  b9/N1,2=0/9 b9/N4=16/16 adaptive:b9/N4,2,1=0/26 b9/N8=0/32 adaptive:b9/N8=0/32 adaptive:b9/N32=0/128 b9/N16=0/64 adaptive:b9/N16=0/64
 - claimed: replay-b9-n16-k6 (2026-12-02 08:12 EST)
+
+### 2026-12-02 08:12 EST (teammate.sh)
+
+- submitted: replay-b9-n16-k6=31329206
+- finished runs (have/want):  b9/N1,2=0/9 b9/N4=16/16 adaptive:b9/N4,2,1=0/26 b9/N8=0/32 adaptive:b9/N8=0/32 adaptive:b9/N32=0/128 b9/N16=0/64 adaptive:b9/N16=0/64
