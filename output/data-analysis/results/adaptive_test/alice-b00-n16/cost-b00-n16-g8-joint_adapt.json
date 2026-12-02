@@ -1,0 +1,42 @@
+{
+ "model": {
+  "forwards": 0.006046205837596099,
+  "q": 2.1017810281367318e-05,
+  "kv": 1.516101432111826e-07,
+  "qkv": 1.3253332438816446e-08
+ },
+ "plain_measured": true,
+ "coef": {
+  "forwards": 0.006046205837596099,
+  "n_draft": 2.1017810281367318e-05,
+  "kv_draft": 1.6486347564999904e-07,
+  "n_verify": 0.00014712467196957124,
+  "kv_verify": 2.4438347028289774e-07
+ },
+ "plain": {
+  "n_normal": 2.1017810281367318e-05,
+  "kv_normal": 1.6486347564999904e-07
+ },
+ "check": {
+  "windows": 2890,
+  "windows_left_out": 0,
+  "seconds": 1540.34764121,
+  "predicted_over_measured": 0.9998436725299222,
+  "median_abs_window_error": 0.005706805482536881,
+  "direct_steps": 425164,
+  "direct_steps_timed": 425164,
+  "direct_us_per_kv_token": 0.16486347564999904,
+  "direct_us_per_kv_token_ols": 0.16486347565000015,
+  "direct_us_per_kv_token_ols_se": 0.0006425590717108129,
+  "active_mean_range": [
+   1.0,
+   16.0
+  ]
+ },
+ "own_runs_only": true,
+ "source": "fit_live_cost.py on replay-b00-forced-k08-n16joint_adapt-g0-a2-8p-x.csv, replay-b00-forced-k08-n16joint_adapt-g1-a2-8p-x.csv, replay-b00-forced-k08-n16joint_adapt-g2-a2-8p-x.csv, replay-b00-forced-k08-n16joint_adapt-g3-a2-8p-x.csv, replay-b00-forced-k08-n16joint_adapt-g4-a2-8p-x.csv, replay-b00-forced-k08-n16joint_adapt-g5-a2-8p-x.csv, replay-b00-forced-k08-n16joint_adapt-g6-a2-8p-x.csv, replay-b00-forced-k08-n16joint_adapt-g7-a2-8p-x.csv, replay-b00-forced-k08-n16prompt_est-g0-a2-8p-x.csv, replay-b00-forced-k08-n16prompt_est-g1-a2-8p-x.csv, replay-b00-forced-k08-n16prompt_est-g2-a2-8p-x.csv, replay-b00-forced-k08-n16prompt_est-g3-a2-8p-x.csv, replay-b00-forced-k08-n16prompt_est-g4-a2-8p-x.csv, replay-b00-forced-k08-n16prompt_est-g5-a2-8p-x.csv, replay-b00-forced-k08-n16prompt_est-g6-a2-8p-x.csv, replay-b00-forced-k08-n16prompt_est-g7-a2-8p-x.csv, replay-b00-forced-k08-n16rr-g0-a2-8p-warm.csv",
+ "notes": [
+  "fitted on the 17 earlier run(s) of adaptive draft length",
+  "425164 direct-decoding steps in these runs: the cost of a direct step is measured"
+ ]
+}
