@@ -164,7 +164,7 @@ sync_main() {  # bring in main by a merge, which leaves the files alone that run
 
 publish() {  # commit and push result files and the status file
   [ "$dry" = 1 ] && return 0
-  local p; for p in results/lengths-est "$res" "$ares/$who"-b*; do [ -e "$p" ] && git add "$p"; done
+  local p; for p in results/lengths-est results/acceptance-est "$res" "$ares/$who"-b*; do [ -e "$p" ] && git add "$p"; done
   local status="$repo/docs/status/$who.md"; mkdir -p "$(dirname "$status")"
   if ! git diff --cached --quiet || [ -n "${SUBMITTED:-}" ]; then
     { echo; echo "### $(date '+%Y-%m-%d %H:%M %Z') (teammate.sh)"; echo
@@ -205,6 +205,18 @@ once() {
   # step 2: adaptive draft length (on the placements APLACEMENTS) against S3R, one job per batch and
   # GPU-count group; placements other than rr need the estimate table of step 1
   local eng=""
+  # the joint method plans with a per-prompt acceptance table (results/acceptance-est), made from a 1-GPU
+  # draft-6 replay of the whole batch that is not one of the timed runs: the N=1 replay of step 3
+  if [[ " $APLACEMENTS " == *" joint_adapt "* ]]; then
+    for b in $abatches; do
+      local at="results/acceptance-est/profiling-batch$(nn "$b").csv" src="$res/replay-b$(nn "$b")-forced-k06.json"
+      if [ ! -f "$at" ] && [ -f "$src" ] && [ "$dry" != 1 ]; then
+        mkdir -p results/acceptance-est
+        if python3 acceptance_table.py "$src" "$at"; then say "made $at from $src"
+        else say "could not make $at from $src"; rm -f "$at"; PROBLEMS=1; fi
+      fi
+    done
+  fi
   if true; then
     for ns in 16 32 8 4,2,1; do     # 16 and 32 GPUs first: there placement matters most
       for b in $abatches; do
@@ -214,6 +226,9 @@ once() {
         [ "$h" -ge "$w" ] && continue
         left=1
         if [ "$APLACEMENTS" != rr ] && [ ! -f "results/lengths-est/profiling-batch$(nn "$b").csv" ]; then continue; fi
+        if [[ " $APLACEMENTS " == *" joint_adapt "* ]] && [ ! -f "results/acceptance-est/profiling-batch$(nn "$b").csv" ]; then
+          say "waiting $key: no acceptance table for batch $b yet (made from its 1-GPU replay)"; continue
+        fi
         if job_active "$key"; then say "running $key ($h of $w runs written)"; MOVING=1; continue; fi
         [ -n "$eng" ] || eng=$(engine_checkout) || { PROBLEMS=1; break 2; }
         mkdir -p "$(adir "$b" "$ns")"
