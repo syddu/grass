@@ -24,3 +24,13 @@
 == 16778 direct-decoding steps in these runs: the cost of a direct step is measured
 == replay-b00-forced-k08-n8rr-g1-a2-8p-x: 32 requests, prompt tokens 78 to 327, requested output tokens 1842 to 8192 (sum 205691), ignore_eos=True
 == engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8551, 'ignore_eos': True, 'spec_stride': 8}
+== adaptive draft length: rounds per draft length (index 0 = direct steps) [35151, 0, 0, 1271, 7467, 10871, 6235, 3097, 3088]; direct steps taken to measure their cost 0
+== replay-b00-forced-k08-n8rr-g1-a2-8p-x: RUN OK  121.8 s in the engine loop, 11800 iterations, 205823 output tokens, acceptance 0.807, most requests offloaded at once 0
+== batch 0, 8 GPU(s), share 2, order: grass s3r
+== step costs from 2 run(s), 380 windows, 241 s: forward pass 6.279 ms; per query token 0.0179 ms; per KV token read 0.1442 us + 0.0113 us per query token; direct step 0.0179 ms + 0.1555 us/KV token; predicted/measured 1.000
+== fitted on the 2 earlier run(s) of adaptive draft length
+== 1 of 381 windows left out as disturbed (more than 8% off the fit)
+== 50472 direct-decoding steps in these runs: the cost of a direct step is measured
+== replay-b00-forced-k08-n8rr-g2-a2-8p-x: 32 requests, prompt tokens 78 to 327, requested output tokens 2127 to 8192 (sum 201397), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8551, 'ignore_eos': True, 'spec_stride': 8}
+[2026-12-01T19:54:40.395] error: *** JOB 31244494 ON node1633 CANCELLED AT 2026-12-01T19:54:40 DUE TO PREEMPTION ***
