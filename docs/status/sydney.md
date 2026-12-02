@@ -75,3 +75,7 @@
 ### 2026-12-02 16:22 EST (teammate.sh)
 
 - finished runs (have/want):  b4/N32=25/64 b5/N32=50/64 b6/N32=15/64 b7/N32=0/64 b8/N32=0/64 b9/N32=0/64
+
+### 2026-12-02 16:37 EST (teammate.sh)
+
+- finished runs (have/want):  b4/N32=25/64 b5/N32=57/64 b6/N32=21/64 b7/N32=0/64 b8/N32=0/64 b9/N32=0/64
