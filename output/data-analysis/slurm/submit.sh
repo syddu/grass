@@ -19,5 +19,8 @@ if [ "$n" -ge "$limit" ]; then
 fi
 # GRASS_GRES overrides the GPU request of the sbatch file, for example GRASS_GRES=h200:1.
 [ -n "${GRASS_GRES:-}" ] && extra+=(-G "$GRASS_GRES")
+# GRASS_TIME and GRASS_JOBNAME override the time limit and the job name of the sbatch file.
+[ -n "${GRASS_TIME:-}" ] && extra+=(-t "$GRASS_TIME")
+[ -n "${GRASS_JOBNAME:-}" ] && extra+=(-J "$GRASS_JOBNAME")
 mkdir -p logs
 sbatch -p "$part" "${extra[@]}" -o "logs/%x-%j.out" "$job" "$@"
