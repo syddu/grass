@@ -11,8 +11,8 @@
 #            and joint, against S3R on 1 to 32 GPUs, and group-aware scheduling at draft
 #            length 6 on 1 to 16 GPUs (the third and fourth round of docs/instructions.md).
 #
-#   cd ~/grass && git pull && bash output/data-analysis/slurm/teammate.sh alice poster --loop
-#   cd ~/grass && git pull && bash output/data-analysis/slurm/teammate.sh alice full --loop     # from Dec 3
+#   cd ~/grass && git pull --no-rebase origin main && bash output/data-analysis/slurm/teammate.sh alice poster --loop
+#   cd ~/grass && git pull --no-rebase origin main && bash output/data-analysis/slurm/teammate.sh alice full --loop     # from Dec 3
 #
 # Results: results/adaptive_test/<name>-b<batch>-n<GPUs>/ and results/engine_timing/l40s-mg/.
 #
@@ -154,6 +154,14 @@ engine_checkout() {   # the engine fork at ADAPT_SHA, apart from the shared buil
   echo "$eng"
 }
 
+sync_main() {  # bring in main by a merge, which leaves the files alone that running jobs are writing
+  # ("git pull --rebase" refuses as soon as a committed file has changed, and the GPU monitor file
+  # gpu-<job id>.csv of a running job changes every 5 seconds: results were not pushed and the loop stopped)
+  git pull -q --no-rebase --no-edit origin main 2>/dev/null && return 0
+  git merge --abort 2>/dev/null || true
+  git pull -q --no-rebase --no-edit --autostash origin main
+}
+
 publish() {  # commit and push result files and the status file
   [ "$dry" = 1 ] && return 0
   local p; for p in results/lengths-est "$res" "$ares/$who"-b*; do [ -e "$p" ] && git add "$p"; done
@@ -164,8 +172,9 @@ publish() {  # commit and push result files and the status file
       echo "- finished runs (have/want): $SUMMARY"; } >> "$status"
     git add "$status"
     git commit -q -m "Teammate $mode run: profiling batches ${abatches} ${batches} ($who)" || true
-    if git pull -q --rebase origin main && git push -q origin HEAD:main; then say "pushed results to main"
-    else say "could not push (is your GitHub login set up on Engaging?). The commit is local; tell Sydney."; PROBLEMS=1; fi
+    # A failed push is tried again on the next pass (every 15 minutes with --loop); the jobs go on meanwhile.
+    if sync_main && git push -q origin HEAD:main; then say "pushed results to main"
+    else say "could not push this time (the commit is local; the next pass tries again). If this repeats, tell Sydney."; fi
   fi
 }
 
@@ -241,7 +250,7 @@ once() {
   return 1
 }
 
-if [ "$dry" != 1 ]; then git -C "$repo" pull -q --rebase origin main || say "git pull failed; continuing with the local copy"; fi
+if [ "$dry" != 1 ]; then (cd "$repo" && sync_main) || say "git pull failed; continuing with the local copy"; fi
 if [ "$loop" = 1 ]; then
   until once; do [ "$PROBLEMS" = 1 ] && exit 1; sleep 900; done
 else
