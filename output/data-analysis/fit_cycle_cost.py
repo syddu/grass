@@ -62,8 +62,21 @@ def main():
         c = fit(pd.concat([train, grid[grid.k != k]]))
         t = grid[grid.k == k]
         out.append(f"  draft length {k:2d}: {(t[FEATURES].to_numpy(float) @ c).sum() / t.seconds.sum():.3f}")
+    # plain decoding (no draft): seconds of a step beyond the fixed cost, per request and per KV token read,
+    # from the grid runs in plain mode, with the fixed cost per forward pass held at the value above
+    full = pd.concat([pd.read_csv(f).assign(n=int(re.search(r"b(\d+)-full", f)[1]))
+                      for f in sorted(glob.glob(str(D / "results/engine_timing/l40s-dl[ab]/grid-b*-full.csv")))])
+    x = full[["n_normal", "kv_normal"]].to_numpy(float)
+    sx = x.std(0)
+    plain = nnls(x / sx, (full.seconds - coef[0] * full.forwards).to_numpy())[0] / sx
+    full = full.assign(p=coef[0] * full.forwards + x @ plain)
+    r = full.groupby("n")[["p", "seconds"]].sum()
+    out += ["", f"Plain decoding step: {plain[0]:.4g} s per request + {plain[1]:.4g} s per KV token read; "
+            "predicted / measured seconds by number of requests: "
+            + ", ".join(f"{n}: {v:.3f}" for n, v in (r.p / r.seconds).items())]
     (D / "results/cycle_cost_l40s.txt").write_text("\n".join(out) + "\n")
-    json.dump({"coef": dict(zip(FEATURES, map(float, coef))), "source": "fit_cycle_cost.py: l40s-mg replays b0-3 "
+    json.dump({"coef": dict(zip(FEATURES, map(float, coef))),
+               "plain": {"n_normal": float(plain[0]), "kv_normal": float(plain[1])}, "source": "fit_cycle_cost.py: l40s-mg replays b0-3 "
                "(draft 6 and schedule 12:4, windows without offloading, every fourth) and the l40s-dla/dlb grid"},
               open(D / "results/cycle_cost_l40s.json", "w"), indent=1)
     print("\n".join(out))

@@ -28,6 +28,9 @@ Draft policies (the draft length of an answer is chosen at the start of each cyc
   fixed      6 always: S3R.
   schedule   4 while 5 to 12 answers run on the GPU, otherwise 6: the earlier shortcut, as a check
              against its measured result.
+  adaptive_oneway  as adaptive_run, but an answer that chose plain decoding (draft length 0) never drafts again.
+  adaptive_run  as "adaptive" below, but an answer starts from the acceptance of all rounds finished so far
+             on its GPU in the same rollout instead of the profiling average, and drafts 6 while there are none.
   adaptive   argmin over k of [share * fixed * (k + 2) + work(k, context)] / expected tokens(k, a),
              the expected GPU time per generated token. share = 1 / (answers running on the GPU): the
              fixed cost of an iteration is split evenly, no knowledge of who finishes last.
@@ -43,6 +46,9 @@ Draft policies (the draft length of an answer is chosen at the start of each cyc
              iterations) and 1 / running for the others. An answer wrongly thought to finish early is
              treated as under "adaptive", so a wrong length estimate cannot slow it down.
   critical_true  the same with the true remaining tokens.
+  goodput    one draft length for all answers of a GPU, chosen again every EPOCH iterations as the k
+             with the most expected tokens per second, sum_i tokens_i(k) / (fixed * (k + 2) +
+             sum_i work_i(k)): the per-batch rule of TurboSpec with our cost model, for comparison.
 
 Placements: rr (S3R), prompt_est (group-aware scheduling at the GPU level: longest first on a
 per-prompt length estimate), steps (the joint planner's placement, `grass/joint.py`).
@@ -59,12 +65,14 @@ sys.path.insert(0, str(D)); sys.path.insert(0, str(D.parent / "code"))
 import joint_sim as J  # noqa: E402
 from grass.joint import Planner  # noqa: E402
 
-COST = json.load(open(D / "results/cycle_cost_l40s.json"))["coef"]
+_FIT = json.load(open(D / "results/cycle_cost_l40s.json"))
+COST, PLAIN = _FIT["coef"], _FIT["plain"]
 FIXED = COST["forwards"]
 CAP = 8192
 EPOCH = 128          # iterations between two plans of the joint policy
-HALF_LIFE = 64       # cycles
-PRIOR_TOKENS = 30    # weight of the profiling average in the controller's estimate
+HALF_LIFE = 32       # cycles; chosen on the profiling batches (Sydney, 2026-12-01): one-step-ahead prediction of the next cycle is best at 16 to 32, the simulated gain is flat from 16 to 128
+PLAIN_FORMULA = True  # the controller expects 1 + a + ... + a^k tokens per cycle (Sydney, 2026-12-01); False: exponents by position
+PRIOR_TOKENS = 32    # weight of the starting value in the estimate, in guesses (Sydney, 2026-12-01; next-round prediction on the profiling records is best near 30, flat from 10 to 100)
 BLOCK = 64           # cycles per block of the measured acceptance
 KMAX = 10
 CRITICAL = 0.9       # "critical": predicted remaining iterations at least this share of the GPU's largest
@@ -74,14 +82,24 @@ ARMS = {  # name: (placement, draft policy, candidate draft lengths)
     "adaptive draft length, each answer for itself":        ("rr", "selfish", (2, 3, 4, 5, 6)),
     "adaptive draft length alone, k <= 6":                  ("rr", "adaptive", (2, 3, 4, 5, 6)),
     "adaptive draft length alone, k <= 8":                  ("rr", "adaptive", (2, 3, 4, 5, 6, 7, 8)),
+    "adaptive alone, k <= 8, start from the run's average":  ("rr", "adaptive_run", (2, 3, 4, 5, 6, 7, 8)),
+    "adaptive alone, 1 to 8":                               ("rr", "adaptive_run", (1, 2, 3, 4, 5, 6, 7, 8)),
+    "adaptive alone, plain decoding or 2 to 8":             ("rr", "adaptive_run", (0, 2, 3, 4, 5, 6, 7, 8)),
+    "adaptive alone, plain decoding or 2 to 8, no way back": ("rr", "adaptive_oneway", (0, 2, 3, 4, 5, 6, 7, 8)),
+    "plain decoding always":                                ("rr", "plain", (0,)),
     "group-aware scheduling alone (draft 6)":               ("prompt_est", "fixed", (6,)),
     "both independently, k <= 6":                           ("prompt_est", "adaptive", (2, 3, 4, 5, 6)),
     "both independently, k <= 8":                           ("prompt_est", "adaptive", (2, 3, 4, 5, 6, 7, 8)),
+    "both independently, k <= 8, start from the run's average": ("prompt_est", "adaptive_run", (2, 3, 4, 5, 6, 7, 8)),
+    "both independently, plain decoding or 2 to 8":         ("prompt_est", "adaptive_run", (0, 2, 3, 4, 5, 6, 7, 8)),
+    "adaptive alone, plain or 2 to 8, plain costed as a verification": ("rr", "adaptive_bound", (0, 2, 3, 4, 5, 6, 7, 8)),
+    "both independently, plain decoding or 2 to 8, no way back": ("prompt_est", "adaptive_oneway", (0, 2, 3, 4, 5, 6, 7, 8)),
     "joint draft on S3R placement, k <= 8":                 ("rr", "joint", (2, 3, 4, 5, 6, 7, 8)),
     "GRASS (joint), k <= 6":                                ("prompt_est", "joint", (2, 3, 4, 5, 6)),
     "GRASS (joint), k <= 8":                                ("prompt_est", "joint", (2, 3, 4, 5, 6, 7, 8)),
     "GRASS (joint), steps placement, k <= 8":               ("steps", "joint", (2, 3, 4, 5, 6, 7, 8)),
     "GRASS with true remaining lengths (ceiling), k <= 8":  ("prompt_est", "joint_true", (2, 3, 4, 5, 6, 7, 8)),
+    "one draft length per GPU (as TurboSpec), k <= 6":      ("rr", "goodput", (2, 3, 4, 5, 6)),
     "critical-path draft on S3R placement, k <= 6":         ("rr", "critical", (2, 3, 4, 5, 6)),
     "GRASS (critical path), k <= 6":                        ("prompt_est", "critical", (2, 3, 4, 5, 6)),
     "GRASS (critical path), k <= 8":                        ("prompt_est", "critical", (2, 3, 4, 5, 6, 7, 8)),
@@ -90,9 +108,19 @@ ARMS = {  # name: (placement, draft policy, candidate draft lengths)
 
 
 def work(k, ctx):
-    """Seconds of GPU work of one cycle: k draft steps and one verification."""
+    """Seconds of GPU work of one cycle: k draft steps and one verification. k = 0 is one step of plain
+    decoding (no draft, one token, full attention)."""
     sparse = np.maximum(192.0, 0.05 * ctx)
-    return k * (COST["n_draft"] + COST["kv_draft"] * sparse) + COST["n_verify"] + COST["kv_verify"] * ctx
+    spec = k * (COST["n_draft"] + COST["kv_draft"] * sparse) + COST["n_verify"] + COST["kv_verify"] * ctx
+    return np.where(np.asarray(k) == 0, PLAIN["n_normal"] + PLAIN["kv_normal"] * ctx, spec)
+
+
+def passes(k, alone):
+    """Forward passes that one cycle keeps the GPU busy for: k draft steps, the verification and the
+    waiting step. An answer alone on its GPU waits without a forward pass (measured: grid runs with one
+    request), and a plain step (k = 0) is one pass."""
+    k = np.asarray(k)
+    return np.where(k == 0, 1, k + 2 - np.asarray(alone))
 
 
 def expected_tokens(k, a, cum):
@@ -165,7 +193,13 @@ def simulate(parts, policy, ks, prompt, length, acc, start, uniforms, cum, a0, e
     ks = np.asarray(ks)
     gen = np.zeros(n, dtype=int); it = np.zeros(n, dtype=int); wsum = np.zeros(n)
     acc_s = np.zeros(n); rej_s = np.zeros(n)
+    g_acc = np.zeros(len(parts)); g_rej = np.zeros(len(parts))   # per GPU, all rounds of this rollout so far
+    idle = np.zeros(len(parts))
+    locked = np.zeros(n, dtype=bool)
     decay = 0.5 ** (1.0 / HALF_LIFE)
+    truth_cum = cum                     # the simulated acceptance keeps the measured pattern by position
+    if PLAIN_FORMULA:
+        cum = np.arange(1.0, KMAX + 1)  # what the controllers assume
     k_plan = np.full(n, 6)
     crit = np.zeros(n, dtype=bool)
     used = np.zeros(KMAX + 1)
@@ -185,6 +219,14 @@ def simulate(parts, policy, ks, prompt, length, acc, start, uniforms, cum, a0, e
                 else:
                     rem = np.where(gen[i] < est[i], est[i] - gen[i], CAP - gen[i]).clip(min=1).astype(float)
                 k_plan[i] = joint_plan(rem, a_hat[i], prompt[i] + gen[i], ks, cum)
+        if policy == "goodput":
+            for s, idx in enumerate(parts):
+                i = idx[alive[idx]]
+                if len(i) == 0:
+                    continue
+                ctx_i = (prompt[i] + gen[i]).astype(float)
+                rate = [expected_tokens(kk, a_hat[i], cum).sum() / (FIXED * (kk + 2) + work(kk, ctx_i).sum()) for kk in ks]
+                k_plan[i] = ks[int(np.argmax(rate))]
         if policy in ("critical", "critical_true"):
             for s, idx in enumerate(parts):
                 i = idx[alive[idx]]
@@ -204,8 +246,28 @@ def simulate(parts, policy, ks, prompt, length, acc, start, uniforms, cum, a0, e
             ctx = (prompt[m] + gen[m]).astype(float)
             if policy == "fixed":
                 k = np.full(len(m), 6)
+            elif policy == "plain":
+                k = np.zeros(len(m), dtype=int)
             elif policy == "schedule":
                 k = np.where((running[gpu[m]] >= 5) & (running[gpu[m]] <= 12), 4, 6)
+            elif policy in ("adaptive_run", "adaptive_oneway", "adaptive_bound"):
+                # no number from other batches: an answer starts from the acceptance of all rounds finished so
+                # far on its GPU in this rollout; while there are none, draft 6 as S3R does
+                seen = g_acc[gpu[m]] + g_rej[gpu[m]]
+                a_run = g_acc[gpu[m]] / np.maximum(seen, 1e-9)
+                a_m = (acc_s[m] + PRIOR_TOKENS * a_run) / (acc_s[m] + rej_s[m] + PRIOR_TOKENS)
+                share = 1.0 / np.maximum(running[gpu[m]], 1)
+                alone = running[gpu[m]] <= 1
+                # adaptive_bound: no direct step has been timed yet, so the controller costs one as a
+                # verification (an upper bound); the simulated truth keeps the measured cost
+                bound = COST["n_verify"] + COST["kv_verify"] * ctx
+                cost = np.stack([(share * FIXED * passes(kk, alone)
+                                  + (bound if policy == "adaptive_bound" and kk == 0 else work(kk, ctx)))
+                                 / expected_tokens(kk, a_m, cum) for kk in ks], 1)
+                k = np.where(seen > 0, ks[cost.argmin(1)], 6)
+                if policy == "adaptive_oneway":      # an answer that went to plain decoding stays there
+                    k = np.where(locked[m], 0, k)
+                    locked[m] |= k == 0
             elif policy in ("adaptive", "selfish", "critical", "critical_true"):
                 share = 1.0 if policy == "selfish" else 1.0 / np.maximum(running[gpu[m]], 1)
                 if policy.startswith("critical"):
@@ -221,17 +283,21 @@ def simulate(parts, policy, ks, prompt, length, acc, start, uniforms, cum, a0, e
             blk = (start[m] <= gen[m][:, None]).sum(1) - 1
             a_true = acc[m, blk]
             j = np.arange(1, KMAX + 1)
-            p = a_true[:, None] ** (cum[None, :] - np.r_[0.0, cum[:-1]][None, :])   # conditional per position
+            p = a_true[:, None] ** (truth_cum[None, :] - np.r_[0.0, truth_cum[:-1]][None, :])   # conditional per position
             u = uniforms[m[:, None], gen[m][:, None] + j[None, :]]
             ok = (u < p) & (j[None, :] <= k[:, None])
             accepted = np.cumprod(ok, 1).sum(1)
             gen[m] = np.minimum(gen[m] + accepted + 1, length[m])
-            it[m] += k + 2
+            it[m] += np.where(k == 0, 1, k + 2)
             wsum[m] += work(k, ctx)
-            acc_s[m] = decay * acc_s[m] + accepted
-            rej_s[m] = decay * rej_s[m] + (accepted < k)
+            np.add.at(idle, gpu[m], (k > 0) & (running[gpu[m]] <= 1))   # waiting steps without a forward pass
+            spec = k > 0                                               # a plain step is no evidence on acceptance
+            acc_s[m] = np.where(spec, decay * acc_s[m] + accepted, acc_s[m])
+            rej_s[m] = np.where(spec, decay * rej_s[m] + (accepted < k), rej_s[m])
+            np.add.at(g_acc, gpu[m], accepted)
+            np.add.at(g_rej, gpu[m], accepted < k)
             np.add.at(used, k, 1)
-    seconds = np.array([FIXED * it[idx].max() + wsum[idx].sum() for idx in parts if len(idx)])
+    seconds = np.array([FIXED * (it[idx].max() - idle[s]) + wsum[idx].sum() for s, idx in enumerate(parts) if len(idx)])
     return seconds, used
 
 
