@@ -1,0 +1,23 @@
+name, memory.total [MiB], driver_version
+NVIDIA L40S, 46068 MiB, 595.112.07
+== shared engine build at e90ffc24b992a05e5a7bb8ff6a21b586e368ad2f (not touched); engine under test 3a145d11ae85c2099f7806933756ff57acd6843f
+== import serve.scheduler.spec_scheduler from /orcd/scratch/orcd/014/sydneydu/grass/adaptive-watch/engine/3a145d11ae85c2099f7806933756ff57acd6843f/serve/scheduler/spec_scheduler.py
+== import serve.scheduler.adaptive_draft from /orcd/scratch/orcd/014/sydneydu/grass/adaptive-watch/engine/3a145d11ae85c2099f7806933756ff57acd6843f/serve/scheduler/adaptive_draft.py
+== import serve.run from /orcd/scratch/orcd/014/sydneydu/grass/adaptive-watch/engine/3a145d11ae85c2099f7806933756ff57acd6843f/serve/run.py
+== import serve.request.request from /orcd/scratch/orcd/014/sydneydu/grass/adaptive-watch/engine/3a145d11ae85c2099f7806933756ff57acd6843f/serve/request/request.py
+== batch 0, 8 GPU(s), share 0, order: s3r grass
+/home/sydneydu/orcd/scratch/grass/engine/l40s/conda/lib/python3.12/site-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+/home/sydneydu/orcd/scratch/grass/engine/l40s/conda/lib/python3.12/site-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+== replay-b00-forced-k06-n8rr-g0: 32 requests, prompt tokens 78 to 327, requested output tokens 2178 to 8192 (sum 194315), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8551, 'ignore_eos': True, 'spec_stride': 6}
+2026-12-01 19:39:02 - [INFO] - (serve.run) - Tensor parallelism with 1 ranks.
+2026-12-01 19:39:02 - [INFO] - (serve.run) - [debug]: enabled=False, torch_profiler=False
+2026-12-01 19:39:02 - [INFO] - (serve.run) - [Model]: ModelArgs(max_position_embeddings=40960, scaling_factor=1.0, low_freq_factor=None, high_freq_factor=None, vocab_size=151936, num_hidden_layers=28, num_attention_heads=16, num_key_value_heads=8, hidden_size=2048, intermediate_size=6144, head_dim=128, rope_theta=1000000, rms_norm_eps=1e-06, attention_bias=False, tie_word_embeddings=True, eos_token_id=151645, original_max_position_embeddings=None, model_name='Qwen/Qwen3-1.7B')
+2026-12-01 19:39:02 - [INFO] - (serve.run) - [Specgen]: clip_length=8551, max_position_embeddings=40960
+2026-12-01 19:39:02 - [INFO] - (root) - [Specgen Config] clip_length=8551, max_position_embeddings=40960
+2026-12-01 19:39:02 - [INFO] - (root) - [Specgen Config] All requests bounded: max_total_length (input+output) <= 8551
+2026-12-01 19:39:02 - [INFO] - (root) - GPU Size: 35.52 GB, Model Size: 3.17 GB, Available KV Memory: 32.35 GB, tokens per rank: 295K
+2026-12-01 19:39:03 - [INFO] - (serve.run) - eos_token_id: []
+2026-12-01 19:39:03 - [INFO] - (serve.utils) - model loading start
