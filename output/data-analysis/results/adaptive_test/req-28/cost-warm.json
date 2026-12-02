@@ -1,0 +1,43 @@
+{
+ "model": {
+  "forwards": 0.006225984037025463,
+  "q": 1.4819883804568325e-05,
+  "kv": 1.774093083489224e-07,
+  "qkv": 4.619720918111967e-09
+ },
+ "plain_measured": false,
+ "coef": {
+  "forwards": 0.006225984037025463,
+  "n_draft": 1.4819883804568325e-05,
+  "kv_draft": 1.8202902926703436e-07,
+  "n_verify": 0.00010373918663197827,
+  "kv_verify": 2.0974735477570615e-07
+ },
+ "plain": {
+  "n_normal": 1.4819883804568325e-05,
+  "kv_normal": 1.8202902926703436e-07
+ },
+ "check": {
+  "windows": 188,
+  "windows_left_out": 1,
+  "seconds": 116.72317760000001,
+  "predicted_over_measured": 1.000033089475831,
+  "median_abs_window_error": 0.002294495191119239,
+  "direct_steps": 0,
+  "direct_steps_timed": 0,
+  "direct_us_per_kv_token": 0.18202902926703435,
+  "direct_us_per_kv_token_ols": 0.18202902926703055,
+  "direct_us_per_kv_token_ols_se": 0.00661431010628701,
+  "active_mean_range": [
+   1.0,
+   32.0
+  ]
+ },
+ "own_runs_only": false,
+ "source": "fit_live_cost.py on replay-b03-forced-k06-n8rr-g0.csv",
+ "notes": [
+  "no run of adaptive draft length yet: fitted on the 1 S3R run(s)",
+  "1 of 189 windows left out as disturbed (more than 8% off the fit)",
+  "0 direct-decoding steps in these runs: the cost of a direct step is an estimate from the other steps"
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "model": {
+  "forwards": 0.006118103877206341,
+  "q": 7.405320160566008e-06,
+  "kv": 1.45384374218657e-07,
+  "qkv": 1.9183010318323065e-08
+ },
+ "plain_measured": true,
+ "coef": {
+  "forwards": 0.006118103877206341,
+  "n_draft": 7.405320160566008e-06,
+  "kv_draft": 1.6456738453698007e-07,
+  "n_verify": 5.183724112396206e-05,
+  "kv_verify": 2.7966544644691847e-07
+ },
+ "plain": {
+  "n_normal": 7.405320160566008e-06,
+  "kv_normal": 1.6456738453698007e-07
+ },
+ "check": {
+  "windows": 2144,
+  "windows_left_out": 3,
+  "seconds": 1163.52366815,
+  "predicted_over_measured": 0.9997763706385177,
+  "median_abs_window_error": 0.006371590241574521,
+  "direct_steps": 541652,
+  "direct_steps_timed": 541652,
+  "direct_us_per_kv_token": 0.16456738453698005,
+  "direct_us_per_kv_token_ols": 0.16456738453699157,
+  "direct_us_per_kv_token_ols_se": 0.00032066853200570715,
+  "active_mean_range": [
+   1.0,
+   8.0
+  ]
+ },
+ "own_runs_only": true,
+ "source": "fit_live_cost.py on replay-b03-forced-k08-n32joint_adapt-g0-a2-8p-x.csv, replay-b03-forced-k08-n32joint_adapt-g1-a2-8p-x.csv, replay-b03-forced-k08-n32joint_adapt-g2-a2-8p-x.csv, replay-b03-forced-k08-n32joint_adapt-g3-a2-8p-x.csv, replay-b03-forced-k08-n32joint_adapt-g4-a2-8p-x.csv, replay-b03-forced-k08-n32joint_adapt-g5-a2-8p-x.csv, replay-b03-forced-k08-n32joint_adapt-g6-a2-8p-x.csv, replay-b03-forced-k08-n32prompt_est-g0-a2-8p-x.csv, replay-b03-forced-k08-n32prompt_est-g1-a2-8p-x.csv, replay-b03-forced-k08-n32prompt_est-g2-a2-8p-x.csv, replay-b03-forced-k08-n32prompt_est-g3-a2-8p-x.csv, replay-b03-forced-k08-n32prompt_est-g4-a2-8p-x.csv, replay-b03-forced-k08-n32prompt_est-g5-a2-8p-x.csv, replay-b03-forced-k08-n32prompt_est-g6-a2-8p-x.csv, replay-b03-forced-k08-n32rr-g0-a2-8p-warm.csv",
+ "notes": [
+  "fitted on the 15 earlier run(s) of adaptive draft length",
+  "3 of 2147 windows left out as disturbed (more than 8% off the fit)",
+  "541652 direct-decoding steps in these runs: the cost of a direct step is measured"
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "model": {
+  "forwards": 0.006124413030780233,
+  "q": 5.384389175411231e-06,
+  "kv": 1.4143393185695984e-07,
+  "qkv": 2.224759569475094e-08
+ },
+ "plain_measured": true,
+ "coef": {
+  "forwards": 0.006124413030780233,
+  "n_draft": 5.384389175411231e-06,
+  "kv_draft": 1.6368152755171078e-07,
+  "n_verify": 3.7690724227878616e-05,
+  "kv_verify": 2.971671017202164e-07
+ },
+ "plain": {
+  "n_normal": 5.384389175411231e-06,
+  "kv_normal": 1.6368152755171078e-07
+ },
+ "check": {
+  "windows": 2579,
+  "windows_left_out": 1,
+  "seconds": 1377.5602616,
+  "predicted_over_measured": 0.9996790001415203,
+  "median_abs_window_error": 0.006219814970585658,
+  "direct_steps": 632661,
+  "direct_steps_timed": 632661,
+  "direct_us_per_kv_token": 0.16368152755171078,
+  "direct_us_per_kv_token_ols": 0.1636151133641988,
+  "direct_us_per_kv_token_ols_se": 0.00028778938510088374,
+  "active_mean_range": [
+   1.0,
+   8.0
+  ]
+ },
+ "own_runs_only": true,
+ "source": "fit_live_cost.py on replay-b00-forced-k08-n32rr-g0-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g1-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g10-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g11-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g12-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g13-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g14-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g15-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g16-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g17-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g2-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g3-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g4-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g5-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g6-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g7-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g8-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g9-a2-8p-x.csv",
+ "notes": [
+  "fitted on the 18 earlier run(s) of adaptive draft length",
+  "1 of 2580 windows left out as disturbed (more than 8% off the fit)",
+  "632661 direct-decoding steps in these runs: the cost of a direct step is measured"
+ ]
+}
