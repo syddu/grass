@@ -2,13 +2,13 @@
 # One command for Alice and Rebecca, in two separate parts. Each runs only its own part and then stops.
 #
 #   poster   tonight (Dec 1-2), for the poster: one batch each (Alice 0, Rebecca 1) on 1, 2, 4, 8, 16 and
-#            32 GPUs. Per share: S3R (the reference) and adaptive draft length (proposal section 2.2, with
-#            direct decoding) on the group-aware split, i.e. "both independently"; the joint method (GRASS)
-#            is added here once it is written. Sydney's account has S3R, adaptive draft length alone and
+#            32 GPUs (16 and 32 first). Per share, on one GPU: S3R (the reference), adaptive draft length
+#            (proposal section 2.2, with direct decoding) on the group-aware split ("both independently"),
+#            and the joint method (GRASS). Sydney's account has S3R, adaptive draft length alone and
 #            group-aware scheduling alone for these batches, so batches 0 and 1 get every method.
 #   full     after the poster deadline, before the report (Dec 3-13): your own batches (Alice 4 5 6,
-#            Rebecca 7 8 9) with every method: adaptive draft length alone and with group-aware scheduling
-#            (and joint once written) against S3R on 1 to 32 GPUs, and group-aware scheduling at draft
+#            Rebecca 7 8 9) with every method: adaptive draft length alone, with group-aware scheduling
+#            and joint, against S3R on 1 to 32 GPUs, and group-aware scheduling at draft
 #            length 6 on 1 to 16 GPUs (the third and fourth round of docs/instructions.md).
 #
 #   cd ~/grass && git pull && bash output/data-analysis/slurm/teammate.sh alice poster --loop
@@ -41,11 +41,10 @@ case "$who" in
   *) usage ;;
 esac
 # placements of the adaptive runs: rr = adaptive draft length alone; group = with group-aware scheduling
-# (prompt_est at 8+ GPUs, groups_est at 4 or fewer), "both independently". The joint method is added as
-# one more word once it is written.
+# (prompt_est at 8+ GPUs, groups_est at 4 or fewer), "both independently"; joint_adapt = the joint method.
 case "$mode" in
-  poster) abatches="$pbatch"; batches=""; APLACEMENTS="${GRASS_APLACEMENTS:-group}" ;;
-  full)   abatches="$own"; batches="$own"; APLACEMENTS="${GRASS_APLACEMENTS:-rr group}" ;;
+  poster) abatches="$pbatch"; batches=""; APLACEMENTS="${GRASS_APLACEMENTS:-group joint_adapt}" ;;
+  full)   abatches="$own"; batches="$own"; APLACEMENTS="${GRASS_APLACEMENTS:-rr group joint_adapt}" ;;
   *) usage ;;
 esac
 [ -n "${GRASS_BATCHES_OVERRIDE:-}" ] && batches="$GRASS_BATCHES_OVERRIDE" && abatches="$GRASS_BATCHES_OVERRIDE"

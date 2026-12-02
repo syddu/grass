@@ -312,12 +312,15 @@ cd ~/grass && git pull && bash output/data-analysis/slurm/teammate.sh rebecca po
 **If an older loop is running, stop it first**: in its tmux window press Ctrl-c, then start the poster
 command. Jobs it already submitted keep running and their results are kept.
 
-For each share, the poster run times S3R (the reference) and adaptive draft length (proposal section 2.2,
-with direct decoding) on the group-aware split ("both independently"). Sydney's account already has S3R,
-adaptive draft length alone and group-aware scheduling alone for these batches, so batches 0 and 1 get
-every method. That's four jobs each, about 7 GPU-hours. The joint method (GRASS) will be added to the
-poster run as soon as it is written. Then `git pull` and restart the poster command, and the loop submits
-the missing joint runs.
+For each share, on one GPU, the poster run times three things:
+- S3R (the reference);
+- adaptive draft length (proposal section 2.2, with direct decoding) on the group-aware split ("both
+  independently");
+- the joint method (GRASS).
+
+Sydney's account already has S3R, adaptive draft length alone and group-aware scheduling alone for these
+batches, so batches 0 and 1 get every method. That's four jobs each, 16 and 32 GPUs first, about 10 to 11
+GPU-hours each.
 
 **Full run: after the poster deadline (from Thu Dec 3, done by Dec 13).** Your own batches:
 
@@ -327,8 +330,7 @@ cd ~/grass && git pull && bash output/data-analysis/slurm/teammate.sh rebecca fu
 ```
 
 The full run covers every method on your batches:
-- adaptive draft length alone and with group-aware scheduling (and joint, once written) against S3R, on
-  1 to 32 GPUs;
+- adaptive draft length alone, with group-aware scheduling, and joint, against S3R, on 1 to 32 GPUs;
 - group-aware scheduling at draft length 6 on 1 to 16 GPUs (the third and fourth round below; finished
   runs from earlier are kept).
 
