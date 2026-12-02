@@ -1,0 +1,20 @@
+== shared engine build at e90ffc24b992a05e5a7bb8ff6a21b586e368ad2f (not touched); engine under test bb29cefbade1c3e2653b3a36fd12c4acb28b6351
+== import serve.scheduler.spec_scheduler from /orcd/scratch/orcd/014/sydneydu/grass/adaptive-watch/engine/bb29cefbade1c3e2653b3a36fd12c4acb28b6351/serve/scheduler/spec_scheduler.py
+== import serve.scheduler.adaptive_draft from /orcd/scratch/orcd/014/sydneydu/grass/adaptive-watch/engine/bb29cefbade1c3e2653b3a36fd12c4acb28b6351/serve/scheduler/adaptive_draft.py
+== import serve.run from /orcd/scratch/orcd/014/sydneydu/grass/adaptive-watch/engine/bb29cefbade1c3e2653b3a36fd12c4acb28b6351/serve/run.py
+== import serve.request.request from /orcd/scratch/orcd/014/sydneydu/grass/adaptive-watch/engine/bb29cefbade1c3e2653b3a36fd12c4acb28b6351/serve/request/request.py
+== batch 3, 32 GPU(s), share 0, order: s3r  x:prompt_est x:joint_adapt
+== replay-b03-forced-k06-n32rr-g0: 8 requests, prompt tokens 97 to 177, requested output tokens 1968 to 8192 (sum 44700), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8401, 'ignore_eos': True, 'spec_stride': 6}
+== replay-b03-forced-k06-n32rr-g0: RUN OK  83.9 s in the engine loop, 12316 iterations, 44742 output tokens, acceptance 0.825, most requests offloaded at once 0
+== step costs from 1 run(s), 192 windows, 83 s: forward pass 6.027 ms; per query token 0.0391 ms; per KV token read 0.0000 us + 0.0348 us per query token; direct step 0.0391 ms + 0.0348 us/KV token; predicted/measured 1.000
+== no run of adaptive draft length yet: fitted on the 1 S3R run(s)
+== 0 direct-decoding steps in these runs: the cost of a direct step is an estimate from the other steps
+== warm-up (unscored learning run): adaptive on rr, batch 3 N 32 share 0
+== replay-b03-forced-k08-n32rr-g0-a2-8p-warm: 8 requests, prompt tokens 97 to 177, requested output tokens 1968 to 8192 (sum 44700), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8401, 'ignore_eos': True, 'spec_stride': 8}
+== adaptive draft length: rounds per draft length (index 0 = direct steps) [16795, 0, 3, 134, 1309, 1642, 922, 417, 641]; direct steps taken to measure their cost 4000
+== replay-b03-forced-k08-n32rr-g0-a2-8p-warm: RUN OK  75.8 s in the engine loop, 10473 iterations, 44733 output tokens, acceptance 0.833, most requests offloaded at once 0
+== step costs from 1 run(s), 163 windows, 75 s: forward pass 6.118 ms; per query token 0.0143 ms; per KV token read 0.1542 us + 0.0135 us per query token; direct step 0.0143 ms + 0.1678 us/KV token; predicted/measured 1.000
+== fitted on the 1 earlier run(s) of adaptive draft length
+== 16383 direct-decoding steps in these runs: the cost of a direct step is measured
