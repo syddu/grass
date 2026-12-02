@@ -43,3 +43,11 @@
 == 69753 direct-decoding steps in these runs: the cost of a direct step is an estimate from the other steps (two ways of fitting disagree: 0.1628 and 0.1807 +- 0.0139 us per KV token)
 == replay-b03-forced-k08-n16rr-g3-a2-8p-x: 16 requests, prompt tokens 97 to 247, requested output tokens 1518 to 8192 (sum 87179), ignore_eos=True
 == engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8471, 'ignore_eos': True, 'spec_stride': 8}
+== adaptive draft length: rounds per draft length (index 0 = direct steps) [12621, 0, 49, 19, 1100, 3591, 3801, 1872, 2220]; direct steps taken to measure their cost 4000
+== replay-b03-forced-k08-n16rr-g3-a2-8p-x: RUN OK  88.5 s in the engine loop, 11365 iterations, 87247 output tokens, acceptance 0.813, most requests offloaded at once 0
+== replay-b03-forced-k06-n16rr-g3: 16 requests, prompt tokens 97 to 247, requested output tokens 1518 to 8192 (sum 87179), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8471, 'ignore_eos': True, 'spec_stride': 6}
+== replay-b03-forced-k06-n16rr-g3: RUN OK  92.9 s in the engine loop, 12095 iterations, 87224 output tokens, acceptance 0.803, most requests offloaded at once 0
+== batch 3, 16 GPU(s), share 4, order: s3r grass
+== replay-b03-forced-k06-n16rr-g4: 16 requests, prompt tokens 97 to 247, requested output tokens 2523 to 8192 (sum 96622), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8471, 'ignore_eos': True, 'spec_stride': 6}
