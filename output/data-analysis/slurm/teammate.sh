@@ -40,11 +40,11 @@
 set -euo pipefail
 
 who="${1:-}"; mode="${2:-}"; loop=0; [ "${3:-}" = "--loop" ] && loop=1
-usage() { echo "usage: bash slurm/teammate.sh alice|rebecca all|poster|full|rerun [--loop]  or  sydney|alice help [--loop]" >&2; exit 2; }
+usage() { echo "usage: bash slurm/teammate.sh alice|rebecca all|poster|full|rerun [--loop]  or  sydney|alice help [--loop]  or  sydney gs32 [--loop]" >&2; exit 2; }
 case "$who" in
   alice)   own="4 5 6"; pbatch="0"; reruns="5:8 5:32" ;;
   rebecca) own="7 8 9"; pbatch="1"; reruns="" ;;
-  sydney)  own="9"; pbatch=""; [ "$mode" = help ] || usage ;;   # the end of Rebecca's list
+  sydney)  own="9"; pbatch=""; reruns=""; [ "$mode" = help ] || [ "$mode" = gs32 ] || usage ;;   # the end of Rebecca's list
   *) usage ;;
 esac
 # placements of the adaptive runs: rr = adaptive draft length alone; group = with group-aware scheduling
@@ -54,7 +54,8 @@ case "$mode" in
   poster) batches="" ;;
   full)   batches="$own" ;;
   help)   [ "$who" != rebecca ] || usage; own="9"; batches="$own" ;;   # Sydney or Alice takes Rebecca's batch 9
-  rerun)  batches="" ;;          # fresh jobs for runs disturbed by a slow node (list below)
+  rerun)  batches="" ;;
+  gs32)   [ "$who" = sydney ] || usage; own="4 5 6 7 8 9"; batches="" ;;   # S3R + group-aware at 32 GPUs, batches 4-9          # fresh jobs for runs disturbed by a slow node (list below)
   *) usage ;;
 esac
 APLACEMENTS="group joint_adapt"
@@ -148,8 +149,9 @@ have() {   # <batch> <n>
   if [ "$2" = 1 ]; then ls "$res"/replay-b"$b"-forced-k06.json 2>/dev/null | wc -l
   else ls "$res"/replay-b"$b"-forced-k06-n"$2"[a-z]*-g[0-9].json "$res"/replay-b"$b"-forced-k06-n"$2"[a-z]*-g[0-9][0-9].json 2>/dev/null | wc -l; fi
 }
-want() { if [ "$1" = 1 ]; then echo 1; else echo $(( 4 * $1 )); fi; }   # 4 placements x N shares, draft length 6
-placements() { if [ "$1" -ge 8 ]; then echo "rr contig prompt_est groups_est"; else echo "rr contig groups_est groups_bal"; fi; }
+want() { if [ "$1" = 1 ]; then echo 1; else echo $(( $(placements "$1" | wc -w) * $1 )); fi; }   # placements x N shares, draft length 6
+placements() {   # at 32 GPUs only S3R and group-aware scheduling (as Sydney's 32-GPU runs of batches 0-3, minus whole prompts)
+  if [ "$1" -ge 32 ]; then echo "rr prompt_est"; elif [ "$1" -ge 8 ]; then echo "rr contig prompt_est groups_est"; else echo "rr contig groups_est groups_bal"; fi; }
 
 # --- adaptive draft length: finished runs in one job directory ------------------------------------
 adir() { echo "$here/$ares/$who-b$(nn "$1")-n${2//,/-}${RTAG:-}"; }   # RTAG: -r2 for a rerun   # <batch> <ns>
@@ -336,6 +338,9 @@ once() {
   ENG=""; local ob
   if [ "$mode" = all ] || [ "$mode" = poster ]; then   # poster: batch 0 or 1, both independently and joint, 16 and 32 first
     for ns in 16 32 8 4,2,1; do adaptive_jobs "$pbatch" "$ns" "group joint_adapt"; done
+  fi
+  if [ "$mode" = gs32 ]; then           # Sydney's account: group-aware scheduling at 32 GPUs for batches 4-9
+    for ob in $own; do replay_jobs "$ob" "32"; done
   fi
   if [ "$mode" = rerun ]; then          # each listed (batch, GPU count) once more, in a new folder ...-r2
     local r; RTAG=-r2                   # (the first result stays; the analysis compares within a job)
