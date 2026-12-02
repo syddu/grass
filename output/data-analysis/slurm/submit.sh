@@ -22,5 +22,7 @@ fi
 # GRASS_TIME and GRASS_JOBNAME override the time limit and the job name of the sbatch file.
 [ -n "${GRASS_TIME:-}" ] && extra+=(-t "$GRASS_TIME")
 [ -n "${GRASS_JOBNAME:-}" ] && extra+=(-J "$GRASS_JOBNAME")
+# GRASS_NICE lowers the priority, so the job starts after the account's other queued jobs.
+[ -n "${GRASS_NICE:-}" ] && extra+=("--nice=$GRASS_NICE")
 mkdir -p logs
 sbatch -p "$part" "${extra[@]}" -o "logs/%x-%j.out" "$job" "$@"
