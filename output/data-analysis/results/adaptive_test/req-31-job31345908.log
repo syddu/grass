@@ -1,457 +1,326 @@
-em: 1.323 GB]Capturing graph:  83%|████████▎ | 10/12 [00:03<00:00,  3.25it/s, Used Mem: 1.525 GB]Capturing graph:  92%|█████████▏| 11/12 [00:03<00:00,  3.08it/s, Used Mem: 1.525 GB]Capturing graph:  92%|█████████▏| 11/12 [00:03<00:00,  3.08it/s, Used Mem: 1.760 GB]Capturing graph: 100%|██████████| 12/12 [00:03<00:00,  2.79it/s, Used Mem: 1.760 GB]Capturing graph: 100%|██████████| 12/12 [00:03<00:00,  3.06it/s, Used Mem: 1.760 GB]
-2026-12-02 11:49:02 - [INFO] - (serve.model.graph_model) - CUDA graph construction finished.
-2026-12-02 11:49:02 - [INFO] - (serve.utils) - model compilation done, elapsed 7.7144s
-2026-12-02 11:49:02 - [INFO] - (serve.run) - Running SpecScheduler with args: {'model_name': 'Qwen/Qwen3-1.7B', 'max_batch_size': 128, 'num_requests': 128, 'admit_policy': 'offloading', 'tp_ranks': 1, 'kv_cache': 'pillar', 'eos_token_id': [], 'enable_wandb': False, 'async_cpu': True, 'enable_cuda_graph': True, 'chunk_size': 2048, 'batch_policy': 'greedy', 'trace_name': 'replay-b00-forced-k06-n2rr-g0', 'temperature': 1.0, 'enable_torch_profiler': False, 'profiler_result_dir': '/home/sydneydu/orcd/scratch/grass/runs/adaptive_test/req-31/replay-b00-forced-k06-n2rr-g0/engine', 'spec_stride': 6, 'budget_ratio': 0.05, 'num_min_budget': 192, 'num_sink_tokens': 4}
-Specgen inference:   0%|          | 0/128 [00:00<?, ?it/s]2026-12-02 11:49:03 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 99, batch size 100, GEMM bsz 320, KV-Cache Utils: 6.34%, Host KV-Cache Utils: 0.00%, remaining: 28, completed: 0, offloaded: 0
-2026-12-02 11:49:05 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 199, batch size 128, GEMM bsz 208, KV-Cache Utils: 11.18%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-02 11:49:06 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 299, batch size 128, GEMM bsz 208, KV-Cache Utils: 14.75%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-02 11:49:08 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 399, batch size 128, GEMM bsz 208, KV-Cache Utils: 18.20%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-02 11:49:09 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 499, batch size 128, GEMM bsz 208, KV-Cache Utils: 21.55%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-02 11:49:11 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 599, batch size 128, GEMM bsz 208, KV-Cache Utils: 24.83%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-02 11:49:12 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 699, batch size 128, GEMM bsz 208, KV-Cache Utils: 28.06%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-02 11:49:14 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 799, batch size 128, GEMM bsz 208, KV-Cache Utils: 31.30%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-02 11:49:15 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 899, batch size 128, GEMM bsz 208, KV-Cache Utils: 34.44%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-02 11:49:17 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 999, batch size 128, GEMM bsz 208, KV-Cache Utils: 37.63%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-02 11:49:19 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1099, batch size 128, GEMM bsz 208, KV-Cache Utils: 40.78%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-02 11:49:20 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1199, batch size 128, GEMM bsz 208, KV-Cache Utils: 43.93%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-02 11:49:22 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1299, batch size 128, GEMM bsz 208, KV-Cache Utils: 47.02%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-02 11:49:24 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1399, batch size 128, GEMM bsz 208, KV-Cache Utils: 50.13%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-02 11:49:26 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1499, batch size 128, GEMM bsz 208, KV-Cache Utils: 53.24%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-02 11:49:27 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1599, batch size 128, GEMM bsz 208, KV-Cache Utils: 56.27%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-02 11:49:29 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1699, batch size 128, GEMM bsz 208, KV-Cache Utils: 59.31%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-02 11:49:31 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1799, batch size 128, GEMM bsz 208, KV-Cache Utils: 62.35%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-02 11:49:33 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1899, batch size 128, GEMM bsz 208, KV-Cache Utils: 65.36%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-02 11:49:35 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1999, batch size 128, GEMM bsz 208, KV-Cache Utils: 68.33%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-02 11:49:37 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2099, batch size 128, GEMM bsz 208, KV-Cache Utils: 71.33%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-02 11:49:39 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2199, batch size 128, GEMM bsz 208, KV-Cache Utils: 74.36%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-02 11:49:41 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2299, batch size 128, GEMM bsz 208, KV-Cache Utils: 77.33%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-02 11:49:43 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2399, batch size 128, GEMM bsz 208, KV-Cache Utils: 80.36%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-02 11:49:45 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2499, batch size 128, GEMM bsz 208, KV-Cache Utils: 83.39%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-02 11:49:47 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2599, batch size 128, GEMM bsz 208, KV-Cache Utils: 86.38%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-02 11:49:49 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2699, batch size 128, GEMM bsz 208, KV-Cache Utils: 89.36%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-Specgen inference:   1%|          | 1/128 [00:47<1:40:23, 47.43s/it]2026-12-02 11:49:51 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2799, batch size 126, GEMM bsz 207, KV-Cache Utils: 90.83%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 2, offloaded: 0
-Specgen inference:   2%|▏         | 3/128 [00:49<27:01, 12.97s/it]  Specgen inference:   3%|▎         | 4/128 [00:50<18:25,  8.92s/it]2026-12-02 11:49:53 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2899, batch size 124, GEMM bsz 204, KV-Cache Utils: 92.22%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-Specgen inference:   4%|▍         | 5/128 [00:52<13:30,  6.59s/it]2026-12-02 11:49:55 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2999, batch size 123, GEMM bsz 198, KV-Cache Utils: 94.30%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
-2026-12-02 11:49:57 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3099, batch size 123, GEMM bsz 203, KV-Cache Utils: 97.17%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
-2026-12-02 11:50:00 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3199, batch size 123, GEMM bsz 198, KV-Cache Utils: 99.99%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
-2026-12-02 11:50:00 - [WARNING] - (serve.scheduler.scheduler) - Skip offloading STALL request, tweaking the strict monotonous length.
-2026-12-02 11:50:00 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 979
-2026-12-02 11:50:00 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1015
-2026-12-02 11:50:01 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 105
-2026-12-02 11:50:01 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 948
-2026-12-02 11:50:01 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 990
-2026-12-02 11:50:01 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 4
-2026-12-02 11:50:01 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 950
-2026-12-02 11:50:01 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 948
-2026-12-02 11:50:02 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 161
-2026-12-02 11:50:02 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1013
-2026-12-02 11:50:02 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 952
-2026-12-02 11:50:02 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3299, batch size 119, GEMM bsz 199, KV-Cache Utils: 99.85%, Host KV-Cache Utils: 1.89%, remaining: 0, completed: 5, offloaded: 4
-2026-12-02 11:50:02 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 194
-2026-12-02 11:50:02 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 960
-2026-12-02 11:50:03 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1004
-2026-12-02 11:50:03 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 228
-2026-12-02 11:50:03 - [WARNING] - (serve.scheduler.scheduler) - Skip offloading STALL request, tweaking the strict monotonous length.
-2026-12-02 11:50:03 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1017
-2026-12-02 11:50:03 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 979
-2026-12-02 11:50:03 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 252
-2026-12-02 11:50:04 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1009
-2026-12-02 11:50:04 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1000
-2026-12-02 11:50:04 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 237
-2026-12-02 11:50:04 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 998
-2026-12-02 11:50:04 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3399, batch size 115, GEMM bsz 188, KV-Cache Utils: 99.45%, Host KV-Cache Utils: 3.73%, remaining: 0, completed: 5, offloaded: 8
-2026-12-02 11:50:04 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 964
-2026-12-02 11:50:05 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 357
-2026-12-02 11:50:05 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 956
-2026-12-02 11:50:05 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1006
-2026-12-02 11:50:05 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 318
-2026-12-02 11:50:05 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1014
-2026-12-02 11:50:06 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 940
-2026-12-02 11:50:06 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 377
-2026-12-02 11:50:06 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1018
-2026-12-02 11:50:06 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 985
-2026-12-02 11:50:06 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3499, batch size 112, GEMM bsz 186, KV-Cache Utils: 99.67%, Host KV-Cache Utils: 5.56%, remaining: 0, completed: 5, offloaded: 11
-2026-12-02 11:50:07 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 396
-Specgen inference:   5%|▍         | 6/128 [01:04<17:11,  8.45s/it]2026-12-02 11:50:07 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1788
-2026-12-02 11:50:07 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 676
-2026-12-02 11:50:07 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 977
-Specgen inference:   5%|▌         | 7/128 [01:05<11:56,  5.92s/it]2026-12-02 11:50:07 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1903
-2026-12-02 11:50:07 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1412
-2026-12-02 11:50:07 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 304
-2026-12-02 11:50:07 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1015
-2026-12-02 11:50:08 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 939
-2026-12-02 11:50:08 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1007
-Specgen inference:   6%|▋         | 8/128 [01:05<08:36,  4.31s/it]2026-12-02 11:50:08 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 2844
-2026-12-02 11:50:08 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1745
-2026-12-02 11:50:08 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 635
-2026-12-02 11:50:08 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 989
-2026-12-02 11:50:08 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 978
-2026-12-02 11:50:09 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3599, batch size 109, GEMM bsz 170, KV-Cache Utils: 99.41%, Host KV-Cache Utils: 5.34%, remaining: 0, completed: 8, offloaded: 11
-2026-12-02 11:50:09 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 958
-2026-12-02 11:50:09 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 407
-2026-12-02 11:50:09 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 964
-2026-12-02 11:50:09 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 954
-2026-12-02 11:50:10 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 515
-2026-12-02 11:50:10 - [WARNING] - (serve.scheduler.scheduler) - Skip offloading STALL request, tweaking the strict monotonous length.
-2026-12-02 11:50:10 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1013
-2026-12-02 11:50:10 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 959
-Specgen inference:   7%|▋         | 9/128 [01:08<07:24,  3.74s/it]2026-12-02 11:50:10 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 2018
-2026-12-02 11:50:10 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 3922
-2026-12-02 11:50:10 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 2824
-2026-12-02 11:50:10 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1718
-2026-12-02 11:50:10 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1111
-2026-12-02 11:50:10 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 14
-2026-12-02 11:50:10 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 958
-2026-12-02 11:50:11 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3699, batch size 107, GEMM bsz 183, KV-Cache Utils: 99.96%, Host KV-Cache Utils: 5.66%, remaining: 0, completed: 10, offloaded: 11
-2026-12-02 11:50:11 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 980
-2026-12-02 11:50:11 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 974
-2026-12-02 11:50:11 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 504
-2026-12-02 11:50:11 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1004
-2026-12-02 11:50:12 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1013
-2026-12-02 11:50:12 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 539
-2026-12-02 11:50:12 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 987
-2026-12-02 11:50:13 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 997
-2026-12-02 11:50:13 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 617
-2026-12-02 11:50:13 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3799, batch size 104, GEMM bsz 165, KV-Cache Utils: 99.80%, Host KV-Cache Utils: 7.40%, remaining: 0, completed: 10, offloaded: 14
-2026-12-02 11:50:13 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1011
-Specgen inference:   9%|▊         | 11/128 [01:11<05:06,  2.62s/it]2026-12-02 11:50:13 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 3013
-2026-12-02 11:50:13 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1906
-2026-12-02 11:50:13 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 813
-2026-12-02 11:50:13 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1010
-2026-12-02 11:50:14 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 970
-2026-12-02 11:50:14 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 996
-2026-12-02 11:50:14 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 981
-2026-12-02 11:50:14 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 693
-2026-12-02 11:50:15 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 952
-2026-12-02 11:50:15 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3899, batch size 101, GEMM bsz 171, KV-Cache Utils: 99.26%, Host KV-Cache Utils: 8.23%, remaining: 0, completed: 11, offloaded: 16
-2026-12-02 11:50:15 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 997
-2026-12-02 11:50:15 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 722
-2026-12-02 11:50:16 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 992
-2026-12-02 11:50:16 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1007
-2026-12-02 11:50:16 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 732
-2026-12-02 11:50:16 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 961
-2026-12-02 11:50:17 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1005
-2026-12-02 11:50:17 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3999, batch size 99, GEMM bsz 160, KV-Cache Utils: 99.69%, Host KV-Cache Utils: 9.69%, remaining: 0, completed: 11, offloaded: 18
-2026-12-02 11:50:17 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 718
-2026-12-02 11:50:17 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 984
-2026-12-02 11:50:18 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1018
-2026-12-02 11:50:18 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 743
-2026-12-02 11:50:18 - [WARNING] - (serve.scheduler.scheduler) - Skip offloading STALL request, tweaking the strict monotonous length.
-2026-12-02 11:50:18 - [WARNING] - (serve.scheduler.scheduler) - Skip offloading STALL request, tweaking the strict monotonous length.
-2026-12-02 11:50:18 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 992
-2026-12-02 11:50:18 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 982
-2026-12-02 11:50:19 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 789
-2026-12-02 11:50:19 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1006
-2026-12-02 11:50:19 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4099, batch size 96, GEMM bsz 167, KV-Cache Utils: 99.09%, Host KV-Cache Utils: 11.35%, remaining: 0, completed: 11, offloaded: 21
-2026-12-02 11:50:19 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1008
-Specgen inference:   9%|▉         | 12/128 [01:17<06:54,  3.57s/it]2026-12-02 11:50:19 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 2613
-2026-12-02 11:50:19 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1512
-2026-12-02 11:50:19 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 423
-2026-12-02 11:50:20 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 989
-2026-12-02 11:50:20 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 956
-2026-12-02 11:50:20 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 995
-2026-12-02 11:50:21 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 862
-2026-12-02 11:50:21 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1020
-2026-12-02 11:50:21 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4199, batch size 94, GEMM bsz 149, KV-Cache Utils: 99.29%, Host KV-Cache Utils: 12.00%, remaining: 0, completed: 12, offloaded: 22
-2026-12-02 11:50:21 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1021
-2026-12-02 11:50:22 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 867
-2026-12-02 11:50:22 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 976
-2026-12-02 11:50:22 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 999
-2026-12-02 11:50:22 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 949
-2026-12-02 11:50:23 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 991
-2026-12-02 11:50:23 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 967
-2026-12-02 11:50:23 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4299, batch size 92, GEMM bsz 163, KV-Cache Utils: 99.43%, Host KV-Cache Utils: 13.54%, remaining: 0, completed: 12, offloaded: 24
-2026-12-02 11:50:23 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1018
-2026-12-02 11:50:24 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1014
-2026-12-02 11:50:24 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 987
-2026-12-02 11:50:24 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 973
-2026-12-02 11:50:25 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: -18
-2026-12-02 11:50:25 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1006
-2026-12-02 11:50:25 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1019
-2026-12-02 11:50:25 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4399, batch size 90, GEMM bsz 139, KV-Cache Utils: 99.50%, Host KV-Cache Utils: 14.90%, remaining: 0, completed: 12, offloaded: 26
-2026-12-02 11:50:25 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 961
-2026-12-02 11:50:26 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 27
-2026-12-02 11:50:26 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 993
-2026-12-02 11:50:26 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 993
-2026-12-02 11:50:26 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 994
-2026-12-02 11:50:27 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 59
-2026-12-02 11:50:27 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1022
-2026-12-02 11:50:27 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 987
-Specgen inference:  10%|█         | 13/128 [01:25<09:01,  4.71s/it]2026-12-02 11:50:27 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 2702
-2026-12-02 11:50:27 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1616
-2026-12-02 11:50:27 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4499, batch size 88, GEMM bsz 147, KV-Cache Utils: 99.47%, Host KV-Cache Utils: 15.83%, remaining: 0, completed: 13, offloaded: 27
-2026-12-02 11:50:27 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 531
-2026-12-02 11:50:28 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 988
-2026-12-02 11:50:28 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 999
-2026-12-02 11:50:28 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 967
-2026-12-02 11:50:29 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1001
-2026-12-02 11:50:29 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 144
-2026-12-02 11:50:29 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 994
-2026-12-02 11:50:29 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 955
-2026-12-02 11:50:29 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4599, batch size 86, GEMM bsz 136, KV-Cache Utils: 99.36%, Host KV-Cache Utils: 16.99%, remaining: 0, completed: 13, offloaded: 29
-Specgen inference:  11%|█         | 14/128 [01:27<07:41,  4.05s/it]2026-12-02 11:50:30 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 2698
-2026-12-02 11:50:30 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1612
-2026-12-02 11:50:30 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 530
-2026-12-02 11:50:30 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1006
-2026-12-02 11:50:30 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1017
-2026-12-02 11:50:31 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 999
-2026-12-02 11:50:31 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1014
-2026-12-02 11:50:31 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 187
-2026-12-02 11:50:31 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 989
-2026-12-02 11:50:31 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4699, batch size 84, GEMM bsz 131, KV-Cache Utils: 99.04%, Host KV-Cache Utils: 17.49%, remaining: 0, completed: 14, offloaded: 30
-2026-12-02 11:50:32 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1009
-2026-12-02 11:50:32 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1004
-2026-12-02 11:50:32 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 235
-2026-12-02 11:50:33 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1022
-2026-12-02 11:50:33 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 984
-2026-12-02 11:50:33 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 983
-2026-12-02 11:50:34 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4799, batch size 83, GEMM bsz 135, KV-Cache Utils: 99.83%, Host KV-Cache Utils: 18.68%, remaining: 0, completed: 14, offloaded: 31
-2026-12-02 11:50:34 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 333
-2026-12-02 11:50:34 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1021
-2026-12-02 11:50:34 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 976
-2026-12-02 11:50:34 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1014
-2026-12-02 11:50:35 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 342
-2026-12-02 11:50:35 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1016
-2026-12-02 11:50:35 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1011
-2026-12-02 11:50:36 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4899, batch size 81, GEMM bsz 128, KV-Cache Utils: 99.42%, Host KV-Cache Utils: 19.97%, remaining: 0, completed: 14, offloaded: 33
-2026-12-02 11:50:36 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1003
-2026-12-02 11:50:36 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 402
-2026-12-02 11:50:36 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1007
-2026-12-02 11:50:37 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1017
-2026-12-02 11:50:37 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 993
-2026-12-02 11:50:37 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 428
-Specgen inference:  12%|█▏        | 15/128 [01:35<09:30,  5.05s/it]2026-12-02 11:50:37 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 3077
-2026-12-02 11:50:37 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1995
-2026-12-02 11:50:37 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 916
-2026-12-02 11:50:38 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4999, batch size 79, GEMM bsz 119, KV-Cache Utils: 98.91%, Host KV-Cache Utils: 20.39%, remaining: 0, completed: 15, offloaded: 34
-2026-12-02 11:50:38 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1002
-2026-12-02 11:50:38 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 983
-2026-12-02 11:50:38 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 994
-2026-12-02 11:50:39 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1018
-2026-12-02 11:50:39 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 983
-2026-12-02 11:50:39 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 972
-2026-12-02 11:50:39 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5099, batch size 78, GEMM bsz 125, KV-Cache Utils: 99.55%, Host KV-Cache Utils: 21.74%, remaining: 0, completed: 15, offloaded: 35
-2026-12-02 11:50:40 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 558
-2026-12-02 11:50:40 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1009
-2026-12-02 11:50:40 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 976
-2026-12-02 11:50:41 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 981
-2026-12-02 11:50:41 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 586
-2026-12-02 11:50:41 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1017
-2026-12-02 11:50:41 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5199, batch size 76, GEMM bsz 117, KV-Cache Utils: 98.94%, Host KV-Cache Utils: 22.90%, remaining: 0, completed: 15, offloaded: 37
-2026-12-02 11:50:42 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1012
-2026-12-02 11:50:42 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1016
-2026-12-02 11:50:42 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 640
-2026-12-02 11:50:43 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 990
-2026-12-02 11:50:43 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 991
-Specgen inference:  12%|█▎        | 16/128 [01:41<09:50,  5.27s/it]2026-12-02 11:50:43 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 3910
-2026-12-02 11:50:43 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 2843
-2026-12-02 11:50:43 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1763
-2026-12-02 11:50:43 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 700
-2026-12-02 11:50:43 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5299, batch size 75, GEMM bsz 122, KV-Cache Utils: 99.32%, Host KV-Cache Utils: 23.04%, remaining: 0, completed: 16, offloaded: 37
-2026-12-02 11:50:43 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 984
-2026-12-02 11:50:44 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 988
-2026-12-02 11:50:44 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1012
-2026-12-02 11:50:45 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1023
-Specgen inference:  13%|█▎        | 17/128 [01:42<07:54,  4.27s/it]2026-12-02 11:50:45 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 2941
-2026-12-02 11:50:45 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1853
-2026-12-02 11:50:45 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 770
-Specgen inference:  14%|█▍        | 18/128 [01:43<05:42,  3.11s/it]2026-12-02 11:50:45 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 3053
-2026-12-02 11:50:45 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1973
-2026-12-02 11:50:45 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1261
-2026-12-02 11:50:45 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 198
-2026-12-02 11:50:45 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1020
-2026-12-02 11:50:45 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5399, batch size 74, GEMM bsz 124, KV-Cache Utils: 99.66%, Host KV-Cache Utils: 22.67%, remaining: 0, completed: 18, offloaded: 36
-2026-12-02 11:50:46 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1005
-Specgen inference:  15%|█▍        | 19/128 [01:43<04:17,  2.37s/it]2026-12-02 11:50:46 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 4065
-2026-12-02 11:50:46 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 2983
-2026-12-02 11:50:46 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1896
-2026-12-02 11:50:46 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 815
-2026-12-02 11:50:46 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1008
-2026-12-02 11:50:47 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1020
-2026-12-02 11:50:47 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1014
-2026-12-02 11:50:47 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5499, batch size 73, GEMM bsz 113, KV-Cache Utils: 99.99%, Host KV-Cache Utils: 22.67%, remaining: 0, completed: 19, offloaded: 36
-2026-12-02 11:50:47 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1019
-Specgen inference:  16%|█▋        | 21/128 [01:45<03:02,  1.70s/it]2026-12-02 11:50:48 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 7781
-2026-12-02 11:50:48 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 6700
-2026-12-02 11:50:48 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 5625
-2026-12-02 11:50:48 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 4545
-2026-12-02 11:50:48 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 3895
-2026-12-02 11:50:48 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 2814
-2026-12-02 11:50:48 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1727
-2026-12-02 11:50:48 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 652
-2026-12-02 11:50:48 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 965
-2026-12-02 11:50:48 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1011
-2026-12-02 11:50:49 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 968
-2026-12-02 11:50:49 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1003
-2026-12-02 11:50:49 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5599, batch size 71, GEMM bsz 121, KV-Cache Utils: 98.85%, Host KV-Cache Utils: 22.09%, remaining: 0, completed: 21, offloaded: 36
-2026-12-02 11:50:50 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 980
-2026-12-02 11:50:50 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 999
-2026-12-02 11:50:50 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 588
-2026-12-02 11:50:51 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 979
-2026-12-02 11:50:51 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 975
-2026-12-02 11:50:51 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5699, batch size 70, GEMM bsz 111, KV-Cache Utils: 99.28%, Host KV-Cache Utils: 23.13%, remaining: 0, completed: 21, offloaded: 37
-2026-12-02 11:50:51 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1006
-2026-12-02 11:50:52 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 781
-2026-12-02 11:50:52 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 993
-2026-12-02 11:50:52 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1010
-2026-12-02 11:50:53 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1009
-2026-12-02 11:50:53 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5799, batch size 69, GEMM bsz 113, KV-Cache Utils: 99.58%, Host KV-Cache Utils: 24.22%, remaining: 0, completed: 21, offloaded: 38
-2026-12-02 11:50:53 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 928
-2026-12-02 11:50:54 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 982
-Specgen inference:  17%|█▋        | 22/128 [01:51<04:52,  2.76s/it]2026-12-02 11:50:54 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 4267
-2026-12-02 11:50:54 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 3194
-2026-12-02 11:50:54 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 2129
-2026-12-02 11:50:54 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1073
-2026-12-02 11:50:54 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 69
-2026-12-02 11:50:54 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 979
-2026-12-02 11:50:54 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 992
-2026-12-02 11:50:55 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1005
-2026-12-02 11:50:55 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 916
-2026-12-02 11:50:55 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5899, batch size 68, GEMM bsz 109, KV-Cache Utils: 99.80%, Host KV-Cache Utils: 24.43%, remaining: 0, completed: 22, offloaded: 38
-2026-12-02 11:50:55 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1002
-2026-12-02 11:50:56 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 986
-Specgen inference:  18%|█▊        | 23/128 [01:53<04:38,  2.65s/it]2026-12-02 11:50:56 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 4202
-2026-12-02 11:50:56 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 3139
-2026-12-02 11:50:56 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 2069
-2026-12-02 11:50:56 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 991
-2026-12-02 11:50:56 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 984
-2026-12-02 11:50:57 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1005
-2026-12-02 11:50:57 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5999, batch size 67, GEMM bsz 111, KV-Cache Utils: 99.76%, Host KV-Cache Utils: 24.43%, remaining: 0, completed: 23, offloaded: 38
-2026-12-02 11:50:57 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 985
-2026-12-02 11:50:58 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1020
-2026-12-02 11:50:58 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1001
-2026-12-02 11:50:58 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1012
-2026-12-02 11:50:59 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6099, batch size 66, GEMM bsz 108, KV-Cache Utils: 99.94%, Host KV-Cache Utils: 25.33%, remaining: 0, completed: 23, offloaded: 39
-2026-12-02 11:50:59 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 100
-2026-12-02 11:50:59 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 970
-2026-12-02 11:50:59 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1012
-2026-12-02 11:51:00 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1018
-2026-12-02 11:51:00 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 972
-2026-12-02 11:51:01 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 207
-2026-12-02 11:51:01 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 981
-2026-12-02 11:51:01 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6199, batch size 64, GEMM bsz 102, KV-Cache Utils: 98.65%, Host KV-Cache Utils: 26.53%, remaining: 0, completed: 23, offloaded: 41
-2026-12-02 11:51:01 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1004
-Specgen inference:  19%|█▉        | 24/128 [01:59<05:50,  3.37s/it]2026-12-02 11:51:01 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 4219
-2026-12-02 11:51:01 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 3155
-2026-12-02 11:51:01 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 2081
-2026-12-02 11:51:01 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1013
-2026-12-02 11:51:02 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1008
-2026-12-02 11:51:02 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 982
-2026-12-02 11:51:03 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 984
-2026-12-02 11:51:03 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6299, batch size 63, GEMM bsz 105, KV-Cache Utils: 98.64%, Host KV-Cache Utils: 26.53%, remaining: 0, completed: 24, offloaded: 41
-2026-12-02 11:51:03 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1017
-2026-12-02 11:51:03 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1013
-2026-12-02 11:51:04 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1008
-2026-12-02 11:51:04 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 274
-2026-12-02 11:51:04 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1022
-2026-12-02 11:51:05 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6399, batch size 62, GEMM bsz 100, KV-Cache Utils: 98.66%, Host KV-Cache Utils: 27.50%, remaining: 0, completed: 24, offloaded: 42
-2026-12-02 11:51:05 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1010
-2026-12-02 11:51:05 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 980
-2026-12-02 11:51:06 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 988
-2026-12-02 11:51:06 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 412
-2026-12-02 11:51:06 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1012
-2026-12-02 11:51:06 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6499, batch size 61, GEMM bsz 104, KV-Cache Utils: 98.65%, Host KV-Cache Utils: 28.50%, remaining: 0, completed: 24, offloaded: 43
-2026-12-02 11:51:07 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 997
-2026-12-02 11:51:07 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1003
-Specgen inference:  20%|█▉        | 25/128 [02:05<07:04,  4.12s/it]2026-12-02 11:51:07 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 4512
-2026-12-02 11:51:07 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 3443
-2026-12-02 11:51:07 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 2372
-2026-12-02 11:51:07 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1297
-2026-12-02 11:51:07 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 219
-2026-12-02 11:51:08 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1015
-2026-12-02 11:51:08 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1007
-2026-12-02 11:51:08 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6599, batch size 61, GEMM bsz 99, KV-Cache Utils: 99.94%, Host KV-Cache Utils: 28.28%, remaining: 0, completed: 25, offloaded: 42
-2026-12-02 11:51:08 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1012
-2026-12-02 11:51:09 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 988
-Specgen inference:  20%|██        | 26/128 [02:07<05:54,  3.48s/it]2026-12-02 11:51:09 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 3941
-2026-12-02 11:51:09 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 2871
-2026-12-02 11:51:09 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1801
-2026-12-02 11:51:09 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 736
-2026-12-02 11:51:10 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 987
-2026-12-02 11:51:10 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1021
-2026-12-02 11:51:10 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6699, batch size 60, GEMM bsz 104, KV-Cache Utils: 99.79%, Host KV-Cache Utils: 28.28%, remaining: 0, completed: 26, offloaded: 42
-2026-12-02 11:51:10 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 998
-2026-12-02 11:51:11 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 973
-2026-12-02 11:51:11 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1013
-2026-12-02 11:51:12 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 980
-Specgen inference:  21%|██        | 27/128 [02:09<05:26,  3.24s/it]2026-12-02 11:51:12 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 5132
-2026-12-02 11:51:12 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 4064
-2026-12-02 11:51:12 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 3001
-2026-12-02 11:51:12 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1939
-2026-12-02 11:51:12 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 868
-2026-12-02 11:51:12 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6799, batch size 59, GEMM bsz 97, KV-Cache Utils: 99.47%, Host KV-Cache Utils: 28.05%, remaining: 0, completed: 27, offloaded: 42
-2026-12-02 11:51:12 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 985
-2026-12-02 11:51:13 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 992
-2026-12-02 11:51:13 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 983
-2026-12-02 11:51:14 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 973
-Specgen inference:  22%|██▏       | 28/128 [02:11<04:50,  2.90s/it]2026-12-02 11:51:14 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 4566
-2026-12-02 11:51:14 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6899, batch size 57, GEMM bsz 102, KV-Cache Utils: 97.61%, Host KV-Cache Utils: 28.73%, remaining: 0, completed: 28, offloaded: 43
-2026-12-02 11:51:14 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 3512
-2026-12-02 11:51:14 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 2449
-2026-12-02 11:51:14 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1397
-2026-12-02 11:51:14 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 332
-2026-12-02 11:51:14 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1012
-2026-12-02 11:51:15 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1022
-Specgen inference:  23%|██▎       | 29/128 [02:12<03:46,  2.29s/it]2026-12-02 11:51:15 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 5185
-2026-12-02 11:51:15 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 4121
-2026-12-02 11:51:15 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 3048
-2026-12-02 11:51:15 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1978
-2026-12-02 11:51:15 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1498
-2026-12-02 11:51:15 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 430
-Specgen inference:  23%|██▎       | 30/128 [02:12<02:43,  1.66s/it]2026-12-02 11:51:15 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 4399
-2026-12-02 11:51:15 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 3339
-2026-12-02 11:51:15 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 2266
-2026-12-02 11:51:15 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1909
-2026-12-02 11:51:15 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 838
-2026-12-02 11:51:15 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1002
-2026-12-02 11:51:16 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6999, batch size 58, GEMM bsz 96, KV-Cache Utils: 99.97%, Host KV-Cache Utils: 26.31%, remaining: 0, completed: 30, offloaded: 40
-2026-12-02 11:51:16 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 978
-2026-12-02 11:51:16 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 999
-2026-12-02 11:51:17 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1015
-2026-12-02 11:51:17 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1009
-2026-12-02 11:51:18 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7099, batch size 57, GEMM bsz 102, KV-Cache Utils: 99.86%, Host KV-Cache Utils: 27.21%, remaining: 0, completed: 30, offloaded: 41
-2026-12-02 11:51:18 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 325
-2026-12-02 11:51:18 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 995
-2026-12-02 11:51:18 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 996
-2026-12-02 11:51:19 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1012
-2026-12-02 11:51:19 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1002
-2026-12-02 11:51:20 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7199, batch size 56, GEMM bsz 95, KV-Cache Utils: 99.62%, Host KV-Cache Utils: 28.18%, remaining: 0, completed: 30, offloaded: 42
-2026-12-02 11:51:20 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 538
-2026-12-02 11:51:20 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1006
-2026-12-02 11:51:21 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 995
-2026-12-02 11:51:21 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1012
-2026-12-02 11:51:21 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7299, batch size 55, GEMM bsz 100, KV-Cache Utils: 99.30%, Host KV-Cache Utils: 28.98%, remaining: 0, completed: 30, offloaded: 43
-2026-12-02 11:51:22 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 997
-Specgen inference:  24%|██▍       | 31/128 [02:19<05:07,  3.17s/it]2026-12-02 11:51:22 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 5310
-2026-12-02 11:51:22 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 4243
-2026-12-02 11:51:22 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 3182
-2026-12-02 11:51:22 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 2136
-2026-12-02 11:51:22 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1077
-2026-12-02 11:51:22 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 7
-2026-12-02 11:51:22 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 979
-2026-12-02 11:51:22 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 989
-2026-12-02 11:51:23 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 995
-2026-12-02 11:51:23 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1012
-2026-12-02 11:51:23 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7399, batch size 54, GEMM bsz 87, KV-Cache Utils: 98.74%, Host KV-Cache Utils: 28.76%, remaining: 0, completed: 31, offloaded: 43
-2026-12-02 11:51:24 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1009
-2026-12-02 11:51:24 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 994
-2026-12-02 11:51:25 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 833
-2026-12-02 11:51:25 - [WARNING] - (serve.scheduler.scheduler) - Skip offloading STALL request, tweaking the strict monotonous length.
-2026-12-02 11:51:25 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1007
-2026-12-02 11:51:25 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7499, batch size 53, GEMM bsz 98, KV-Cache Utils: 98.26%, Host KV-Cache Utils: 29.62%, remaining: 0, completed: 31, offloaded: 44
-2026-12-02 11:51:26 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 989
-2026-12-02 11:51:26 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 995
-2026-12-02 11:51:27 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1011
-2026-12-02 11:51:27 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7599, batch size 53, GEMM bsz 86, KV-Cache Utils: 99.54%, Host KV-Cache Utils: 30.30%, remaining: 0, completed: 31, offloaded: 44
-2026-12-02 11:51:27 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1023
-2026-12-02 11:51:28 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 136
-2026-12-02 11:51:28 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1015
-2026-12-02 11:51:28 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1017
-2026-12-02 11:51:29 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 995
-2026-12-02 11:51:29 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7699, batch size 52, GEMM bsz 98, KV-Cache Utils: 99.06%, Host KV-Cache Utils: 31.24%, remaining: 0, completed: 31, offloaded: 45
-2026-12-02 11:51:29 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 998
-Specgen inference:  25%|██▌       | 32/128 [02:27<07:18,  4.57s/it]2026-12-02 11:51:30 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 5260
-2026-12-02 11:51:30 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 4192
-2026-12-02 11:51:30 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 3125
-2026-12-02 11:51:30 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 2057
-2026-12-02 11:51:30 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 993
+ | 69/128 [03:30<00:22,  2.65it/s]Specgen inference:  55%|█████▌    | 71/128 [03:30<00:15,  3.67it/s]2026-12-02 11:52:33 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 11199, batch size 57, GEMM bsz 143, KV-Cache Utils: 87.63%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 71, offloaded: 0
+Specgen inference:  56%|█████▋    | 72/128 [03:31<00:20,  2.72it/s]Specgen inference:  58%|█████▊    | 74/128 [03:32<00:27,  1.94it/s]2026-12-02 11:52:35 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 11299, batch size 54, GEMM bsz 91, KV-Cache Utils: 80.78%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 74, offloaded: 0
+Specgen inference:  59%|█████▊    | 75/128 [03:33<00:27,  1.92it/s]Specgen inference:  59%|█████▉    | 76/128 [03:34<00:29,  1.79it/s]2026-12-02 11:52:37 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 11399, batch size 52, GEMM bsz 138, KV-Cache Utils: 76.34%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 76, offloaded: 0
+2026-12-02 11:52:38 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 11499, batch size 52, GEMM bsz 89, KV-Cache Utils: 77.47%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 76, offloaded: 0
+Specgen inference:  60%|██████    | 77/128 [03:37<00:59,  1.16s/it]Specgen inference:  61%|██████    | 78/128 [03:37<00:48,  1.03it/s]Specgen inference:  62%|██████▎   | 80/128 [03:37<00:28,  1.68it/s]2026-12-02 11:52:40 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 11599, batch size 48, GEMM bsz 128, KV-Cache Utils: 67.54%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 80, offloaded: 0
+Specgen inference:  63%|██████▎   | 81/128 [03:38<00:26,  1.74it/s]Specgen inference:  64%|██████▍   | 82/128 [03:38<00:22,  2.05it/s]2026-12-02 11:52:41 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 11699, batch size 46, GEMM bsz 77, KV-Cache Utils: 63.09%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 82, offloaded: 0
+Specgen inference:  65%|██████▍   | 83/128 [03:39<00:33,  1.36it/s]2026-12-02 11:52:43 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 11799, batch size 45, GEMM bsz 119, KV-Cache Utils: 61.34%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 83, offloaded: 0
+Specgen inference:  66%|██████▌   | 84/128 [03:42<00:50,  1.14s/it]2026-12-02 11:52:44 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 11899, batch size 44, GEMM bsz 69, KV-Cache Utils: 59.55%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 84, offloaded: 0
+2026-12-02 11:52:46 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 11999, batch size 44, GEMM bsz 118, KV-Cache Utils: 60.50%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 84, offloaded: 0
+Specgen inference:  66%|██████▋   | 85/128 [03:43<00:56,  1.32s/it]Specgen inference:  67%|██████▋   | 86/128 [03:44<00:53,  1.28s/it]2026-12-02 11:52:47 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 12099, batch size 42, GEMM bsz 67, KV-Cache Utils: 55.95%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 86, offloaded: 0
+Specgen inference:  68%|██████▊   | 87/128 [03:45<00:40,  1.02it/s]Specgen inference:  69%|██████▉   | 88/128 [03:45<00:35,  1.11it/s]2026-12-02 11:52:48 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 12199, batch size 40, GEMM bsz 109, KV-Cache Utils: 52.55%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 88, offloaded: 0
+2026-12-02 11:52:50 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 12299, batch size 40, GEMM bsz 65, KV-Cache Utils: 53.44%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 88, offloaded: 0
+2026-12-02 11:52:51 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 12399, batch size 40, GEMM bsz 109, KV-Cache Utils: 54.32%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 88, offloaded: 0
+Specgen inference:  70%|██████▉   | 89/128 [03:49<01:03,  1.62s/it]2026-12-02 11:52:52 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 12499, batch size 39, GEMM bsz 64, KV-Cache Utils: 53.41%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 89, offloaded: 0
+2026-12-02 11:52:53 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 12599, batch size 39, GEMM bsz 108, KV-Cache Utils: 54.30%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 89, offloaded: 0
+2026-12-02 11:52:55 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 12699, batch size 39, GEMM bsz 64, KV-Cache Utils: 55.17%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 89, offloaded: 0
+2026-12-02 11:52:56 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 12799, batch size 39, GEMM bsz 108, KV-Cache Utils: 56.00%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 89, offloaded: 0
+2026-12-02 11:52:57 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 12899, batch size 39, GEMM bsz 64, KV-Cache Utils: 56.85%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 89, offloaded: 0
+2026-12-02 11:52:59 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 12999, batch size 39, GEMM bsz 108, KV-Cache Utils: 57.72%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 89, offloaded: 0
+2026-12-02 11:53:00 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 13099, batch size 39, GEMM bsz 64, KV-Cache Utils: 58.57%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 89, offloaded: 0
+2026-12-02 11:53:01 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 13199, batch size 39, GEMM bsz 108, KV-Cache Utils: 59.42%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 89, offloaded: 0
+Specgen inference:  70%|███████   | 90/128 [04:00<02:50,  4.48s/it]2026-12-02 11:53:03 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 13299, batch size 38, GEMM bsz 63, KV-Cache Utils: 57.63%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 90, offloaded: 0
+2026-12-02 11:53:04 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 13399, batch size 38, GEMM bsz 107, KV-Cache Utils: 58.51%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 90, offloaded: 0
+Specgen inference:  71%|███████   | 91/128 [04:02<02:21,  3.83s/it]Specgen inference:  72%|███████▏  | 92/128 [04:02<01:37,  2.72s/it]2026-12-02 11:53:05 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 13499, batch size 36, GEMM bsz 61, KV-Cache Utils: 56.11%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 92, offloaded: 0
+2026-12-02 11:53:07 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 13599, batch size 36, GEMM bsz 93, KV-Cache Utils: 56.93%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 92, offloaded: 0
+2026-12-02 11:53:08 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 13699, batch size 36, GEMM bsz 61, KV-Cache Utils: 57.72%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 92, offloaded: 0
+Specgen inference:  73%|███████▎  | 93/128 [04:06<01:42,  2.93s/it]2026-12-02 11:53:09 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 13799, batch size 35, GEMM bsz 92, KV-Cache Utils: 55.79%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 93, offloaded: 0
+Specgen inference:  73%|███████▎  | 94/128 [04:08<01:29,  2.64s/it]2026-12-02 11:53:11 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 13899, batch size 34, GEMM bsz 60, KV-Cache Utils: 55.05%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 94, offloaded: 0
+Specgen inference:  74%|███████▍  | 95/128 [04:08<01:04,  1.95s/it]Specgen inference:  75%|███████▌  | 96/128 [04:09<00:48,  1.51s/it]2026-12-02 11:53:12 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 13999, batch size 32, GEMM bsz 89, KV-Cache Utils: 52.14%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 96, offloaded: 0
+2026-12-02 11:53:13 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 14099, batch size 32, GEMM bsz 59, KV-Cache Utils: 52.87%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 96, offloaded: 0
+2026-12-02 11:53:14 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 14199, batch size 32, GEMM bsz 89, KV-Cache Utils: 53.58%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 96, offloaded: 0
+Specgen inference:  76%|███████▌  | 97/128 [04:12<01:06,  2.16s/it]2026-12-02 11:53:16 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 14299, batch size 31, GEMM bsz 58, KV-Cache Utils: 52.79%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 97, offloaded: 0
+2026-12-02 11:53:17 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 14399, batch size 31, GEMM bsz 82, KV-Cache Utils: 53.51%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 97, offloaded: 0
+Specgen inference:  77%|███████▋  | 98/128 [04:14<01:03,  2.12s/it]2026-12-02 11:53:18 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 14499, batch size 30, GEMM bsz 51, KV-Cache Utils: 52.39%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 98, offloaded: 0
+Specgen inference:  77%|███████▋  | 99/128 [04:16<00:53,  1.84s/it]2026-12-02 11:53:19 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 14599, batch size 29, GEMM bsz 80, KV-Cache Utils: 50.33%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 99, offloaded: 0
+Specgen inference:  78%|███████▊  | 100/128 [04:18<00:56,  2.01s/it]2026-12-02 11:53:20 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 14699, batch size 28, GEMM bsz 49, KV-Cache Utils: 48.93%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 100, offloaded: 0
+2026-12-02 11:53:22 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 14799, batch size 28, GEMM bsz 79, KV-Cache Utils: 49.58%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 100, offloaded: 0
+2026-12-02 11:53:23 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 14899, batch size 28, GEMM bsz 49, KV-Cache Utils: 50.23%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 100, offloaded: 0
+Specgen inference:  79%|███████▉  | 101/128 [04:20<00:57,  2.14s/it]Specgen inference:  80%|███████▉  | 102/128 [04:22<00:47,  1.84s/it]2026-12-02 11:53:24 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 14999, batch size 26, GEMM bsz 77, KV-Cache Utils: 47.50%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 102, offloaded: 0
+2026-12-02 11:53:25 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 15099, batch size 26, GEMM bsz 41, KV-Cache Utils: 48.10%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 102, offloaded: 0
+2026-12-02 11:53:26 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 15199, batch size 26, GEMM bsz 77, KV-Cache Utils: 48.67%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 102, offloaded: 0
+Specgen inference:  80%|████████  | 103/128 [04:25<00:58,  2.32s/it]2026-12-02 11:53:28 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 15299, batch size 25, GEMM bsz 40, KV-Cache Utils: 47.32%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 103, offloaded: 0
+2026-12-02 11:53:29 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 15399, batch size 25, GEMM bsz 76, KV-Cache Utils: 47.89%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 103, offloaded: 0
+2026-12-02 11:53:30 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 15499, batch size 25, GEMM bsz 40, KV-Cache Utils: 48.46%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 103, offloaded: 0
+2026-12-02 11:53:31 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 15599, batch size 25, GEMM bsz 76, KV-Cache Utils: 49.03%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 103, offloaded: 0
+2026-12-02 11:53:32 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 15699, batch size 25, GEMM bsz 40, KV-Cache Utils: 49.60%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 103, offloaded: 0
+Specgen inference:  81%|████████▏ | 104/128 [04:30<01:16,  3.20s/it]2026-12-02 11:53:34 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 15799, batch size 24, GEMM bsz 76, KV-Cache Utils: 48.15%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 104, offloaded: 0
+2026-12-02 11:53:35 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 15899, batch size 24, GEMM bsz 39, KV-Cache Utils: 48.69%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 104, offloaded: 0
+2026-12-02 11:53:36 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 15999, batch size 24, GEMM bsz 76, KV-Cache Utils: 49.25%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 104, offloaded: 0
+Specgen inference:  82%|████████▏ | 105/128 [04:34<01:18,  3.40s/it]2026-12-02 11:53:37 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 16099, batch size 23, GEMM bsz 38, KV-Cache Utils: 47.75%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 105, offloaded: 0
+2026-12-02 11:53:38 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 16199, batch size 23, GEMM bsz 69, KV-Cache Utils: 48.29%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 105, offloaded: 0
+Specgen inference:  83%|████████▎ | 106/128 [04:37<01:08,  3.12s/it]2026-12-02 11:53:40 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 16299, batch size 22, GEMM bsz 37, KV-Cache Utils: 46.48%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 106, offloaded: 0
+2026-12-02 11:53:41 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 16399, batch size 22, GEMM bsz 62, KV-Cache Utils: 46.98%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 106, offloaded: 0
+2026-12-02 11:53:42 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 16499, batch size 22, GEMM bsz 37, KV-Cache Utils: 47.48%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 106, offloaded: 0
+2026-12-02 11:53:43 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 16599, batch size 22, GEMM bsz 62, KV-Cache Utils: 47.99%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 106, offloaded: 0
+Specgen inference:  84%|████████▎ | 107/128 [04:41<01:16,  3.65s/it]2026-12-02 11:53:44 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 16699, batch size 21, GEMM bsz 30, KV-Cache Utils: 46.25%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 107, offloaded: 0
+2026-12-02 11:53:45 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 16799, batch size 21, GEMM bsz 61, KV-Cache Utils: 46.73%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 107, offloaded: 0
+Specgen inference:  84%|████████▍ | 108/128 [04:44<01:04,  3.25s/it]2026-12-02 11:53:47 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 16899, batch size 20, GEMM bsz 23, KV-Cache Utils: 44.44%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 108, offloaded: 0
+2026-12-02 11:53:48 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 16999, batch size 20, GEMM bsz 60, KV-Cache Utils: 44.90%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 108, offloaded: 0
+Specgen inference:  85%|████████▌ | 109/128 [04:46<00:53,  2.80s/it]2026-12-02 11:53:49 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 17099, batch size 18, GEMM bsz 21, KV-Cache Utils: 39.82%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 110, offloaded: 0
+2026-12-02 11:53:50 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 17199, batch size 18, GEMM bsz 53, KV-Cache Utils: 40.21%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 110, offloaded: 0
+2026-12-02 11:53:51 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 17299, batch size 18, GEMM bsz 21, KV-Cache Utils: 40.62%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 110, offloaded: 0
+Specgen inference:  87%|████████▋ | 111/128 [04:49<00:37,  2.20s/it]Specgen inference:  88%|████████▊ | 112/128 [04:49<00:28,  1.77s/it]2026-12-02 11:53:52 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 17399, batch size 15, GEMM bsz 44, KV-Cache Utils: 33.64%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 113, offloaded: 0
+2026-12-02 11:53:53 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 17499, batch size 15, GEMM bsz 12, KV-Cache Utils: 33.98%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 113, offloaded: 0
+Specgen inference:  89%|████████▉ | 114/128 [04:51<00:19,  1.39s/it]2026-12-02 11:53:54 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 17599, batch size 14, GEMM bsz 37, KV-Cache Utils: 31.81%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 114, offloaded: 0
+2026-12-02 11:53:55 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 17699, batch size 14, GEMM bsz 11, KV-Cache Utils: 32.13%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 114, offloaded: 0
+2026-12-02 11:53:56 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 17799, batch size 14, GEMM bsz 37, KV-Cache Utils: 32.44%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 114, offloaded: 0
+Specgen inference:  90%|████████▉ | 115/128 [04:54<00:24,  1.85s/it]Specgen inference:  91%|█████████ | 116/128 [04:54<00:17,  1.45s/it]2026-12-02 11:53:57 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 17899, batch size 12, GEMM bsz 10, KV-Cache Utils: 27.67%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 116, offloaded: 0
+2026-12-02 11:53:58 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 17999, batch size 12, GEMM bsz 35, KV-Cache Utils: 27.92%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 116, offloaded: 0
+2026-12-02 11:53:59 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 18099, batch size 12, GEMM bsz 10, KV-Cache Utils: 28.19%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 116, offloaded: 0
+2026-12-02 11:54:00 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 18199, batch size 12, GEMM bsz 35, KV-Cache Utils: 28.44%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 116, offloaded: 0
+Specgen inference:  91%|█████████▏| 117/128 [04:57<00:20,  1.90s/it]2026-12-02 11:54:01 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 18299, batch size 11, GEMM bsz 10, KV-Cache Utils: 25.96%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 117, offloaded: 0
+2026-12-02 11:54:02 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 18399, batch size 11, GEMM bsz 34, KV-Cache Utils: 26.21%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 117, offloaded: 0
+2026-12-02 11:54:03 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 18499, batch size 11, GEMM bsz 10, KV-Cache Utils: 26.44%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 117, offloaded: 0
+Specgen inference:  92%|█████████▏| 118/128 [05:00<00:21,  2.15s/it]Specgen inference:  93%|█████████▎| 119/128 [05:01<00:15,  1.68s/it]2026-12-02 11:54:03 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 18599, batch size 9, GEMM bsz 26, KV-Cache Utils: 21.30%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 119, offloaded: 0
+2026-12-02 11:54:04 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 18699, batch size 9, GEMM bsz 8, KV-Cache Utils: 21.51%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 119, offloaded: 0
+2026-12-02 11:54:05 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 18799, batch size 9, GEMM bsz 26, KV-Cache Utils: 21.72%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 119, offloaded: 0
+2026-12-02 11:54:06 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 18899, batch size 9, GEMM bsz 8, KV-Cache Utils: 21.93%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 119, offloaded: 0
+2026-12-02 11:54:07 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 18999, batch size 9, GEMM bsz 26, KV-Cache Utils: 22.13%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 119, offloaded: 0
+Specgen inference:  94%|█████████▍| 120/128 [05:05<00:18,  2.26s/it]2026-12-02 11:54:08 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 19099, batch size 8, GEMM bsz 7, KV-Cache Utils: 19.55%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 120, offloaded: 0
+Specgen inference:  95%|█████████▍| 121/128 [05:06<00:13,  1.94s/it]2026-12-02 11:54:09 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 19199, batch size 7, GEMM bsz 24, KV-Cache Utils: 16.97%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 121, offloaded: 0
+2026-12-02 11:54:09 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 19299, batch size 7, GEMM bsz 6, KV-Cache Utils: 17.11%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 121, offloaded: 0
+2026-12-02 11:54:10 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 19399, batch size 7, GEMM bsz 24, KV-Cache Utils: 17.26%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 121, offloaded: 0
+2026-12-02 11:54:11 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 19499, batch size 7, GEMM bsz 6, KV-Cache Utils: 17.40%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 121, offloaded: 0
+2026-12-02 11:54:12 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 19599, batch size 7, GEMM bsz 24, KV-Cache Utils: 17.55%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 121, offloaded: 0
+Specgen inference:  95%|█████████▌| 122/128 [05:10<00:14,  2.50s/it]2026-12-02 11:54:13 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 19699, batch size 6, GEMM bsz 6, KV-Cache Utils: 14.93%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 122, offloaded: 0
+Specgen inference:  96%|█████████▌| 123/128 [05:10<00:10,  2.05s/it]2026-12-02 11:54:13 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 19799, batch size 5, GEMM bsz 22, KV-Cache Utils: 12.30%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 123, offloaded: 0
+2026-12-02 11:54:14 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 19899, batch size 5, GEMM bsz 5, KV-Cache Utils: 12.40%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 123, offloaded: 0
+2026-12-02 11:54:15 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 19999, batch size 5, GEMM bsz 22, KV-Cache Utils: 12.51%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 123, offloaded: 0
+2026-12-02 11:54:16 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 20099, batch size 5, GEMM bsz 5, KV-Cache Utils: 12.62%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 123, offloaded: 0
+Specgen inference:  97%|█████████▋| 124/128 [05:14<00:09,  2.36s/it]2026-12-02 11:54:16 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 20199, batch size 4, GEMM bsz 15, KV-Cache Utils: 9.98%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 124, offloaded: 0
+2026-12-02 11:54:17 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 20299, batch size 4, GEMM bsz 4, KV-Cache Utils: 10.06%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 124, offloaded: 0
+2026-12-02 11:54:18 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 20399, batch size 4, GEMM bsz 15, KV-Cache Utils: 10.14%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 124, offloaded: 0
+2026-12-02 11:54:18 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 20499, batch size 4, GEMM bsz 4, KV-Cache Utils: 10.22%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 124, offloaded: 0
+2026-12-02 11:54:19 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 20599, batch size 4, GEMM bsz 15, KV-Cache Utils: 10.30%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 124, offloaded: 0
+2026-12-02 11:54:20 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 20699, batch size 4, GEMM bsz 4, KV-Cache Utils: 10.38%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 124, offloaded: 0
+Specgen inference:  98%|█████████▊| 125/128 [05:17<00:08,  2.83s/it]2026-12-02 11:54:21 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 20799, batch size 3, GEMM bsz 15, KV-Cache Utils: 7.66%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 125, offloaded: 0
+2026-12-02 11:54:21 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 20899, batch size 3, GEMM bsz 3, KV-Cache Utils: 7.73%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 125, offloaded: 0
+2026-12-02 11:54:22 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 20999, batch size 3, GEMM bsz 15, KV-Cache Utils: 7.80%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 125, offloaded: 0
+2026-12-02 11:54:23 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 21099, batch size 3, GEMM bsz 3, KV-Cache Utils: 7.85%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 125, offloaded: 0
+2026-12-02 11:54:23 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 21199, batch size 3, GEMM bsz 15, KV-Cache Utils: 7.91%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 125, offloaded: 0
+2026-12-02 11:54:24 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 21299, batch size 3, GEMM bsz 3, KV-Cache Utils: 7.98%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 125, offloaded: 0
+2026-12-02 11:54:25 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 21399, batch size 3, GEMM bsz 15, KV-Cache Utils: 8.04%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 125, offloaded: 0
+Specgen inference:  98%|█████████▊| 126/128 [05:23<00:07,  3.53s/it]2026-12-02 11:54:25 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 21499, batch size 2, GEMM bsz 2, KV-Cache Utils: 5.31%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 126, offloaded: 0
+2026-12-02 11:54:26 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 21599, batch size 2, GEMM bsz 8, KV-Cache Utils: 5.35%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 126, offloaded: 0
+2026-12-02 11:54:27 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 21699, batch size 2, GEMM bsz 2, KV-Cache Utils: 5.39%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 126, offloaded: 0
+Specgen inference:  99%|█████████▉| 127/128 [05:24<00:03,  3.02s/it]2026-12-02 11:54:27 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 21811, batch size 1, GEMM bsz 1, KV-Cache Utils: 2.64%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 127, offloaded: 0
+2026-12-02 11:54:28 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 21925, batch size 1, GEMM bsz 1, KV-Cache Utils: 2.66%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 127, offloaded: 0
+2026-12-02 11:54:29 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 22039, batch size 1, GEMM bsz 1, KV-Cache Utils: 2.68%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 127, offloaded: 0
+2026-12-02 11:54:29 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 22153, batch size 1, GEMM bsz 7, KV-Cache Utils: 2.70%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 127, offloaded: 0
+2026-12-02 11:54:30 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 22268, batch size 1, GEMM bsz 1, KV-Cache Utils: 2.72%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 127, offloaded: 0
+2026-12-02 11:54:31 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 22382, batch size 1, GEMM bsz 1, KV-Cache Utils: 2.74%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 127, offloaded: 0
+2026-12-02 11:54:31 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 22496, batch size 1, GEMM bsz 1, KV-Cache Utils: 2.76%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 127, offloaded: 0
+Specgen inference: 100%|██████████| 128/128 [05:29<00:00,  3.54s/it]Specgen inference: 100%|██████████| 128/128 [05:29<00:00,  2.58s/it]
+2026-12-02 11:54:32 - [INFO] - (serve.scheduler.scheduler) - GRASS iteration log: 22571 rows written to /home/sydneydu/orcd/scratch/grass/runs/adaptive_test/req-31/replay-b00-forced-k06-n2rr-g0/iter_log.npz
+2026-12-02 11:54:32 - [INFO] - (serve.run) - Benchmarking Results:
++-----------------------------+------------------+
+| Metric                      |            Value |
++=============================+==================+
+| time (s)                    |    329.904       |
++-----------------------------+------------------+
+| Finished Requests           |    128           |
++-----------------------------+------------------+
+| Total Input Tokens          |  18872           |
++-----------------------------+------------------+
+| Total Output Tokens         | 815756           |
++-----------------------------+------------------+
+| Avg. Input Tokens           |    147.44        |
++-----------------------------+------------------+
+| Avg. Output Tokens          |   6373.09        |
++-----------------------------+------------------+
+| Input Throughput (tok/s)    |     57.2         |
++-----------------------------+------------------+
+| Output Throughput (tok/s)   |   2472.7         |
++-----------------------------+------------------+
+| Total Throughput (tok/s)    |   2529.91        |
++-----------------------------+------------------+
+| Graph Captured Tokens       |      1.86738e+06 |
++-----------------------------+------------------+
+| Graph Padded Tokens         | 698255           |
++-----------------------------+------------------+
+| Graph Captured Ratio        |    100           |
++-----------------------------+------------------+
+| Graph Padded Ratio          |     37.39        |
++-----------------------------+------------------+
+| Accepted Speculative Tokens | 673397           |
++-----------------------------+------------------+
+| Total Speculative Tokens    | 853138           |
++-----------------------------+------------------+
+| Acceptance Rate             |     78.93        |
++-----------------------------+------------------+
+== replay-b00-forced-k06-n2rr-g0: RUN OK  329.8 s in the engine loop, 22571 iterations, 815756 output tokens, acceptance 0.789, most requests offloaded at once 45
+== step costs from 10 run(s), 1905 windows, 1685 s: forward pass 5.874 ms; per query token 0.0224 ms; per KV token read 0.1484 us + 0.0139 us per query token; direct step 0.0224 ms + 0.1622 us/KV token; predicted/measured 1.000
+== fitted on the 10 earlier run(s) of adaptive draft length
+== 2 of 1907 windows left out as disturbed (more than 8% off the fit)
+== 352009 direct-decoding steps in these runs: the cost of a direct step is measured
+/home/sydneydu/orcd/scratch/grass/engine/l40s/conda/lib/python3.12/site-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+/home/sydneydu/orcd/scratch/grass/engine/l40s/conda/lib/python3.12/site-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+== replay-b00-forced-k08-n2joint_adapt-g0-a2-8p-x: 128 requests, prompt tokens 78 to 327, requested output tokens 2127 to 8192 (sum 815246), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8551, 'ignore_eos': True, 'spec_stride': 8}
+2026-12-02 11:54:51 - [INFO] - (serve.run) - Tensor parallelism with 1 ranks.
+2026-12-02 11:54:51 - [INFO] - (serve.run) - [debug]: enabled=False, torch_profiler=False
+2026-12-02 11:54:51 - [INFO] - (serve.run) - [Model]: ModelArgs(max_position_embeddings=40960, scaling_factor=1.0, low_freq_factor=None, high_freq_factor=None, vocab_size=151936, num_hidden_layers=28, num_attention_heads=16, num_key_value_heads=8, hidden_size=2048, intermediate_size=6144, head_dim=128, rope_theta=1000000, rms_norm_eps=1e-06, attention_bias=False, tie_word_embeddings=True, eos_token_id=151645, original_max_position_embeddings=None, model_name='Qwen/Qwen3-1.7B')
+2026-12-02 11:54:51 - [INFO] - (serve.run) - [Specgen]: clip_length=8551, max_position_embeddings=40960
+2026-12-02 11:54:51 - [INFO] - (root) - [Specgen Config] clip_length=8551, max_position_embeddings=40960
+2026-12-02 11:54:51 - [INFO] - (root) - [Specgen Config] All requests bounded: max_total_length (input+output) <= 8551
+2026-12-02 11:54:51 - [INFO] - (root) - GPU Size: 35.52 GB, Model Size: 3.17 GB, Available KV Memory: 32.35 GB, tokens per rank: 295K
+2026-12-02 11:54:51 - [INFO] - (serve.run) - eos_token_id: []
+2026-12-02 11:54:51 - [INFO] - (serve.utils) - model loading start
+Merging weights:   0%|          | 0/28 [00:00<?, ?it/s]Merging weights: 100%|██████████| 28/28 [00:00<00:00, 2902.63it/s]
+2026-12-02 11:55:05 - [INFO] - (serve.utils) - model loading done, elapsed 13.4365s
+2026-12-02 11:55:05 - [INFO] - (serve.utils) - model sharding start
+2026-12-02 11:55:05 - [INFO] - (serve.utils) - model sharding done, elapsed 0.0030s
+2026-12-02 11:55:05 - [INFO] - (serve.utils) - kv_pool initialization start
+2026-12-02 11:55:05 - [INFO] - (serve.model.model) - Host KV store: 454287 pages (1.5 x GPU pool of 302858), pinned
+2026-12-02 11:55:22,945 - INFO - backend.py:315 - flashinfer.jit: RAFT_INCLUDE_DIR: /home/sydneydu/orcd/scratch/grass/engine/l40s/conda/include
+2026-12-02 11:55:23 - [INFO] - (serve.utils) - kv_pool initialization done, elapsed 17.8429s
+2026-12-02 11:55:23 - [INFO] - (serve.utils) - attaching kv_pool start
+2026-12-02 11:55:23 - [INFO] - (serve.utils) - attaching kv_pool done, elapsed 0.0002s
+2026-12-02 11:55:23 - [INFO] - (serve.utils) - model compilation start
+2026-12-02 11:55:23 - [INFO] - (serve.model.graph_model) - Capturing CUDA graphs for batch sizes: [1, 2, 4, 8, 16, 32, 64, 128, 256, 384, 512, 640]
+Capturing graph:   0%|          | 0/12 [00:00<?, ?it/s]Capturing graph:   0%|          | 0/12 [00:00<?, ?it/s, Used Mem: 0.025 GB]Capturing graph:   8%|▊         | 1/12 [00:00<00:07,  1.41it/s, Used Mem: 0.025 GB]Capturing graph:   8%|▊         | 1/12 [00:00<00:07,  1.41it/s, Used Mem: 0.027 GB]Capturing graph:  17%|█▋        | 2/12 [00:00<00:04,  2.32it/s, Used Mem: 0.027 GB]Capturing graph:  17%|█▋        | 2/12 [00:01<00:04,  2.32it/s, Used Mem: 0.050 GB]Capturing graph:  25%|██▌       | 3/12 [00:01<00:03,  2.94it/s, Used Mem: 0.050 GB]Capturing graph:  25%|██▌       | 3/12 [00:01<00:03,  2.94it/s, Used Mem: 0.073 GB]Capturing graph:  33%|███▎      | 4/12 [00:01<00:02,  3.36it/s, Used Mem: 0.073 GB]Capturing graph:  33%|███▎      | 4/12 [00:01<00:02,  3.36it/s, Used Mem: 0.096 GB]Capturing graph:  42%|████▏     | 5/12 [00:01<00:01,  3.69it/s, Used Mem: 0.096 GB]Capturing graph:  42%|████▏     | 5/12 [00:01<00:01,  3.69it/s, Used Mem: 0.120 GB]Capturing graph:  50%|█████     | 6/12 [00:01<00:01,  3.88it/s, Used Mem: 0.120 GB]Capturing graph:  50%|█████     | 6/12 [00:02<00:01,  3.88it/s, Used Mem: 0.143 GB]Capturing graph:  58%|█████▊    | 7/12 [00:02<00:01,  4.00it/s, Used Mem: 0.143 GB]Capturing graph:  58%|█████▊    | 7/12 [00:02<00:01,  4.00it/s, Used Mem: 0.208 GB]Capturing graph:  67%|██████▋   | 8/12 [00:02<00:01,  3.88it/s, Used Mem: 0.208 GB]Capturing graph:  67%|██████▋   | 8/12 [00:02<00:01,  3.88it/s, Used Mem: 0.315 GB]Capturing graph:  75%|███████▌  | 9/12 [00:02<00:00,  3.78it/s, Used Mem: 0.315 GB]Capturing graph:  75%|███████▌  | 9/12 [00:02<00:00,  3.78it/s, Used Mem: 0.455 GB]Capturing graph:  83%|████████▎ | 10/12 [00:02<00:00,  3.55it/s, Used Mem: 0.455 GB]Capturing graph:  83%|████████▎ | 10/12 [00:03<00:00,  3.55it/s, Used Mem: 0.656 GB]Capturing graph:  92%|█████████▏| 11/12 [00:03<00:00,  3.36it/s, Used Mem: 0.656 GB]Capturing graph:  92%|█████████▏| 11/12 [00:03<00:00,  3.36it/s, Used Mem: 0.891 GB]Capturing graph: 100%|██████████| 12/12 [00:03<00:00,  3.05it/s, Used Mem: 0.891 GB]Capturing graph: 100%|██████████| 12/12 [00:03<00:00,  3.24it/s, Used Mem: 0.891 GB]
+Capturing graph:   0%|          | 0/12 [00:00<?, ?it/s]Capturing graph:   0%|          | 0/12 [00:00<?, ?it/s, Used Mem: 0.893 GB]Capturing graph:   8%|▊         | 1/12 [00:00<00:02,  4.45it/s, Used Mem: 0.893 GB]Capturing graph:   8%|▊         | 1/12 [00:00<00:02,  4.45it/s, Used Mem: 0.895 GB]Capturing graph:  17%|█▋        | 2/12 [00:00<00:02,  4.48it/s, Used Mem: 0.895 GB]Capturing graph:  17%|█▋        | 2/12 [00:00<00:02,  4.48it/s, Used Mem: 0.919 GB]Capturing graph:  25%|██▌       | 3/12 [00:00<00:02,  4.47it/s, Used Mem: 0.919 GB]Capturing graph:  25%|██▌       | 3/12 [00:00<00:02,  4.47it/s, Used Mem: 0.942 GB]Capturing graph:  33%|███▎      | 4/12 [00:00<00:01,  4.45it/s, Used Mem: 0.942 GB]Capturing graph:  33%|███▎      | 4/12 [00:01<00:01,  4.45it/s, Used Mem: 0.965 GB]Capturing graph:  42%|████▏     | 5/12 [00:01<00:01,  4.46it/s, Used Mem: 0.965 GB]Capturing graph:  42%|████▏     | 5/12 [00:01<00:01,  4.46it/s, Used Mem: 0.988 GB]Capturing graph:  50%|█████     | 6/12 [00:01<00:01,  4.43it/s, Used Mem: 0.988 GB]Capturing graph:  50%|█████     | 6/12 [00:01<00:01,  4.43it/s, Used Mem: 1.011 GB]Capturing graph:  58%|█████▊    | 7/12 [00:01<00:01,  4.38it/s, Used Mem: 1.011 GB]Capturing graph:  58%|█████▊    | 7/12 [00:01<00:01,  4.38it/s, Used Mem: 1.076 GB]Capturing graph:  67%|██████▋   | 8/12 [00:01<00:00,  4.22it/s, Used Mem: 1.076 GB]Capturing graph:  67%|██████▋   | 8/12 [00:02<00:00,  4.22it/s, Used Mem: 1.183 GB]Capturing graph:  75%|███████▌  | 9/12 [00:02<00:00,  3.99it/s, Used Mem: 1.183 GB]Capturing graph:  75%|███████▌  | 9/12 [00:02<00:00,  3.99it/s, Used Mem: 1.323 GB]Capturing graph:  83%|████████▎ | 10/12 [00:02<00:00,  3.69it/s, Used Mem: 1.323 GB]Capturing graph:  83%|████████▎ | 10/12 [00:02<00:00,  3.69it/s, Used Mem: 1.525 GB]Capturing graph:  92%|█████████▏| 11/12 [00:02<00:00,  3.37it/s, Used Mem: 1.525 GB]Capturing graph:  92%|█████████▏| 11/12 [00:03<00:00,  3.37it/s, Used Mem: 1.760 GB]Capturing graph: 100%|██████████| 12/12 [00:03<00:00,  3.06it/s, Used Mem: 1.760 GB]Capturing graph: 100%|██████████| 12/12 [00:03<00:00,  3.77it/s, Used Mem: 1.760 GB]
+2026-12-02 11:55:29 - [INFO] - (serve.model.graph_model) - CUDA graph construction finished.
+2026-12-02 11:55:29 - [INFO] - (serve.utils) - model compilation done, elapsed 6.8909s
+2026-12-02 11:55:29 - [INFO] - (serve.run) - Running SpecScheduler with args: {'model_name': 'Qwen/Qwen3-1.7B', 'max_batch_size': 128, 'num_requests': 128, 'admit_policy': 'offloading', 'tp_ranks': 1, 'kv_cache': 'pillar', 'eos_token_id': [], 'enable_wandb': False, 'async_cpu': True, 'enable_cuda_graph': True, 'chunk_size': 2048, 'batch_policy': 'greedy', 'trace_name': 'replay-b00-forced-k08-n2joint_adapt-g0-a2-8p-x', 'temperature': 1.0, 'enable_torch_profiler': False, 'profiler_result_dir': '/home/sydneydu/orcd/scratch/grass/runs/adaptive_test/req-31/replay-b00-forced-k08-n2joint_adapt-g0-a2-8p-x/engine', 'spec_stride': 8, 'budget_ratio': 0.05, 'num_min_budget': 192, 'num_sink_tokens': 4}
+Specgen inference:   0%|          | 0/128 [00:00<?, ?it/s]2026-12-02 11:55:31 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 99, batch size 100, GEMM bsz 262, KV-Cache Utils: 6.54%, Host KV-Cache Utils: 0.00%, remaining: 28, completed: 0, offloaded: 0
+2026-12-02 11:55:32 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 199, batch size 128, GEMM bsz 128, KV-Cache Utils: 11.95%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-02 11:55:33 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 299, batch size 128, GEMM bsz 128, KV-Cache Utils: 16.16%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-02 11:55:35 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 399, batch size 128, GEMM bsz 137, KV-Cache Utils: 20.35%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-02 11:55:37 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 499, batch size 128, GEMM bsz 186, KV-Cache Utils: 24.31%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-02 11:55:39 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 599, batch size 128, GEMM bsz 190, KV-Cache Utils: 27.81%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-02 11:55:41 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 699, batch size 128, GEMM bsz 247, KV-Cache Utils: 31.05%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-02 11:55:42 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 799, batch size 128, GEMM bsz 204, KV-Cache Utils: 34.25%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-02 11:55:44 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 899, batch size 128, GEMM bsz 203, KV-Cache Utils: 37.46%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-02 11:55:46 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 999, batch size 128, GEMM bsz 184, KV-Cache Utils: 40.67%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-02 11:55:47 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1099, batch size 128, GEMM bsz 194, KV-Cache Utils: 43.86%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-02 11:55:49 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1199, batch size 128, GEMM bsz 188, KV-Cache Utils: 47.01%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-02 11:55:51 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1299, batch size 128, GEMM bsz 190, KV-Cache Utils: 50.12%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-02 11:55:53 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1399, batch size 128, GEMM bsz 193, KV-Cache Utils: 53.18%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-02 11:55:55 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1499, batch size 128, GEMM bsz 218, KV-Cache Utils: 56.33%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-02 11:55:57 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1599, batch size 128, GEMM bsz 219, KV-Cache Utils: 59.44%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-02 11:55:59 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1699, batch size 128, GEMM bsz 185, KV-Cache Utils: 62.52%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-02 11:56:01 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1799, batch size 128, GEMM bsz 219, KV-Cache Utils: 65.61%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-02 11:56:03 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1899, batch size 128, GEMM bsz 192, KV-Cache Utils: 68.71%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-02 11:56:05 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1999, batch size 128, GEMM bsz 234, KV-Cache Utils: 71.80%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-02 11:56:07 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2099, batch size 128, GEMM bsz 198, KV-Cache Utils: 74.87%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-02 11:56:09 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2199, batch size 128, GEMM bsz 211, KV-Cache Utils: 77.94%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-02 11:56:11 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2299, batch size 128, GEMM bsz 232, KV-Cache Utils: 80.99%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-02 11:56:13 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2399, batch size 128, GEMM bsz 202, KV-Cache Utils: 84.03%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-02 11:56:15 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2499, batch size 128, GEMM bsz 230, KV-Cache Utils: 87.09%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+Specgen inference:   1%|          | 1/128 [00:47<1:41:15, 47.84s/it]2026-12-02 11:56:17 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2599, batch size 127, GEMM bsz 220, KV-Cache Utils: 89.38%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 1, offloaded: 0
+Specgen inference:   2%|▏         | 2/128 [00:49<42:51, 20.41s/it]  2026-12-02 11:56:19 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2699, batch size 126, GEMM bsz 198, KV-Cache Utils: 91.69%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 2, offloaded: 0
+Specgen inference:   2%|▏         | 3/128 [00:50<24:41, 11.86s/it]Specgen inference:   3%|▎         | 4/128 [00:51<15:19,  7.42s/it]2026-12-02 11:56:22 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2799, batch size 124, GEMM bsz 188, KV-Cache Utils: 93.12%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+Specgen inference:   4%|▍         | 5/128 [00:53<11:25,  5.57s/it]2026-12-02 11:56:24 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2899, batch size 123, GEMM bsz 178, KV-Cache Utils: 95.24%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
+2026-12-02 11:56:26 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2999, batch size 123, GEMM bsz 192, KV-Cache Utils: 98.14%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
+2026-12-02 11:56:28 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 996
+2026-12-02 11:56:28 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 996
+2026-12-02 11:56:29 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 209
+2026-12-02 11:56:29 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 946
+2026-12-02 11:56:29 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3099, batch size 121, GEMM bsz 154, KV-Cache Utils: 99.48%, Host KV-Cache Utils: 0.73%, remaining: 0, completed: 5, offloaded: 2
+2026-12-02 11:56:29 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 923
+2026-12-02 11:56:29 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 247
+2026-12-02 11:56:29 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 986
+2026-12-02 11:56:29 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 994
+2026-12-02 11:56:30 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 210
+2026-12-02 11:56:30 - [WARNING] - (serve.scheduler.scheduler) - Skip offloading STALL request, tweaking the strict monotonous length.
+2026-12-02 11:56:30 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 985
+2026-12-02 11:56:30 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 978
+2026-12-02 11:56:30 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 313
+2026-12-02 11:56:30 - [WARNING] - (serve.scheduler.scheduler) - Skip offloading STALL request, tweaking the strict monotonous length.
+2026-12-02 11:56:30 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1008
+2026-12-02 11:56:31 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1018
+2026-12-02 11:56:31 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 289
+2026-12-02 11:56:31 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3199, batch size 118, GEMM bsz 215, KV-Cache Utils: 99.96%, Host KV-Cache Utils: 2.59%, remaining: 0, completed: 5, offloaded: 5
+2026-12-02 11:56:31 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 995
+2026-12-02 11:56:31 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 970
+2026-12-02 11:56:32 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 350
+2026-12-02 11:56:32 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 964
+2026-12-02 11:56:32 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 960
+2026-12-02 11:56:32 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 337
+2026-12-02 11:56:32 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 956
+2026-12-02 11:56:33 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 987
+2026-12-02 11:56:33 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 369
+2026-12-02 11:56:33 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 993
+2026-12-02 11:56:33 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3299, batch size 114, GEMM bsz 153, KV-Cache Utils: 99.39%, Host KV-Cache Utils: 4.43%, remaining: 0, completed: 5, offloaded: 9
+2026-12-02 11:56:33 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 974
+2026-12-02 11:56:34 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 404
+2026-12-02 11:56:34 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1012
+2026-12-02 11:56:34 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 960
+2026-12-02 11:56:34 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 412
+2026-12-02 11:56:34 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 943
+2026-12-02 11:56:35 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 954
+Specgen inference:   5%|▍         | 6/128 [01:05<15:36,  7.67s/it]2026-12-02 11:56:35 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 2328
+2026-12-02 11:56:35 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1225
+2026-12-02 11:56:35 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 119
+2026-12-02 11:56:35 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 985
+2026-12-02 11:56:35 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 991
+2026-12-02 11:56:35 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3399, batch size 111, GEMM bsz 181, KV-Cache Utils: 99.44%, Host KV-Cache Utils: 5.53%, remaining: 0, completed: 6, offloaded: 11
+2026-12-02 11:56:35 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1007
+Specgen inference:   5%|▌         | 7/128 [01:06<10:55,  5.42s/it]2026-12-02 11:56:36 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 2500
+2026-12-02 11:56:36 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1402
+2026-12-02 11:56:36 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 293
+2026-12-02 11:56:36 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1011
+2026-12-02 11:56:36 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 953
+2026-12-02 11:56:36 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 958
+2026-12-02 11:56:37 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 451
+2026-12-02 11:56:37 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1015
+2026-12-02 11:56:37 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 932
+2026-12-02 11:56:37 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 527
+2026-12-02 11:56:38 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 957
+2026-12-02 11:56:38 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3499, batch size 108, GEMM bsz 179, KV-Cache Utils: 99.32%, Host KV-Cache Utils: 6.68%, remaining: 0, completed: 7, offloaded: 13
+2026-12-02 11:56:38 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1003
+Specgen inference:   6%|▋         | 8/128 [01:08<08:56,  4.47s/it]2026-12-02 11:56:38 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1929
+2026-12-02 11:56:38 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 834
+Specgen inference:   7%|▋         | 9/128 [01:08<06:14,  3.15s/it]2026-12-02 11:56:38 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1979
+2026-12-02 11:56:38 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 895
+2026-12-02 11:56:39 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 945
+2026-12-02 11:56:39 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 972
+2026-12-02 11:56:39 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1023
+2026-12-02 11:56:39 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 988
+2026-12-02 11:56:40 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 621
+2026-12-02 11:56:40 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3599, batch size 106, GEMM bsz 159, KV-Cache Utils: 99.86%, Host KV-Cache Utils: 7.04%, remaining: 0, completed: 9, offloaded: 13
+2026-12-02 11:56:40 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 985
+2026-12-02 11:56:40 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 972
+2026-12-02 11:56:41 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 635
+Specgen inference:   8%|▊         | 10/128 [01:11<05:41,  2.89s/it]2026-12-02 11:56:41 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 2535
+2026-12-02 11:56:41 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1424
+2026-12-02 11:56:41 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 660
+2026-12-02 11:56:41 - [WARNING] - (serve.scheduler.scheduler) - Skip offloading STALL request, tweaking the strict monotonous length.
+2026-12-02 11:56:41 - [WARNING] - (serve.scheduler.scheduler) - Skip offloading STALL request, tweaking the strict monotonous length.
+2026-12-02 11:56:41 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 973
+2026-12-02 11:56:41 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 984
+2026-12-02 11:56:41 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 685
+2026-12-02 11:56:42 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 969
+2026-12-02 11:56:42 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 970
+2026-12-02 11:56:42 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3699, batch size 103, GEMM bsz 180, KV-Cache Utils: 99.47%, Host KV-Cache Utils: 8.10%, remaining: 0, completed: 10, offloaded: 15
+2026-12-02 11:56:42 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 716
+2026-12-02 11:56:43 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 991
+2026-12-02 11:56:43 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 974
+2026-12-02 11:56:43 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 692
+2026-12-02 11:56:43 - [WARNING] - (serve.scheduler.scheduler) - Skip offloading STALL request, tweaking the strict monotonous length.
+2026-12-02 11:56:43 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 994
+2026-12-02 11:56:44 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1017
+2026-12-02 11:56:44 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 723
+2026-12-02 11:56:44 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3799, batch size 101, GEMM bsz 169, KV-Cache Utils: 99.96%, Host KV-Cache Utils: 9.51%, remaining: 0, completed: 10, offloaded: 17
+2026-12-02 11:56:44 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 990
+2026-12-02 11:56:45 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1005
+2026-12-02 11:56:45 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 754
+2026-12-02 11:56:45 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 979
+Specgen inference:   9%|▊         | 11/128 [01:15<06:42,  3.44s/it]2026-12-02 11:56:45 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 2358
+2026-12-02 11:56:45 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1254
+2026-12-02 11:56:45 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 152
+2026-12-02 11:56:45 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 989
+Specgen inference:   9%|▉         | 12/128 [01:16<04:44,  2.45s/it]2026-12-02 11:56:45 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 2833
+2026-12-02 11:56:45 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 1939
+2026-12-02 11:56:46 - [INFO] - (serve.scheduler.scheduler) - Restored offloaded request, available capacity: 846
+2026-12-02 11:56:46 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 958
+2026-12-02 11:56:46 - [WARNING] - (serve.scheduler.scheduler) - Skip offloading STALL request, tweaking the strict monotonous length.
+2026-12-02 11:56:46 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 971
+2026-12-02 11:56:46 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3899, batch size 98, GEMM bsz 136, KV-Cache Utils: 99.28%, Host KV-Cache Utils: 9.73%, remaining: 0, completed: 12, offloaded: 18
+2026-12-02 11:56:46 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1021
+2026-12-02 11:56:47 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 847
+2026-12-02 11:56:47 - [INFO] - (serve.scheduler.scheduler) - Offloaded request, available capacity: 1010
