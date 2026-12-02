@@ -282,3 +282,4 @@
 ### 2026-12-02 12:05 EST (teammate.sh)
 
 - finished runs (have/want):  adaptive:b5/N8=12/32 adaptive:b5/N32=16/128
+- claimed: adaptive-b9-n16 (2026-12-02 12:07 EST)
