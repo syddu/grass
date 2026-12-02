@@ -1,0 +1,43 @@
+{
+ "model": {
+  "forwards": 0.0061577528647911665,
+  "q": 1.623191446316105e-05,
+  "kv": 1.5156194460798198e-07,
+  "qkv": 1.1429424773008692e-08
+ },
+ "plain_measured": true,
+ "coef": {
+  "forwards": 0.0061577528647911665,
+  "n_draft": 1.623191446316105e-05,
+  "kv_draft": 1.6299136938099068e-07,
+  "n_verify": 0.00011362340124212734,
+  "kv_verify": 2.3156791801904283e-07
+ },
+ "plain": {
+  "n_normal": 1.623191446316105e-05,
+  "kv_normal": 1.6299136938099068e-07
+ },
+ "check": {
+  "windows": 3346,
+  "windows_left_out": 2,
+  "seconds": 2178.6809468399997,
+  "predicted_over_measured": 0.9999713281289394,
+  "median_abs_window_error": 0.006785721246865495,
+  "direct_steps": 469180,
+  "direct_steps_timed": 469180,
+  "direct_us_per_kv_token": 0.16299136938099068,
+  "direct_us_per_kv_token_ols": 0.16299136938098846,
+  "direct_us_per_kv_token_ols_se": 0.000687621743643054,
+  "active_mean_range": [
+   1.0,
+   32.0
+  ]
+ },
+ "own_runs_only": true,
+ "source": "fit_live_cost.py on replay-b00-forced-k08-n8rr-g0-a2-8p-x.csv, replay-b00-forced-k08-n8rr-g1-a2-8p-x.csv, replay-b00-forced-k08-n8rr-g2-a2-8p-x.csv, replay-b00-forced-k08-n8rr-g3-a2-8p-x.csv, replay-b00-forced-k08-n8rr-g4-a2-8p-x.csv, replay-b00-forced-k08-n8rr-g5-a2-8p-x.csv, replay-b00-forced-k08-n8rr-g6-a2-8p-x.csv, replay-b00-forced-k08-n8rr-g7-a2-8p-x.csv, replay-b01-forced-k08-n8rr-g0-a2-8p-x.csv, replay-b01-forced-k08-n8rr-g1-a2-8p-x.csv, replay-b01-forced-k08-n8rr-g2-a2-8p-x.csv, replay-b01-forced-k08-n8rr-g3-a2-8p-x.csv, replay-b01-forced-k08-n8rr-g4-a2-8p-x.csv, replay-b01-forced-k08-n8rr-g5-a2-8p-x.csv, replay-b01-forced-k08-n8rr-g6-a2-8p-x.csv, replay-b01-forced-k08-n8rr-g7-a2-8p-x.csv, replay-b02-forced-k08-n8rr-g0-a2-8p-x.csv, replay-b02-forced-k08-n8rr-g1-a2-8p-x.csv",
+ "notes": [
+  "fitted on the 18 earlier run(s) of adaptive draft length",
+  "2 of 3348 windows left out as disturbed (more than 8% off the fit)",
+  "469180 direct-decoding steps in these runs: the cost of a direct step is measured"
+ ]
+}
