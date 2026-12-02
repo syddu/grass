@@ -27,3 +27,7 @@
 
 - submitted: adaptive-b0-n16=31271989 adaptive-b0-n32=31271990 adaptive-b0-n8=31271995 adaptive-b0-n4,2,1=31271996
 - finished runs (have/want):  adaptive:b0/N16=0/48 adaptive:b0/N32=0/96 adaptive:b0/N8=0/24 adaptive:b0/N4,2,1=0/20
+
+### 2026-12-01 21:11 EST (teammate.sh)
+
+- finished runs (have/want):  adaptive:b0/N16=3/48 adaptive:b0/N32=4/96 adaptive:b0/N8=0/24 adaptive:b0/N4,2,1=0/20
