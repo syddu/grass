@@ -1,0 +1,14 @@
+Adaptive draft length with direct decoding (GRASS run) against S3R, same share on the same GPU in the same job.
+Positive = faster than S3R. 'first' = shares on which the costs were still being learned: no step costs
+yet (the run drafts 6 as S3R) or the direct step not yet measured (the run takes direct steps to measure it).
+Rollout time of a batch on N GPUs = its slowest share. GPU seconds = sum over the shares.
+
+batch 6, 16 GPU(s): 16 of 16 shares; rollout  108.5 s ->   97.4 s (+11.4%); GPU seconds  1684.1 ->  1506.6 (+11.8%); 26.6% of tokens direct; drafts accepted 0.791 -> 0.820
+
+By GPU count (mean over complete batches; shares: mean and standard error of the per-share change)
+  16 GPU(s): rollout +11.4% (per batch +11.4); GPU seconds +11.8%; shares with measured costs +11.8% +- 0.5 (16 shares); first shares none; nodes node1632, node4503
+
+Adaptive draft length with another placement (e.g. group-aware scheduling: 'both independently') against
+S3R of the same job. The shares differ between placements, so only the rollout time (slowest share) compares.
+batch 6, 16 GPU(s), joint_adapt: rollout  108.5 s ->   97.0 s (+11.9%)
+batch 6, 16 GPU(s), prompt_est: rollout  108.5 s ->   97.2 s (+11.6%)

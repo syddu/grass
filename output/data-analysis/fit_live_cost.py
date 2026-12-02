@@ -108,11 +108,12 @@ def fit(t):
         raise SystemExit(f"fit_live_cost: degenerate fit {m}; no cost file written")
     plain_steps = int(t.n_normal.sum())
     # The direct step counts as measured when enough of them were timed and the estimate does not hang
-    # on how the fit was made: ordinary least squares over all windows must give the same cost per KV
+    # on how the fit was made: ordinary least squares over the same windows must give the same cost per KV
     # token within MAX_DISAGREE, with a standard error of at most MAX_REL_SE of it.
     direct = m["kv"] + m["qkv"]
-    ols = np.linalg.lstsq(x, y, rcond=None)[0]
-    cov = ((y - x @ ols) ** 2).sum() / max(len(y) - x.shape[1], 1) * np.linalg.pinv(x.T @ x)
+    xk, yk = x[keep], y[keep]       # the same windows as the fit: a few disturbed ones would decide the test
+    ols = np.linalg.lstsq(xk, yk, rcond=None)[0]
+    cov = ((yk - xk @ ols) ** 2).sum() / max(len(yk) - xk.shape[1], 1) * np.linalg.pinv(xk.T @ xk)
     v = np.array([0.0, 0.0, 1.0, 1.0])
     direct_ols, direct_se = float(v @ ols), float(np.sqrt(max(v @ cov @ v, 0.0)))
     agree = direct_ols > 0 and abs(direct - direct_ols) <= MAX_DISAGREE * direct_ols and direct_se <= MAX_REL_SE * direct_ols

@@ -1,0 +1,20 @@
+Adaptive draft length with direct decoding (GRASS run) against S3R, same share on the same GPU in the same job.
+Positive = faster than S3R. 'first' = shares on which the costs were still being learned: no step costs
+yet (the run drafts 6 as S3R) or the direct step not yet measured (the run takes direct steps to measure it).
+Rollout time of a batch on N GPUs = its slowest share. GPU seconds = sum over the shares.
+
+batch 5,  1 GPU(s):  1 of 1 shares; rollout  598.5 s ->  609.6 s ( -1.8%); GPU seconds   598.5 ->   609.6 ( -1.8%);  5.9% of tokens direct; drafts accepted 0.785 -> 0.773
+batch 5,  2 GPU(s):  2 of 2 shares; rollout  317.1 s ->  321.2 s ( -1.3%); GPU seconds   629.4 ->   640.1 ( -1.7%);  5.4% of tokens direct; drafts accepted 0.789 -> 0.781
+batch 5,  4 GPU(s):  4 of 4 shares; rollout  178.3 s ->  176.4 s ( +1.1%); GPU seconds   690.9 ->   690.3 ( +0.1%);  8.1% of tokens direct; drafts accepted 0.781 -> 0.788
+
+By GPU count (mean over complete batches; shares: mean and standard error of the per-share change)
+   1 GPU(s): rollout  -1.8% (per batch -1.8); GPU seconds  -1.8%; shares with measured costs  -1.8% +- nan (1 shares); first shares none; nodes node3008
+   2 GPU(s): rollout  -1.3% (per batch -1.3); GPU seconds  -1.7%; shares with measured costs  -1.7% +- 0.4 (2 shares); first shares none; nodes node3008
+   4 GPU(s): rollout  +1.1% (per batch +1.1); GPU seconds  +0.1%; shares with measured costs  +0.1% +- 0.8 (4 shares); first shares none; nodes node3008
+
+Adaptive draft length with another placement (e.g. group-aware scheduling: 'both independently') against
+S3R of the same job. The shares differ between placements, so only the rollout time (slowest share) compares.
+batch 5,  2 GPU(s), groups_est: rollout  317.1 s ->  317.7 s ( -0.2%)
+batch 5,  2 GPU(s), joint_adapt: rollout  317.1 s ->  319.2 s ( -0.7%)
+batch 5,  4 GPU(s), groups_est: rollout  178.3 s ->  172.8 s ( +3.2%)
+batch 5,  4 GPU(s), joint_adapt: rollout  178.3 s ->  176.7 s ( +0.9%)
