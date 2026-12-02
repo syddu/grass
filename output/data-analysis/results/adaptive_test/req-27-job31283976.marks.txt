@@ -75,3 +75,11 @@
 == replay-b03-forced-k08-n32joint_adapt-g3-a2-8p-x: RUN OK  75.9 s in the engine loop, 9090 iterations, 42336 output tokens, acceptance 0.837, most requests offloaded at once 0
 == replay-b03-forced-k06-n32rr-g3: 8 requests, prompt tokens 97 to 177, requested output tokens 1518 to 8192 (sum 39779), ignore_eos=True
 == engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8401, 'ignore_eos': True, 'spec_stride': 6}
+== replay-b03-forced-k06-n32rr-g3: RUN OK  82.0 s in the engine loop, 12228 iterations, 39797 output tokens, acceptance 0.810, most requests offloaded at once 0
+== step costs from 8 run(s), 1146 windows, 615 s: forward pass 6.137 ms; per query token 0.0070 ms; per KV token read 0.1454 us + 0.0185 us per query token; direct step 0.0070 ms + 0.1639 us/KV token; predicted/measured 1.000
+== fitted on the 8 earlier run(s) of adaptive draft length
+== 1 of 1147 windows left out as disturbed (more than 8% off the fit)
+== 274593 direct-decoding steps in these runs: the cost of a direct step is measured
+== replay-b03-forced-k08-n32prompt_est-g3-a2-8p-x: 8 requests, prompt tokens 82 to 410, requested output tokens 2052 to 8192 (sum 46879), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8634, 'ignore_eos': True, 'spec_stride': 8}
+[2026-12-02T05:56:21.771] error: *** JOB 31283976 ON node4504 CANCELLED AT 2026-12-02T05:56:21 DUE TO PREEMPTION ***
