@@ -1,0 +1,43 @@
+{
+ "model": {
+  "forwards": 0.006065176237914499,
+  "q": 1.3106122714441737e-05,
+  "kv": 1.4994321051688958e-07,
+  "qkv": 1.6622056068275477e-08
+ },
+ "plain_measured": true,
+ "coef": {
+  "forwards": 0.006065176237914499,
+  "n_draft": 1.3106122714441737e-05,
+  "kv_draft": 1.6656526658516506e-07,
+  "n_verify": 9.174285900109216e-05,
+  "kv_verify": 2.6629760299481794e-07
+ },
+ "plain": {
+  "n_normal": 1.3106122714441737e-05,
+  "kv_normal": 1.6656526658516506e-07
+ },
+ "check": {
+  "windows": 2757,
+  "windows_left_out": 3,
+  "seconds": 1436.99290515,
+  "predicted_over_measured": 0.9998194117112291,
+  "median_abs_window_error": 0.006227732291355315,
+  "direct_steps": 528797,
+  "direct_steps_timed": 528797,
+  "direct_us_per_kv_token": 0.16656526658516504,
+  "direct_us_per_kv_token_ols": 0.16656526658516554,
+  "direct_us_per_kv_token_ols_se": 0.00033513222753125347,
+  "active_mean_range": [
+   1.0,
+   8.0
+  ]
+ },
+ "own_runs_only": true,
+ "source": "fit_live_cost.py on replay-b01-forced-k08-n32rr-g0-a2-8p-x.csv, replay-b01-forced-k08-n32rr-g1-a2-8p-x.csv, replay-b01-forced-k08-n32rr-g10-a2-8p-x.csv, replay-b01-forced-k08-n32rr-g11-a2-8p-x.csv, replay-b01-forced-k08-n32rr-g12-a2-8p-x.csv, replay-b01-forced-k08-n32rr-g13-a2-8p-x.csv, replay-b01-forced-k08-n32rr-g14-a2-8p-x.csv, replay-b01-forced-k08-n32rr-g15-a2-8p-x.csv, replay-b01-forced-k08-n32rr-g16-a2-8p-x.csv, replay-b01-forced-k08-n32rr-g17-a2-8p-x.csv, replay-b01-forced-k08-n32rr-g2-a2-8p-x.csv, replay-b01-forced-k08-n32rr-g3-a2-8p-x.csv, replay-b01-forced-k08-n32rr-g4-a2-8p-x.csv, replay-b01-forced-k08-n32rr-g5-a2-8p-x.csv, replay-b01-forced-k08-n32rr-g6-a2-8p-x.csv, replay-b01-forced-k08-n32rr-g7-a2-8p-x.csv, replay-b01-forced-k08-n32rr-g8-a2-8p-x.csv, replay-b01-forced-k08-n32rr-g9-a2-8p-x.csv",
+ "notes": [
+  "fitted on the 18 earlier run(s) of adaptive draft length",
+  "3 of 2760 windows left out as disturbed (more than 8% off the fit)",
+  "528797 direct-decoding steps in these runs: the cost of a direct step is measured"
+ ]
+}
