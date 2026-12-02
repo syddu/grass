@@ -84,7 +84,13 @@ def run_name(args) -> str:
     policy = getattr(args, "batch_policy", "greedy")
     name = name if policy == "greedy" or args.mode == "full" else f"{name}-{policy}"
     rule = getattr(args, "draft_rule", "")
-    return f"{name}-d{rule.replace(':', 'x')}" if rule and args.mode != "full" else name
+    name = f"{name}-d{rule.replace(':', 'x')}" if rule and args.mode != "full" else name
+    adaptive = getattr(args, "adaptive", "")
+    if adaptive and args.mode != "full":   # "2-8+plain,force=0/6" -> "-a2-8p"; --run-tag tells variants apart
+        name += "-a" + adaptive.split(",")[0].replace("+plain", "p")
+    if getattr(args, "temperature", None) is not None:
+        name += f"-temp{args.temperature:g}"
+    return name + (f"-{args.run_tag}" if getattr(args, "run_tag", "") else "")
 
 
 def load_prompts(path: Path, batch_id: int) -> list[dict]:
@@ -296,6 +302,25 @@ def main() -> None:
     ap.add_argument("--draft-rule", default="",
                     help="draft length by number of running requests, e.g. '12:4' (engine GRASS_DRAFT_BY_ACTIVE); "
                          "'joint' with --placement joint_est: this share's tail draft length from the plan")
+    ap.add_argument("--adaptive", default="",
+                    help="adaptive draft length per request and round (engine GRASS_ADAPTIVE_DRAFT, "
+                         "serve/scheduler/adaptive_draft.py): '2-8' or '2-8+plain' (direct decoding as an option); "
+                         "--stride is then the longest draft the engine is built for")
+    ap.add_argument("--adaptive-cost", default="",
+                    help="step costs the adaptive draft length uses (fit_live_cost.py on earlier runs of the same "
+                         "GPU); without it every round drafts 6 tokens")
+    ap.add_argument("--temperature", type=float, default=None,
+                    help="sampling temperature instead of 1.0; 0 = greedy decoding (for output comparisons)")
+    ap.add_argument("--run-tag", default="", help="appended to the run's name, to tell variants of one arm apart")
+    ap.add_argument("--kv-pool-tokens", type=int, default=0,
+                    help="check runs only: limit the engine's GPU KV pool to this many tokens (engine "
+                         "GRASS_KV_POOL_TOKENS), so that a small test has to pause requests; use with --run-tag")
+    ap.add_argument("--save-tokens", action="store_true",
+                    help="also write <name>-tokens.json with the output token ids of every request")
+    ap.add_argument("--token-margin", action="store_true",
+                    help="with --temperature 0 and --save-tokens: also record, for every generated token, the highest "
+                         "logit, its lead over the second highest and the two token ids, and for every verified round "
+                         "the drafted and the verified tokens (engine GRASS_TOKEN_MARGIN)")
     ap.add_argument("--shards", type=int, default=1,
                     help="replay only: the batch is split over this many GPUs; this run replays one share")
     ap.add_argument("--shard", type=int, default=0, help="replay only: which share (0 .. shards-1)")
@@ -368,6 +393,8 @@ def main() -> None:
                   ignore_eos=ignore_eos)
     if args.mode == "pillar":
         config["spec_stride"] = args.stride
+    if args.temperature is not None:
+        config["temperature"] = args.temperature
     print(f"== {name}: {len(reqs)} requests, prompt tokens {min(len(i) for i, _ in reqs)} to {longest_prompt}, "
           f"requested output tokens {min(n for _, n in reqs)} to {max(n for _, n in reqs)} "
           f"(sum {sum(n for _, n in reqs)}), ignore_eos={ignore_eos}", flush=True)
@@ -381,6 +408,10 @@ def main() -> None:
     os.environ["GRASS_ITER_LOG"] = str(log_path)
     rule = workload.get("joint_draft_rule", "") if args.draft_rule == "joint" else args.draft_rule
     os.environ["GRASS_DRAFT_BY_ACTIVE"] = rule if args.mode == "pillar" else ""
+    os.environ["GRASS_ADAPTIVE_DRAFT"] = args.adaptive if args.mode == "pillar" else ""
+    os.environ["GRASS_ADAPTIVE_COST"] = args.adaptive_cost if args.mode == "pillar" else ""
+    os.environ["GRASS_TOKEN_MARGIN"] = "1" if args.token_margin else ""
+    os.environ["GRASS_KV_POOL_TOKENS"] = str(args.kv_pool_tokens) if args.kv_pool_tokens else ""
     if args.batch_policy == "step" and args.mode == "pillar":
         # All requests verify in the same iteration: the verify buffer must hold the KV of the whole
         # batch (the authors' 256K faults once the pool is fuller than that), and verify passes above
@@ -406,6 +437,12 @@ def main() -> None:
         "subset": getattr(args, "subset", ""),
         "draft_rule": getattr(args, "draft_rule", ""),
         "draft_rule_resolved": os.environ.get("GRASS_DRAFT_BY_ACTIVE", ""),
+        "adaptive": os.environ.get("GRASS_ADAPTIVE_DRAFT", ""),
+        "adaptive_cost_file": os.environ.get("GRASS_ADAPTIVE_COST", ""),
+        "adaptive_cost": (json.loads(Path(args.adaptive_cost).read_text())
+                          if args.adaptive_cost and args.mode == "pillar" else None),
+        "temperature": config["temperature"],
+        "per_request_plain_steps": [o.get("plain_steps", 0) for o in outputs],
         "acceptance_table": getattr(args, "acceptance_table", ""),
         "estimate_table": getattr(args, "estimate_table", ""),
         "shards": getattr(args, "shards", 1), "shard": getattr(args, "shard", 0),
@@ -421,6 +458,18 @@ def main() -> None:
         "first_stop": [first_stop(o["output_token_ids"], stop_ids) for o in outputs],
         **workload,
     }
+    import serve as _serve   # which engine source was run (the job may put its own tree first on the path)
+    summary["engine_source"] = str(Path(list(_serve.__path__)[0]).resolve().parent)
+    if args.save_tokens:
+        args.results.mkdir(parents=True, exist_ok=True)
+        (args.results / f"{name}-tokens.json").write_text(json.dumps(
+            {"prompt_tokens": summary["prompt_tokens"], "requested_output_tokens": summary["requested_output_tokens"],
+             "output_token_ids": [[int(t) for t in o["output_token_ids"]] for o in outputs],
+             # per request: [index in the output, highest logit, lead over the second, token id, token id]
+             "token_margin": [[list(m) for m in o.get("token_margin", [])] for o in outputs],
+             # per request and verified round: [iteration, index in the output of the first drafted token,
+             # drafted token ids, token ids after verification (accepted drafts + one more token)]
+             "verify_log": [[list(v) for v in o.get("verify_log", [])] for o in outputs]}) + "\n")
     try:   # per-request acceptance; needs the engine's GRASS counters, skipped quietly without them
         import numpy as np
         spec_summary, spec_arrays = spec_record(outputs)
