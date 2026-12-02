@@ -252,8 +252,9 @@ accest_prep() {   # <batches>: the acceptance table the joint method plans with 
     if [ -f "$src" ]; then
       [ "$dry" = 1 ] && continue
       mkdir -p results/acceptance-est
-      if python3 acceptance_table.py "$src" "$at"; then say "made $at from $src"
-      else say "could not make $at from $src"; rm -f "$at"; PROBLEMS=1; fi
+      # the venv's Python (the login node's python3 can be 3.6); a failure only holds back this batch's joint runs
+      if ( source "$GRASS_ENV/bin/activate" 2>/dev/null; python acceptance_table.py "$src" "$at" ); then say "made $at from $src"
+      else say "could not make $at from $src (this batch's joint runs wait; tell Sydney)"; rm -f "$at"; fi
     elif job_active "accest-$b"; then say "running accest-$b (replay of the estimate trace of batch $b)"; MOVING=1
     else KINDS="timing sweep" submit "accest-$b" 0 GRASS_SET=replay GRASS_TAG=est GRASS_LENGTH_DIR=results/lengths-est \
            GRASS_BATCH_ID="$b" GRASS_SHARDS=1 GRASS_COMBOS="forced:6/rr" -- slurm/engine_profile.sbatch; fi
