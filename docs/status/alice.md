@@ -254,3 +254,4 @@
 
 - finished runs (have/want):  adaptive:b5/N8=2/32 adaptive:b5/N32=2/128
 - claimed: adaptive-b9-n4,2,1 (2026-12-02 11:37 EST)
+- claimed: adaptive-b9-n8 (2026-12-02 11:37 EST)
