@@ -114,7 +114,7 @@ claim() {   # <key>: help mode: record the job in docs/status/<who>.md and push 
   if t=$(taken "$1"); then say "skipping $1: $t's account took it just now"; return 1; fi
   mkdir -p "$(dirname "$status")"
   echo "- claimed: $1 ($(date '+%Y-%m-%d %H:%M %Z'))" >> "$status"
-  git -C "$repo" add "$status" && git -C "$repo" commit -q -m "Claim $1 for Sydney's account" \
+  git -C "$repo" add "$status" && git -C "$repo" commit -q -m "Claim $1 for $who's account" \
     && (cd "$repo" && sync_main) && git -C "$repo" push -q origin HEAD:main && return 0
   say "could not push the claim of $1; it is tried again on the next pass"; return 1
 }
