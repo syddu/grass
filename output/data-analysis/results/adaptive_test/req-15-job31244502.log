@@ -1,322 +1,321 @@
- 0/12 [00:00<?, ?it/s, Used Mem: 0.893 GB]Capturing graph:   8%|▊         | 1/12 [00:00<00:02,  5.38it/s, Used Mem: 0.893 GB]Capturing graph:   8%|▊         | 1/12 [00:00<00:02,  5.38it/s, Used Mem: 0.895 GB]Capturing graph:  17%|█▋        | 2/12 [00:00<00:01,  5.55it/s, Used Mem: 0.895 GB]Capturing graph:  17%|█▋        | 2/12 [00:00<00:01,  5.55it/s, Used Mem: 0.919 GB]Capturing graph:  25%|██▌       | 3/12 [00:00<00:01,  5.74it/s, Used Mem: 0.919 GB]Capturing graph:  25%|██▌       | 3/12 [00:00<00:01,  5.74it/s, Used Mem: 0.942 GB]Capturing graph:  33%|███▎      | 4/12 [00:00<00:01,  5.82it/s, Used Mem: 0.942 GB]Capturing graph:  33%|███▎      | 4/12 [00:00<00:01,  5.82it/s, Used Mem: 0.965 GB]Capturing graph:  42%|████▏     | 5/12 [00:00<00:01,  5.87it/s, Used Mem: 0.965 GB]Capturing graph:  42%|████▏     | 5/12 [00:01<00:01,  5.87it/s, Used Mem: 0.988 GB]Capturing graph:  50%|█████     | 6/12 [00:01<00:01,  5.87it/s, Used Mem: 0.988 GB]Capturing graph:  50%|█████     | 6/12 [00:01<00:01,  5.87it/s, Used Mem: 1.011 GB]Capturing graph:  58%|█████▊    | 7/12 [00:01<00:00,  5.81it/s, Used Mem: 1.011 GB]Capturing graph:  58%|█████▊    | 7/12 [00:01<00:00,  5.81it/s, Used Mem: 1.076 GB]Capturing graph:  67%|██████▋   | 8/12 [00:01<00:00,  5.59it/s, Used Mem: 1.076 GB]Capturing graph:  67%|██████▋   | 8/12 [00:01<00:00,  5.59it/s, Used Mem: 1.183 GB]Capturing graph:  75%|███████▌  | 9/12 [00:01<00:00,  5.16it/s, Used Mem: 1.183 GB]Capturing graph:  75%|███████▌  | 9/12 [00:01<00:00,  5.16it/s, Used Mem: 1.323 GB]Capturing graph:  83%|████████▎ | 10/12 [00:01<00:00,  4.66it/s, Used Mem: 1.323 GB]Capturing graph:  83%|████████▎ | 10/12 [00:02<00:00,  4.66it/s, Used Mem: 1.525 GB]Capturing graph:  92%|█████████▏| 11/12 [00:02<00:00,  4.15it/s, Used Mem: 1.525 GB]Capturing graph:  92%|█████████▏| 11/12 [00:02<00:00,  4.15it/s, Used Mem: 1.760 GB]Capturing graph: 100%|██████████| 12/12 [00:02<00:00,  3.69it/s, Used Mem: 1.760 GB]Capturing graph: 100%|██████████| 12/12 [00:02<00:00,  4.74it/s, Used Mem: 1.760 GB]
-2026-12-01 23:00:42 - [INFO] - (serve.model.graph_model) - CUDA graph construction finished.
-2026-12-01 23:00:42 - [INFO] - (serve.utils) - model compilation done, elapsed 5.5362s
-2026-12-01 23:00:42 - [INFO] - (serve.run) - Running SpecScheduler with args: {'model_name': 'Qwen/Qwen3-1.7B', 'max_batch_size': 128, 'num_requests': 8, 'admit_policy': 'offloading', 'tp_ranks': 1, 'kv_cache': 'pillar', 'eos_token_id': [], 'enable_wandb': False, 'async_cpu': True, 'enable_cuda_graph': True, 'chunk_size': 2048, 'batch_policy': 'greedy', 'trace_name': 'replay-b02-forced-k06-n32rr-g1', 'temperature': 1.0, 'enable_torch_profiler': False, 'profiler_result_dir': '/home/sydneydu/orcd/scratch/grass/runs/adaptive_test/req-15/replay-b02-forced-k06-n32rr-g1/engine', 'spec_stride': 6, 'budget_ratio': 0.05, 'num_min_budget': 192, 'num_sink_tokens': 4}
-Specgen inference:   0%|          | 0/8 [00:00<?, ?it/s]2026-12-01 23:00:42 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 99, batch size 8, GEMM bsz 13, KV-Cache Utils: 0.53%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-01 23:00:43 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 199, batch size 8, GEMM bsz 13, KV-Cache Utils: 0.76%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-01 23:00:44 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 299, batch size 8, GEMM bsz 13, KV-Cache Utils: 0.98%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-01 23:00:44 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 399, batch size 8, GEMM bsz 13, KV-Cache Utils: 1.20%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-01 23:00:45 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 499, batch size 8, GEMM bsz 13, KV-Cache Utils: 1.41%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-01 23:00:46 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 599, batch size 8, GEMM bsz 13, KV-Cache Utils: 1.61%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-01 23:00:46 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 699, batch size 8, GEMM bsz 13, KV-Cache Utils: 1.81%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-01 23:00:47 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 799, batch size 8, GEMM bsz 13, KV-Cache Utils: 2.01%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-01 23:00:48 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 899, batch size 8, GEMM bsz 13, KV-Cache Utils: 2.21%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-01 23:00:48 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 999, batch size 8, GEMM bsz 13, KV-Cache Utils: 2.41%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-01 23:00:49 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1099, batch size 8, GEMM bsz 13, KV-Cache Utils: 2.61%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-01 23:00:50 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1199, batch size 8, GEMM bsz 13, KV-Cache Utils: 2.81%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-01 23:00:51 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1299, batch size 8, GEMM bsz 13, KV-Cache Utils: 3.00%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-01 23:00:51 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1399, batch size 8, GEMM bsz 13, KV-Cache Utils: 3.20%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-01 23:00:52 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1499, batch size 8, GEMM bsz 13, KV-Cache Utils: 3.40%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-01 23:00:53 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1599, batch size 8, GEMM bsz 13, KV-Cache Utils: 3.60%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-01 23:00:53 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1699, batch size 8, GEMM bsz 13, KV-Cache Utils: 3.79%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-01 23:00:54 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1799, batch size 8, GEMM bsz 13, KV-Cache Utils: 3.98%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-01 23:00:55 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1899, batch size 8, GEMM bsz 13, KV-Cache Utils: 4.18%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-01 23:00:55 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1999, batch size 8, GEMM bsz 13, KV-Cache Utils: 4.38%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-01 23:00:56 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2099, batch size 8, GEMM bsz 13, KV-Cache Utils: 4.56%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-01 23:00:57 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2199, batch size 8, GEMM bsz 13, KV-Cache Utils: 4.75%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-01 23:00:57 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2299, batch size 8, GEMM bsz 13, KV-Cache Utils: 4.95%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-01 23:00:58 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2399, batch size 8, GEMM bsz 13, KV-Cache Utils: 5.14%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-01 23:00:59 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2499, batch size 8, GEMM bsz 13, KV-Cache Utils: 5.32%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-Specgen inference:  12%|█▎        | 1/8 [00:17<02:00, 17.27s/it]2026-12-01 23:01:00 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2599, batch size 6, GEMM bsz 11, KV-Cache Utils: 4.10%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 2, offloaded: 0
-2026-12-01 23:01:00 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2699, batch size 6, GEMM bsz 6, KV-Cache Utils: 4.23%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 2, offloaded: 0
-2026-12-01 23:01:01 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2799, batch size 6, GEMM bsz 11, KV-Cache Utils: 4.37%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 2, offloaded: 0
-2026-12-01 23:01:02 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2899, batch size 6, GEMM bsz 6, KV-Cache Utils: 4.51%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 2, offloaded: 0
-2026-12-01 23:01:02 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2999, batch size 6, GEMM bsz 11, KV-Cache Utils: 4.65%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 2, offloaded: 0
-2026-12-01 23:01:03 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3099, batch size 6, GEMM bsz 6, KV-Cache Utils: 4.79%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 2, offloaded: 0
-2026-12-01 23:01:04 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3199, batch size 6, GEMM bsz 11, KV-Cache Utils: 4.93%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 2, offloaded: 0
-2026-12-01 23:01:04 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3299, batch size 6, GEMM bsz 6, KV-Cache Utils: 5.07%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 2, offloaded: 0
-2026-12-01 23:01:05 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3399, batch size 6, GEMM bsz 11, KV-Cache Utils: 5.20%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 2, offloaded: 0
-2026-12-01 23:01:06 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3499, batch size 6, GEMM bsz 6, KV-Cache Utils: 5.34%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 2, offloaded: 0
-2026-12-01 23:01:06 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3599, batch size 6, GEMM bsz 11, KV-Cache Utils: 5.48%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 2, offloaded: 0
-2026-12-01 23:01:07 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3699, batch size 6, GEMM bsz 6, KV-Cache Utils: 5.61%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 2, offloaded: 0
-2026-12-01 23:01:08 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3799, batch size 6, GEMM bsz 11, KV-Cache Utils: 5.75%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 2, offloaded: 0
-2026-12-01 23:01:08 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3899, batch size 6, GEMM bsz 6, KV-Cache Utils: 5.88%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 2, offloaded: 0
-2026-12-01 23:01:09 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3999, batch size 6, GEMM bsz 11, KV-Cache Utils: 6.02%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 2, offloaded: 0
-2026-12-01 23:01:10 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4099, batch size 6, GEMM bsz 6, KV-Cache Utils: 6.17%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 2, offloaded: 0
-2026-12-01 23:01:11 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4199, batch size 6, GEMM bsz 11, KV-Cache Utils: 6.30%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 2, offloaded: 0
-2026-12-01 23:01:11 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4299, batch size 6, GEMM bsz 6, KV-Cache Utils: 6.44%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 2, offloaded: 0
-2026-12-01 23:01:12 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4399, batch size 6, GEMM bsz 11, KV-Cache Utils: 6.58%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 2, offloaded: 0
-2026-12-01 23:01:13 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4499, batch size 6, GEMM bsz 6, KV-Cache Utils: 6.71%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 2, offloaded: 0
-2026-12-01 23:01:13 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4599, batch size 6, GEMM bsz 11, KV-Cache Utils: 6.85%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 2, offloaded: 0
-Specgen inference:  38%|███▊      | 3/8 [00:32<00:49,  9.95s/it]2026-12-01 23:01:14 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4699, batch size 5, GEMM bsz 5, KV-Cache Utils: 5.74%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:15 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4799, batch size 5, GEMM bsz 10, KV-Cache Utils: 5.86%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:15 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4899, batch size 5, GEMM bsz 5, KV-Cache Utils: 5.97%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:16 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4999, batch size 5, GEMM bsz 10, KV-Cache Utils: 6.09%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:17 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5099, batch size 5, GEMM bsz 5, KV-Cache Utils: 6.20%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:18 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5199, batch size 5, GEMM bsz 10, KV-Cache Utils: 6.32%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:18 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5299, batch size 5, GEMM bsz 5, KV-Cache Utils: 6.43%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:19 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5399, batch size 5, GEMM bsz 10, KV-Cache Utils: 6.55%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:20 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5499, batch size 5, GEMM bsz 5, KV-Cache Utils: 6.66%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:20 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5599, batch size 5, GEMM bsz 10, KV-Cache Utils: 6.78%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:21 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5699, batch size 5, GEMM bsz 5, KV-Cache Utils: 6.90%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:22 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5799, batch size 5, GEMM bsz 10, KV-Cache Utils: 7.01%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:22 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5899, batch size 5, GEMM bsz 5, KV-Cache Utils: 7.12%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:23 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5999, batch size 5, GEMM bsz 10, KV-Cache Utils: 7.24%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:24 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6099, batch size 5, GEMM bsz 5, KV-Cache Utils: 7.35%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:25 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6199, batch size 5, GEMM bsz 10, KV-Cache Utils: 7.46%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:25 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6299, batch size 5, GEMM bsz 5, KV-Cache Utils: 7.57%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:26 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6399, batch size 5, GEMM bsz 10, KV-Cache Utils: 7.69%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:27 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6499, batch size 5, GEMM bsz 5, KV-Cache Utils: 7.79%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:27 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6599, batch size 5, GEMM bsz 10, KV-Cache Utils: 7.91%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:28 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6699, batch size 5, GEMM bsz 5, KV-Cache Utils: 8.02%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:29 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6799, batch size 5, GEMM bsz 10, KV-Cache Utils: 8.14%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:30 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6899, batch size 5, GEMM bsz 5, KV-Cache Utils: 8.24%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:30 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6999, batch size 5, GEMM bsz 10, KV-Cache Utils: 8.36%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:31 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7099, batch size 5, GEMM bsz 5, KV-Cache Utils: 8.47%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:32 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7199, batch size 5, GEMM bsz 10, KV-Cache Utils: 8.59%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:32 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7299, batch size 5, GEMM bsz 5, KV-Cache Utils: 8.71%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:33 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7399, batch size 5, GEMM bsz 10, KV-Cache Utils: 8.84%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:34 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7499, batch size 5, GEMM bsz 5, KV-Cache Utils: 8.96%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:35 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7599, batch size 5, GEMM bsz 10, KV-Cache Utils: 9.09%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:35 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7699, batch size 5, GEMM bsz 5, KV-Cache Utils: 9.20%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:36 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7799, batch size 5, GEMM bsz 10, KV-Cache Utils: 9.32%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:37 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7899, batch size 5, GEMM bsz 5, KV-Cache Utils: 9.43%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:37 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7999, batch size 5, GEMM bsz 10, KV-Cache Utils: 9.56%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:38 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 8099, batch size 5, GEMM bsz 5, KV-Cache Utils: 9.67%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:39 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 8199, batch size 5, GEMM bsz 10, KV-Cache Utils: 9.79%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:40 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 8299, batch size 5, GEMM bsz 5, KV-Cache Utils: 9.91%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:01:40 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 8399, batch size 5, GEMM bsz 10, KV-Cache Utils: 10.03%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-Specgen inference:  50%|█████     | 4/8 [00:59<01:03, 15.96s/it]2026-12-01 23:01:41 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 8499, batch size 4, GEMM bsz 4, KV-Cache Utils: 8.12%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:01:42 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 8599, batch size 4, GEMM bsz 9, KV-Cache Utils: 8.22%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:01:43 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 8699, batch size 4, GEMM bsz 4, KV-Cache Utils: 8.32%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:01:43 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 8799, batch size 4, GEMM bsz 9, KV-Cache Utils: 8.42%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:01:44 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 8899, batch size 4, GEMM bsz 4, KV-Cache Utils: 8.52%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:01:45 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 8999, batch size 4, GEMM bsz 9, KV-Cache Utils: 8.62%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:01:45 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 9099, batch size 4, GEMM bsz 4, KV-Cache Utils: 8.73%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:01:46 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 9199, batch size 4, GEMM bsz 9, KV-Cache Utils: 8.82%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:01:47 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 9299, batch size 4, GEMM bsz 4, KV-Cache Utils: 8.93%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:01:47 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 9399, batch size 4, GEMM bsz 9, KV-Cache Utils: 9.04%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:01:48 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 9499, batch size 4, GEMM bsz 4, KV-Cache Utils: 9.15%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:01:49 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 9599, batch size 4, GEMM bsz 9, KV-Cache Utils: 9.25%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:01:50 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 9699, batch size 4, GEMM bsz 4, KV-Cache Utils: 9.36%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:01:50 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 9799, batch size 4, GEMM bsz 9, KV-Cache Utils: 9.46%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:01:51 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 9899, batch size 4, GEMM bsz 4, KV-Cache Utils: 9.57%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:01:52 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 9999, batch size 4, GEMM bsz 9, KV-Cache Utils: 9.67%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:01:53 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 10099, batch size 4, GEMM bsz 4, KV-Cache Utils: 9.78%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:01:53 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 10199, batch size 4, GEMM bsz 9, KV-Cache Utils: 9.88%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:01:54 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 10299, batch size 4, GEMM bsz 4, KV-Cache Utils: 9.98%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:01:55 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 10399, batch size 4, GEMM bsz 9, KV-Cache Utils: 10.09%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:01:55 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 10499, batch size 4, GEMM bsz 4, KV-Cache Utils: 10.19%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:01:56 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 10599, batch size 4, GEMM bsz 9, KV-Cache Utils: 10.29%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:01:57 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 10699, batch size 4, GEMM bsz 4, KV-Cache Utils: 10.39%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:01:58 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 10799, batch size 4, GEMM bsz 9, KV-Cache Utils: 10.50%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-Specgen inference:  62%|██████▎   | 5/8 [01:16<00:48, 16.22s/it]2026-12-01 23:01:58 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 10899, batch size 3, GEMM bsz 3, KV-Cache Utils: 8.06%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
-Specgen inference:  75%|███████▌  | 6/8 [01:17<00:22, 11.33s/it]2026-12-01 23:01:59 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 10999, batch size 2, GEMM bsz 1, KV-Cache Utils: 5.39%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 6, offloaded: 0
-2026-12-01 23:02:00 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 11099, batch size 2, GEMM bsz 2, KV-Cache Utils: 5.44%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 6, offloaded: 0
-Specgen inference:  88%|████████▊ | 7/8 [01:18<00:08,  8.22s/it]2026-12-01 23:02:00 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 11203, batch size 1, GEMM bsz 1, KV-Cache Utils: 2.76%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 7, offloaded: 0
-Specgen inference: 100%|██████████| 8/8 [01:18<00:00,  5.75s/it]Specgen inference: 100%|██████████| 8/8 [01:18<00:00,  9.84s/it]
-2026-12-01 23:02:01 - [INFO] - (serve.scheduler.scheduler) - GRASS iteration log: 11218 rows written to /home/sydneydu/orcd/scratch/grass/runs/adaptive_test/req-15/replay-b02-forced-k06-n32rr-g1/iter_log.npz
-2026-12-01 23:02:01 - [INFO] - (serve.run) - Benchmarking Results:
-+-----------------------------+-------------+
-| Metric                      |       Value |
-+=============================+=============+
-| time (s)                    |     78.8278 |
-+-----------------------------+-------------+
-| Finished Requests           |      8      |
-+-----------------------------+-------------+
-| Total Input Tokens          |    949      |
-+-----------------------------+-------------+
-| Total Output Tokens         |  45692      |
-+-----------------------------+-------------+
-| Avg. Input Tokens           |    118.62   |
-+-----------------------------+-------------+
-| Avg. Output Tokens          |   5711.5    |
-+-----------------------------+-------------+
-| Input Throughput (tok/s)    |     12.04   |
-+-----------------------------+-------------+
-| Output Throughput (tok/s)   |    579.64   |
-+-----------------------------+-------------+
-| Total Throughput (tok/s)    |    591.68   |
-+-----------------------------+-------------+
-| Graph Captured Tokens       | 102216      |
-+-----------------------------+-------------+
-| Graph Padded Tokens         |  42178      |
-+-----------------------------+-------------+
-| Graph Captured Ratio        |    100      |
-+-----------------------------+-------------+
-| Graph Padded Ratio          |     41.26   |
-+-----------------------------+-------------+
-| Accepted Speculative Tokens |  37893      |
-+-----------------------------+-------------+
-| Total Speculative Tokens    |  46738      |
-+-----------------------------+-------------+
-| Acceptance Rate             |     81.08   |
-+-----------------------------+-------------+
-== replay-b02-forced-k06-n32rr-g1: RUN OK  78.8 s in the engine loop, 11218 iterations, 45692 output tokens, acceptance 0.811, most requests offloaded at once 0
-== batch 2, 32 GPU(s), share 2, order: grass s3r
-== step costs from 2 run(s), 296 windows, 148 s: forward pass 6.215 ms; per query token 0.0016 ms; per KV token read 0.1370 us + 0.0209 us per query token; direct step 0.0016 ms + 0.1579 us/KV token; predicted/measured 1.000
-== fitted on the 2 earlier run(s) of adaptive draft length
-== 58600 direct-decoding steps in these runs: the cost of a direct step is measured
-/home/sydneydu/orcd/scratch/grass/engine/l40s/conda/lib/python3.12/site-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
-  import pynvml  # type: ignore[import]
-/home/sydneydu/orcd/scratch/grass/engine/l40s/conda/lib/python3.12/site-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
-  import pynvml  # type: ignore[import]
-== replay-b02-forced-k08-n32rr-g2-a2-8p-x: 8 requests, prompt tokens 83 to 176, requested output tokens 1379 to 8192 (sum 39745), ignore_eos=True
-== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8400, 'ignore_eos': True, 'spec_stride': 8}
-2026-12-01 23:02:18 - [INFO] - (serve.run) - Tensor parallelism with 1 ranks.
-2026-12-01 23:02:18 - [INFO] - (serve.run) - [debug]: enabled=False, torch_profiler=False
-2026-12-01 23:02:18 - [INFO] - (serve.run) - [Model]: ModelArgs(max_position_embeddings=40960, scaling_factor=1.0, low_freq_factor=None, high_freq_factor=None, vocab_size=151936, num_hidden_layers=28, num_attention_heads=16, num_key_value_heads=8, hidden_size=2048, intermediate_size=6144, head_dim=128, rope_theta=1000000, rms_norm_eps=1e-06, attention_bias=False, tie_word_embeddings=True, eos_token_id=151645, original_max_position_embeddings=None, model_name='Qwen/Qwen3-1.7B')
-2026-12-01 23:02:18 - [INFO] - (serve.run) - [Specgen]: clip_length=8400, max_position_embeddings=40960
-2026-12-01 23:02:18 - [INFO] - (root) - [Specgen Config] clip_length=8400, max_position_embeddings=40960
-2026-12-01 23:02:18 - [INFO] - (root) - [Specgen Config] All requests bounded: max_total_length (input+output) <= 8400
-2026-12-01 23:02:18 - [INFO] - (root) - GPU Size: 35.52 GB, Model Size: 3.17 GB, Available KV Memory: 32.35 GB, tokens per rank: 295K
-2026-12-01 23:02:19 - [INFO] - (serve.run) - eos_token_id: []
-2026-12-01 23:02:19 - [INFO] - (serve.utils) - model loading start
-Merging weights:   0%|          | 0/28 [00:00<?, ?it/s]Merging weights: 100%|██████████| 28/28 [00:00<00:00, 2836.80it/s]
-2026-12-01 23:02:32 - [INFO] - (serve.utils) - model loading done, elapsed 12.7881s
-2026-12-01 23:02:32 - [INFO] - (serve.utils) - model sharding start
-2026-12-01 23:02:32 - [INFO] - (serve.utils) - model sharding done, elapsed 0.0030s
-2026-12-01 23:02:32 - [INFO] - (serve.utils) - kv_pool initialization start
-2026-12-01 23:02:32 - [INFO] - (serve.model.model) - Host KV store: 454287 pages (1.5 x GPU pool of 302858), pinned
-2026-12-01 23:02:48,823 - INFO - backend.py:315 - flashinfer.jit: RAFT_INCLUDE_DIR: /home/sydneydu/orcd/scratch/grass/engine/l40s/conda/include
-2026-12-01 23:02:48 - [INFO] - (serve.utils) - kv_pool initialization done, elapsed 16.8140s
-2026-12-01 23:02:48 - [INFO] - (serve.utils) - attaching kv_pool start
-2026-12-01 23:02:48 - [INFO] - (serve.utils) - attaching kv_pool done, elapsed 0.0001s
-2026-12-01 23:02:48 - [INFO] - (serve.utils) - model compilation start
-2026-12-01 23:02:48 - [INFO] - (serve.model.graph_model) - Capturing CUDA graphs for batch sizes: [1, 2, 4, 8, 16, 32, 64, 128, 256, 384, 512, 640]
-Capturing graph:   0%|          | 0/12 [00:00<?, ?it/s]Capturing graph:   0%|          | 0/12 [00:00<?, ?it/s, Used Mem: 0.025 GB]Capturing graph:   8%|▊         | 1/12 [00:00<00:07,  1.48it/s, Used Mem: 0.025 GB]Capturing graph:   8%|▊         | 1/12 [00:00<00:07,  1.48it/s, Used Mem: 0.027 GB]Capturing graph:  17%|█▋        | 2/12 [00:00<00:03,  2.62it/s, Used Mem: 0.027 GB]Capturing graph:  17%|█▋        | 2/12 [00:01<00:03,  2.62it/s, Used Mem: 0.050 GB]Capturing graph:  25%|██▌       | 3/12 [00:01<00:02,  3.51it/s, Used Mem: 0.050 GB]Capturing graph:  25%|██▌       | 3/12 [00:01<00:02,  3.51it/s, Used Mem: 0.073 GB]Capturing graph:  33%|███▎      | 4/12 [00:01<00:01,  4.17it/s, Used Mem: 0.073 GB]Capturing graph:  33%|███▎      | 4/12 [00:01<00:01,  4.17it/s, Used Mem: 0.096 GB]Capturing graph:  42%|████▏     | 5/12 [00:01<00:01,  4.66it/s, Used Mem: 0.096 GB]Capturing graph:  42%|████▏     | 5/12 [00:01<00:01,  4.66it/s, Used Mem: 0.120 GB]Capturing graph:  50%|█████     | 6/12 [00:01<00:01,  4.92it/s, Used Mem: 0.120 GB]Capturing graph:  50%|█████     | 6/12 [00:01<00:01,  4.92it/s, Used Mem: 0.143 GB]Capturing graph:  58%|█████▊    | 7/12 [00:01<00:00,  5.13it/s, Used Mem: 0.143 GB]Capturing graph:  58%|█████▊    | 7/12 [00:01<00:00,  5.13it/s, Used Mem: 0.208 GB]Capturing graph:  67%|██████▋   | 8/12 [00:01<00:00,  5.07it/s, Used Mem: 0.208 GB]Capturing graph:  67%|██████▋   | 8/12 [00:02<00:00,  5.07it/s, Used Mem: 0.315 GB]Capturing graph:  75%|███████▌  | 9/12 [00:02<00:00,  4.85it/s, Used Mem: 0.315 GB]Capturing graph:  75%|███████▌  | 9/12 [00:02<00:00,  4.85it/s, Used Mem: 0.455 GB]Capturing graph:  83%|████████▎ | 10/12 [00:02<00:00,  4.47it/s, Used Mem: 0.455 GB]Capturing graph:  83%|████████▎ | 10/12 [00:02<00:00,  4.47it/s, Used Mem: 0.656 GB]Capturing graph:  92%|█████████▏| 11/12 [00:02<00:00,  4.04it/s, Used Mem: 0.656 GB]Capturing graph:  92%|█████████▏| 11/12 [00:03<00:00,  4.04it/s, Used Mem: 0.891 GB]Capturing graph: 100%|██████████| 12/12 [00:03<00:00,  3.55it/s, Used Mem: 0.891 GB]Capturing graph: 100%|██████████| 12/12 [00:03<00:00,  3.90it/s, Used Mem: 0.891 GB]
-Capturing graph:   0%|          | 0/12 [00:00<?, ?it/s]Capturing graph:   0%|          | 0/12 [00:00<?, ?it/s, Used Mem: 0.893 GB]Capturing graph:   8%|▊         | 1/12 [00:00<00:02,  5.49it/s, Used Mem: 0.893 GB]Capturing graph:   8%|▊         | 1/12 [00:00<00:02,  5.49it/s, Used Mem: 0.895 GB]Capturing graph:  17%|█▋        | 2/12 [00:00<00:01,  5.75it/s, Used Mem: 0.895 GB]Capturing graph:  17%|█▋        | 2/12 [00:00<00:01,  5.75it/s, Used Mem: 0.919 GB]Capturing graph:  25%|██▌       | 3/12 [00:00<00:01,  5.83it/s, Used Mem: 0.919 GB]Capturing graph:  25%|██▌       | 3/12 [00:00<00:01,  5.83it/s, Used Mem: 0.942 GB]Capturing graph:  33%|███▎      | 4/12 [00:00<00:01,  5.87it/s, Used Mem: 0.942 GB]Capturing graph:  33%|███▎      | 4/12 [00:00<00:01,  5.87it/s, Used Mem: 0.965 GB]Capturing graph:  42%|████▏     | 5/12 [00:00<00:01,  5.88it/s, Used Mem: 0.965 GB]Capturing graph:  42%|████▏     | 5/12 [00:01<00:01,  5.88it/s, Used Mem: 0.988 GB]Capturing graph:  50%|█████     | 6/12 [00:01<00:01,  5.86it/s, Used Mem: 0.988 GB]Capturing graph:  50%|█████     | 6/12 [00:01<00:01,  5.86it/s, Used Mem: 1.011 GB]Capturing graph:  58%|█████▊    | 7/12 [00:01<00:00,  5.78it/s, Used Mem: 1.011 GB]Capturing graph:  58%|█████▊    | 7/12 [00:01<00:00,  5.78it/s, Used Mem: 1.076 GB]Capturing graph:  67%|██████▋   | 8/12 [00:01<00:00,  5.54it/s, Used Mem: 1.076 GB]Capturing graph:  67%|██████▋   | 8/12 [00:01<00:00,  5.54it/s, Used Mem: 1.183 GB]Capturing graph:  75%|███████▌  | 9/12 [00:01<00:00,  5.13it/s, Used Mem: 1.183 GB]Capturing graph:  75%|███████▌  | 9/12 [00:01<00:00,  5.13it/s, Used Mem: 1.323 GB]Capturing graph:  83%|████████▎ | 10/12 [00:01<00:00,  4.63it/s, Used Mem: 1.323 GB]Capturing graph:  83%|████████▎ | 10/12 [00:02<00:00,  4.63it/s, Used Mem: 1.525 GB]Capturing graph:  92%|█████████▏| 11/12 [00:02<00:00,  4.13it/s, Used Mem: 1.525 GB]Capturing graph:  92%|█████████▏| 11/12 [00:02<00:00,  4.13it/s, Used Mem: 1.760 GB]Capturing graph: 100%|██████████| 12/12 [00:02<00:00,  3.67it/s, Used Mem: 1.760 GB]Capturing graph: 100%|██████████| 12/12 [00:02<00:00,  4.73it/s, Used Mem: 1.760 GB]
-2026-12-01 23:02:54 - [INFO] - (serve.model.graph_model) - CUDA graph construction finished.
-2026-12-01 23:02:54 - [INFO] - (serve.utils) - model compilation done, elapsed 5.6114s
-2026-12-01 23:02:54 - [INFO] - (serve.run) - Running SpecScheduler with args: {'model_name': 'Qwen/Qwen3-1.7B', 'max_batch_size': 128, 'num_requests': 8, 'admit_policy': 'offloading', 'tp_ranks': 1, 'kv_cache': 'pillar', 'eos_token_id': [], 'enable_wandb': False, 'async_cpu': True, 'enable_cuda_graph': True, 'chunk_size': 2048, 'batch_policy': 'greedy', 'trace_name': 'replay-b02-forced-k08-n32rr-g2-a2-8p-x', 'temperature': 1.0, 'enable_torch_profiler': False, 'profiler_result_dir': '/home/sydneydu/orcd/scratch/grass/runs/adaptive_test/req-15/replay-b02-forced-k08-n32rr-g2-a2-8p-x/engine', 'spec_stride': 8, 'budget_ratio': 0.05, 'num_min_budget': 192, 'num_sink_tokens': 4}
-Specgen inference:   0%|          | 0/8 [00:00<?, ?it/s]2026-12-01 23:02:55 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 99, batch size 8, GEMM bsz 8, KV-Cache Utils: 0.56%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-01 23:02:55 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 199, batch size 8, GEMM bsz 8, KV-Cache Utils: 0.83%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-01 23:02:56 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 299, batch size 8, GEMM bsz 8, KV-Cache Utils: 1.09%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-01 23:02:57 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 399, batch size 8, GEMM bsz 8, KV-Cache Utils: 1.35%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-01 23:02:57 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 499, batch size 8, GEMM bsz 8, KV-Cache Utils: 1.62%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-01 23:02:58 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 599, batch size 8, GEMM bsz 8, KV-Cache Utils: 1.88%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-01 23:02:59 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 699, batch size 8, GEMM bsz 8, KV-Cache Utils: 2.15%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-01 23:03:00 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 799, batch size 8, GEMM bsz 8, KV-Cache Utils: 2.41%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-01 23:03:00 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 899, batch size 8, GEMM bsz 8, KV-Cache Utils: 2.68%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-01 23:03:01 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 999, batch size 8, GEMM bsz 8, KV-Cache Utils: 2.94%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-01 23:03:02 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1099, batch size 8, GEMM bsz 8, KV-Cache Utils: 3.20%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-01 23:03:03 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1199, batch size 8, GEMM bsz 8, KV-Cache Utils: 3.47%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-2026-12-01 23:03:03 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1299, batch size 8, GEMM bsz 8, KV-Cache Utils: 3.73%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
-Specgen inference:  12%|█▎        | 1/8 [00:10<01:10, 10.06s/it]2026-12-01 23:03:04 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1399, batch size 7, GEMM bsz 7, KV-Cache Utils: 3.49%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 1, offloaded: 0
-2026-12-01 23:03:05 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1499, batch size 7, GEMM bsz 7, KV-Cache Utils: 3.72%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 1, offloaded: 0
-2026-12-01 23:03:06 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1599, batch size 7, GEMM bsz 7, KV-Cache Utils: 3.95%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 1, offloaded: 0
-2026-12-01 23:03:07 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1699, batch size 7, GEMM bsz 7, KV-Cache Utils: 4.19%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 1, offloaded: 0
-2026-12-01 23:03:07 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1799, batch size 7, GEMM bsz 7, KV-Cache Utils: 4.42%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 1, offloaded: 0
-2026-12-01 23:03:08 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1899, batch size 7, GEMM bsz 7, KV-Cache Utils: 4.65%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 1, offloaded: 0
-2026-12-01 23:03:09 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1999, batch size 7, GEMM bsz 7, KV-Cache Utils: 4.88%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 1, offloaded: 0
-2026-12-01 23:03:10 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2099, batch size 7, GEMM bsz 7, KV-Cache Utils: 5.11%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 1, offloaded: 0
-Specgen inference:  25%|██▌       | 2/8 [00:16<00:46,  7.72s/it]Specgen inference:  38%|███▊      | 3/8 [00:16<00:21,  4.37s/it]2026-12-01 23:03:11 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2199, batch size 5, GEMM bsz 5, KV-Cache Utils: 3.82%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:03:12 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2299, batch size 5, GEMM bsz 5, KV-Cache Utils: 3.99%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:03:12 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2399, batch size 5, GEMM bsz 5, KV-Cache Utils: 4.15%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:03:13 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2499, batch size 5, GEMM bsz 5, KV-Cache Utils: 4.32%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:03:14 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2599, batch size 5, GEMM bsz 5, KV-Cache Utils: 4.48%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:03:15 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2699, batch size 5, GEMM bsz 5, KV-Cache Utils: 4.65%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:03:16 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2799, batch size 5, GEMM bsz 5, KV-Cache Utils: 4.81%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:03:17 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2899, batch size 5, GEMM bsz 5, KV-Cache Utils: 4.98%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:03:17 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2999, batch size 5, GEMM bsz 5, KV-Cache Utils: 5.14%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:03:18 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3099, batch size 5, GEMM bsz 5, KV-Cache Utils: 5.30%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:03:19 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3199, batch size 5, GEMM bsz 5, KV-Cache Utils: 5.47%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:03:20 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3299, batch size 5, GEMM bsz 5, KV-Cache Utils: 5.63%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:03:21 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3399, batch size 5, GEMM bsz 5, KV-Cache Utils: 5.80%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:03:22 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3499, batch size 5, GEMM bsz 5, KV-Cache Utils: 5.96%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:03:23 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3599, batch size 5, GEMM bsz 5, KV-Cache Utils: 6.12%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:03:24 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3699, batch size 5, GEMM bsz 5, KV-Cache Utils: 6.28%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:03:25 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3799, batch size 5, GEMM bsz 5, KV-Cache Utils: 6.44%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:03:26 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3899, batch size 5, GEMM bsz 5, KV-Cache Utils: 6.61%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:03:27 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3999, batch size 5, GEMM bsz 5, KV-Cache Utils: 6.77%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-2026-12-01 23:03:27 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4099, batch size 5, GEMM bsz 5, KV-Cache Utils: 6.94%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
-Specgen inference:  50%|█████     | 4/8 [00:34<00:38,  9.70s/it]2026-12-01 23:03:28 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4199, batch size 4, GEMM bsz 4, KV-Cache Utils: 5.68%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:03:29 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4299, batch size 4, GEMM bsz 4, KV-Cache Utils: 5.81%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:03:30 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4399, batch size 4, GEMM bsz 4, KV-Cache Utils: 5.94%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:03:31 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4499, batch size 4, GEMM bsz 4, KV-Cache Utils: 6.07%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:03:32 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4599, batch size 4, GEMM bsz 4, KV-Cache Utils: 6.20%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:03:33 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4699, batch size 4, GEMM bsz 4, KV-Cache Utils: 6.34%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:03:34 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4799, batch size 4, GEMM bsz 4, KV-Cache Utils: 6.47%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:03:35 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4899, batch size 4, GEMM bsz 4, KV-Cache Utils: 6.60%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:03:36 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4999, batch size 4, GEMM bsz 4, KV-Cache Utils: 6.73%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:03:37 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5099, batch size 4, GEMM bsz 4, KV-Cache Utils: 6.86%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:03:38 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5199, batch size 4, GEMM bsz 4, KV-Cache Utils: 6.99%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:03:39 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5299, batch size 4, GEMM bsz 4, KV-Cache Utils: 7.12%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:03:40 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5399, batch size 4, GEMM bsz 4, KV-Cache Utils: 7.26%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:03:40 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5499, batch size 4, GEMM bsz 4, KV-Cache Utils: 7.39%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:03:41 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5599, batch size 4, GEMM bsz 4, KV-Cache Utils: 7.52%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:03:42 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5699, batch size 4, GEMM bsz 4, KV-Cache Utils: 7.65%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:03:43 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5799, batch size 4, GEMM bsz 4, KV-Cache Utils: 7.78%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-2026-12-01 23:03:44 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5899, batch size 4, GEMM bsz 4, KV-Cache Utils: 7.91%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
-Specgen inference:  62%|██████▎   | 5/8 [00:50<00:36, 12.03s/it]2026-12-01 23:03:45 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5999, batch size 3, GEMM bsz 3, KV-Cache Utils: 6.02%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
-2026-12-01 23:03:46 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6099, batch size 3, GEMM bsz 9, KV-Cache Utils: 6.11%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
-2026-12-01 23:03:47 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6199, batch size 3, GEMM bsz 3, KV-Cache Utils: 6.20%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
-2026-12-01 23:03:48 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6299, batch size 3, GEMM bsz 3, KV-Cache Utils: 6.30%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
-2026-12-01 23:03:49 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6399, batch size 3, GEMM bsz 3, KV-Cache Utils: 6.40%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
-2026-12-01 23:03:50 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6499, batch size 3, GEMM bsz 3, KV-Cache Utils: 6.50%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
-2026-12-01 23:03:51 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6599, batch size 3, GEMM bsz 3, KV-Cache Utils: 6.60%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
-2026-12-01 23:03:52 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6699, batch size 3, GEMM bsz 3, KV-Cache Utils: 6.70%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
-2026-12-01 23:03:52 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6799, batch size 3, GEMM bsz 3, KV-Cache Utils: 6.79%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
-2026-12-01 23:03:53 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6899, batch size 3, GEMM bsz 3, KV-Cache Utils: 6.89%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
-2026-12-01 23:03:54 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6999, batch size 3, GEMM bsz 9, KV-Cache Utils: 6.99%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
-2026-12-01 23:03:55 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7099, batch size 3, GEMM bsz 11, KV-Cache Utils: 7.08%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
-2026-12-01 23:03:56 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7199, batch size 3, GEMM bsz 10, KV-Cache Utils: 7.17%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
-2026-12-01 23:03:57 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7299, batch size 3, GEMM bsz 3, KV-Cache Utils: 7.25%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
-2026-12-01 23:03:58 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7399, batch size 3, GEMM bsz 3, KV-Cache Utils: 7.33%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
-2026-12-01 23:03:58 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7499, batch size 3, GEMM bsz 2, KV-Cache Utils: 7.41%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
-2026-12-01 23:03:59 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7599, batch size 3, GEMM bsz 3, KV-Cache Utils: 7.49%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
-2026-12-01 23:04:00 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7699, batch size 3, GEMM bsz 1, KV-Cache Utils: 7.58%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
-Specgen inference:  75%|███████▌  | 6/8 [01:06<00:26, 13.20s/it]2026-12-01 23:04:01 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7799, batch size 2, GEMM bsz 2, KV-Cache Utils: 5.10%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 6, offloaded: 0
-2026-12-01 23:04:02 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7899, batch size 2, GEMM bsz 2, KV-Cache Utils: 5.17%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 6, offloaded: 0
-2026-12-01 23:04:03 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7999, batch size 2, GEMM bsz 2, KV-Cache Utils: 5.24%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 6, offloaded: 0
-2026-12-01 23:04:03 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 8099, batch size 2, GEMM bsz 2, KV-Cache Utils: 5.30%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 6, offloaded: 0
-2026-12-01 23:04:04 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 8199, batch size 2, GEMM bsz 2, KV-Cache Utils: 5.37%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 6, offloaded: 0
-2026-12-01 23:04:05 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 8299, batch size 2, GEMM bsz 2, KV-Cache Utils: 5.43%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 6, offloaded: 0
-Specgen inference:  88%|████████▊ | 7/8 [01:11<00:10, 10.79s/it]2026-12-01 23:04:06 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 8403, batch size 1, GEMM bsz 1, KV-Cache Utils: 2.73%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 7, offloaded: 0
-Specgen inference: 100%|██████████| 8/8 [01:12<00:00,  7.45s/it]Specgen inference: 100%|██████████| 8/8 [01:12<00:00,  9.02s/it]
-2026-12-01 23:04:06 - [INFO] - (serve.scheduler.scheduler) - GRASS adaptive draft length: chosen [37998, 0, 13, 0, 0, 50, 75, 68, 69], rounds accepted/rejected 1481/69, direct steps taken to measure their cost 0
-== adaptive draft length: rounds per draft length (index 0 = direct steps) [37998, 0, 13, 0, 0, 50, 75, 68, 69]; direct steps taken to measure their cost 0
-2026-12-01 23:04:06 - [INFO] - (serve.scheduler.scheduler) - GRASS iteration log: 8439 rows written to /home/sydneydu/orcd/scratch/grass/runs/adaptive_test/req-15/replay-b02-forced-k08-n32rr-g2-a2-8p-x/iter_log.npz
-2026-12-01 23:04:06 - [INFO] - (serve.run) - Benchmarking Results:
+ (serve.scheduler.scheduler) - [Heartbeat] step: 6199, batch size 4, GEMM bsz 9, KV-Cache Utils: 5.95%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:05:42 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6299, batch size 4, GEMM bsz 4, KV-Cache Utils: 6.04%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:05:43 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6399, batch size 4, GEMM bsz 9, KV-Cache Utils: 6.13%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:05:44 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6499, batch size 4, GEMM bsz 4, KV-Cache Utils: 6.21%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:05:44 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6599, batch size 4, GEMM bsz 9, KV-Cache Utils: 6.30%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:05:45 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6699, batch size 4, GEMM bsz 4, KV-Cache Utils: 6.39%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:05:46 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6799, batch size 4, GEMM bsz 9, KV-Cache Utils: 6.48%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:05:46 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6899, batch size 4, GEMM bsz 4, KV-Cache Utils: 6.57%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:05:47 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6999, batch size 4, GEMM bsz 9, KV-Cache Utils: 6.66%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:05:48 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7099, batch size 4, GEMM bsz 4, KV-Cache Utils: 6.75%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:05:48 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7199, batch size 4, GEMM bsz 9, KV-Cache Utils: 6.84%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:05:49 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7299, batch size 4, GEMM bsz 4, KV-Cache Utils: 6.94%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:05:50 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7399, batch size 4, GEMM bsz 9, KV-Cache Utils: 7.04%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:05:50 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7499, batch size 4, GEMM bsz 4, KV-Cache Utils: 7.14%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:05:51 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7599, batch size 4, GEMM bsz 9, KV-Cache Utils: 7.23%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:05:52 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7699, batch size 4, GEMM bsz 4, KV-Cache Utils: 7.33%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:05:53 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7799, batch size 4, GEMM bsz 9, KV-Cache Utils: 7.43%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:05:53 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7899, batch size 4, GEMM bsz 4, KV-Cache Utils: 7.52%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:05:54 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7999, batch size 4, GEMM bsz 9, KV-Cache Utils: 7.61%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:05:55 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 8099, batch size 4, GEMM bsz 4, KV-Cache Utils: 7.70%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+Specgen inference:  62%|██████▎   | 5/8 [00:56<00:39, 13.20s/it]2026-12-01 23:05:55 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 8199, batch size 3, GEMM bsz 8, KV-Cache Utils: 5.79%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
+2026-12-01 23:05:56 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 8299, batch size 3, GEMM bsz 3, KV-Cache Utils: 5.85%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
+2026-12-01 23:05:57 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 8399, batch size 3, GEMM bsz 8, KV-Cache Utils: 5.92%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
+2026-12-01 23:05:57 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 8499, batch size 3, GEMM bsz 3, KV-Cache Utils: 5.98%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
+2026-12-01 23:05:58 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 8599, batch size 3, GEMM bsz 8, KV-Cache Utils: 6.04%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
+2026-12-01 23:05:59 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 8699, batch size 3, GEMM bsz 3, KV-Cache Utils: 6.10%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
+2026-12-01 23:05:59 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 8799, batch size 3, GEMM bsz 8, KV-Cache Utils: 6.18%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
+2026-12-01 23:06:00 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 8899, batch size 3, GEMM bsz 3, KV-Cache Utils: 6.24%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
+2026-12-01 23:06:01 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 8999, batch size 3, GEMM bsz 8, KV-Cache Utils: 6.32%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
+2026-12-01 23:06:01 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 9099, batch size 3, GEMM bsz 3, KV-Cache Utils: 6.38%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
+2026-12-01 23:06:02 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 9199, batch size 3, GEMM bsz 8, KV-Cache Utils: 6.44%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
+2026-12-01 23:06:03 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 9299, batch size 3, GEMM bsz 3, KV-Cache Utils: 6.51%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
+2026-12-01 23:06:04 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 9399, batch size 3, GEMM bsz 8, KV-Cache Utils: 6.58%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
+2026-12-01 23:06:04 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 9499, batch size 3, GEMM bsz 3, KV-Cache Utils: 6.64%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
+2026-12-01 23:06:05 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 9599, batch size 3, GEMM bsz 8, KV-Cache Utils: 6.71%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
+2026-12-01 23:06:06 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 9699, batch size 3, GEMM bsz 3, KV-Cache Utils: 6.78%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
+2026-12-01 23:06:06 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 9799, batch size 3, GEMM bsz 8, KV-Cache Utils: 6.86%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
+2026-12-01 23:06:07 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 9899, batch size 3, GEMM bsz 3, KV-Cache Utils: 6.93%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
+2026-12-01 23:06:08 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 9999, batch size 3, GEMM bsz 8, KV-Cache Utils: 7.01%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
+2026-12-01 23:06:08 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 10099, batch size 3, GEMM bsz 3, KV-Cache Utils: 7.08%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
+2026-12-01 23:06:09 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 10199, batch size 3, GEMM bsz 8, KV-Cache Utils: 7.16%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
+2026-12-01 23:06:10 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 10299, batch size 3, GEMM bsz 3, KV-Cache Utils: 7.23%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
+2026-12-01 23:06:10 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 10399, batch size 3, GEMM bsz 8, KV-Cache Utils: 7.31%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
+2026-12-01 23:06:11 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 10499, batch size 3, GEMM bsz 3, KV-Cache Utils: 7.37%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
+2026-12-01 23:06:12 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 10599, batch size 3, GEMM bsz 8, KV-Cache Utils: 7.45%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
+2026-12-01 23:06:13 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 10699, batch size 3, GEMM bsz 3, KV-Cache Utils: 7.52%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
+Specgen inference:  75%|███████▌  | 6/8 [01:13<00:29, 14.58s/it]2026-12-01 23:06:13 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 10799, batch size 2, GEMM bsz 8, KV-Cache Utils: 5.03%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 6, offloaded: 0
+2026-12-01 23:06:14 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 10899, batch size 2, GEMM bsz 2, KV-Cache Utils: 5.07%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 6, offloaded: 0
+2026-12-01 23:06:15 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 10999, batch size 2, GEMM bsz 8, KV-Cache Utils: 5.12%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 6, offloaded: 0
+2026-12-01 23:06:15 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 11099, batch size 2, GEMM bsz 2, KV-Cache Utils: 5.16%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 6, offloaded: 0
+2026-12-01 23:06:16 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 11199, batch size 2, GEMM bsz 8, KV-Cache Utils: 5.21%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 6, offloaded: 0
+2026-12-01 23:06:16 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 11299, batch size 2, GEMM bsz 2, KV-Cache Utils: 5.26%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 6, offloaded: 0
+2026-12-01 23:06:17 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 11399, batch size 2, GEMM bsz 8, KV-Cache Utils: 5.31%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 6, offloaded: 0
+2026-12-01 23:06:18 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 11499, batch size 2, GEMM bsz 2, KV-Cache Utils: 5.35%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 6, offloaded: 0
+2026-12-01 23:06:18 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 11599, batch size 2, GEMM bsz 8, KV-Cache Utils: 5.40%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 6, offloaded: 0
+Specgen inference:  88%|████████▊ | 7/8 [01:19<00:11, 11.78s/it]2026-12-01 23:06:19 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 11711, batch size 1, GEMM bsz 1, KV-Cache Utils: 2.69%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 7, offloaded: 0
+2026-12-01 23:06:20 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 11826, batch size 1, GEMM bsz 1, KV-Cache Utils: 2.72%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 7, offloaded: 0
+2026-12-01 23:06:20 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 11940, batch size 1, GEMM bsz 1, KV-Cache Utils: 2.74%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 7, offloaded: 0
+Specgen inference: 100%|██████████| 8/8 [01:21<00:00,  8.76s/it]Specgen inference: 100%|██████████| 8/8 [01:21<00:00, 10.24s/it]
+2026-12-01 23:06:21 - [INFO] - (serve.scheduler.scheduler) - GRASS iteration log: 12026 rows written to /home/sydneydu/orcd/scratch/grass/runs/adaptive_test/req-15/replay-b02-forced-k06-n32rr-g2/iter_log.npz
+2026-12-01 23:06:21 - [INFO] - (serve.run) - Benchmarking Results:
 +-----------------------------+------------+
 | Metric                      |      Value |
 +=============================+============+
-| time (s)                    |    72.2094 |
+| time (s)                    |    82.0045 |
 +-----------------------------+------------+
 | Finished Requests           |     8      |
 +-----------------------------+------------+
 | Total Input Tokens          |   949      |
 +-----------------------------+------------+
-| Total Output Tokens         | 39762      |
+| Total Output Tokens         | 39779      |
 +-----------------------------+------------+
 | Avg. Input Tokens           |   118.62   |
 +-----------------------------+------------+
-| Avg. Output Tokens          |  4970.25   |
+| Avg. Output Tokens          |  4972.38   |
 +-----------------------------+------------+
-| Input Throughput (tok/s)    |    13.14   |
+| Input Throughput (tok/s)    |    11.57   |
 +-----------------------------+------------+
-| Output Throughput (tok/s)   |   550.65   |
+| Output Throughput (tok/s)   |   485.08   |
 +-----------------------------+------------+
-| Total Throughput (tok/s)    |   563.79   |
+| Total Throughput (tok/s)    |   496.66   |
 +-----------------------------+------------+
-| Graph Captured Tokens       | 42730      |
+| Graph Captured Tokens       | 91296      |
 +-----------------------------+------------+
-| Graph Padded Tokens         |  9859      |
+| Graph Padded Tokens         | 33089      |
 +-----------------------------+------------+
 | Graph Captured Ratio        |   100      |
 +-----------------------------+------------+
-| Graph Padded Ratio          |    23.07   |
+| Graph Padded Ratio          |    36.24   |
 +-----------------------------+------------+
-| Accepted Speculative Tokens |  1481      |
+| Accepted Speculative Tokens | 32820      |
 +-----------------------------+------------+
-| Total Speculative Tokens    |  1754      |
+| Total Speculative Tokens    | 41698      |
 +-----------------------------+------------+
-| Acceptance Rate             |    84.44   |
+| Acceptance Rate             |    78.71   |
 +-----------------------------+------------+
-== replay-b02-forced-k08-n32rr-g2-a2-8p-x: RUN OK  72.2 s in the engine loop, 8439 iterations, 39756 output tokens, acceptance 0.844, most requests offloaded at once 0
+== replay-b02-forced-k06-n32rr-g2: RUN OK  81.9 s in the engine loop, 12026 iterations, 39779 output tokens, acceptance 0.787, most requests offloaded at once 0
+== batch 2, 32 GPU(s), share 3, order: grass s3r
+== step costs from 3 run(s), 427 windows, 220 s: forward pass 6.200 ms; per query token 0.0024 ms; per KV token read 0.1367 us + 0.0213 us per query token; direct step 0.0024 ms + 0.1581 us/KV token; predicted/measured 1.000
+== fitted on the 3 earlier run(s) of adaptive draft length
+== 96186 direct-decoding steps in these runs: the cost of a direct step is measured
 /home/sydneydu/orcd/scratch/grass/engine/l40s/conda/lib/python3.12/site-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
   import pynvml  # type: ignore[import]
 /home/sydneydu/orcd/scratch/grass/engine/l40s/conda/lib/python3.12/site-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
   import pynvml  # type: ignore[import]
-== replay-b02-forced-k06-n32rr-g2: 8 requests, prompt tokens 83 to 176, requested output tokens 1379 to 8192 (sum 39745), ignore_eos=True
+== replay-b02-forced-k08-n32rr-g3-a2-8p-x: 8 requests, prompt tokens 83 to 176, requested output tokens 3049 to 8192 (sum 45738), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8400, 'ignore_eos': True, 'spec_stride': 8}
+2026-12-01 23:06:38 - [INFO] - (serve.run) - Tensor parallelism with 1 ranks.
+2026-12-01 23:06:38 - [INFO] - (serve.run) - [debug]: enabled=False, torch_profiler=False
+2026-12-01 23:06:38 - [INFO] - (serve.run) - [Model]: ModelArgs(max_position_embeddings=40960, scaling_factor=1.0, low_freq_factor=None, high_freq_factor=None, vocab_size=151936, num_hidden_layers=28, num_attention_heads=16, num_key_value_heads=8, hidden_size=2048, intermediate_size=6144, head_dim=128, rope_theta=1000000, rms_norm_eps=1e-06, attention_bias=False, tie_word_embeddings=True, eos_token_id=151645, original_max_position_embeddings=None, model_name='Qwen/Qwen3-1.7B')
+2026-12-01 23:06:38 - [INFO] - (serve.run) - [Specgen]: clip_length=8400, max_position_embeddings=40960
+2026-12-01 23:06:38 - [INFO] - (root) - [Specgen Config] clip_length=8400, max_position_embeddings=40960
+2026-12-01 23:06:38 - [INFO] - (root) - [Specgen Config] All requests bounded: max_total_length (input+output) <= 8400
+2026-12-01 23:06:38 - [INFO] - (root) - GPU Size: 35.52 GB, Model Size: 3.17 GB, Available KV Memory: 32.35 GB, tokens per rank: 295K
+2026-12-01 23:06:39 - [INFO] - (serve.run) - eos_token_id: []
+2026-12-01 23:06:39 - [INFO] - (serve.utils) - model loading start
+Merging weights:   0%|          | 0/28 [00:00<?, ?it/s]Merging weights: 100%|██████████| 28/28 [00:00<00:00, 2899.77it/s]
+2026-12-01 23:06:52 - [INFO] - (serve.utils) - model loading done, elapsed 12.8133s
+2026-12-01 23:06:52 - [INFO] - (serve.utils) - model sharding start
+2026-12-01 23:06:52 - [INFO] - (serve.utils) - model sharding done, elapsed 0.0031s
+2026-12-01 23:06:52 - [INFO] - (serve.utils) - kv_pool initialization start
+2026-12-01 23:06:52 - [INFO] - (serve.model.model) - Host KV store: 454287 pages (1.5 x GPU pool of 302858), pinned
+2026-12-01 23:07:08,851 - INFO - backend.py:315 - flashinfer.jit: RAFT_INCLUDE_DIR: /home/sydneydu/orcd/scratch/grass/engine/l40s/conda/include
+2026-12-01 23:07:08 - [INFO] - (serve.utils) - kv_pool initialization done, elapsed 16.8691s
+2026-12-01 23:07:08 - [INFO] - (serve.utils) - attaching kv_pool start
+2026-12-01 23:07:08 - [INFO] - (serve.utils) - attaching kv_pool done, elapsed 0.0001s
+2026-12-01 23:07:08 - [INFO] - (serve.utils) - model compilation start
+2026-12-01 23:07:08 - [INFO] - (serve.model.graph_model) - Capturing CUDA graphs for batch sizes: [1, 2, 4, 8, 16, 32, 64, 128, 256, 384, 512, 640]
+Capturing graph:   0%|          | 0/12 [00:00<?, ?it/s]Capturing graph:   0%|          | 0/12 [00:00<?, ?it/s, Used Mem: 0.025 GB]Capturing graph:   8%|▊         | 1/12 [00:00<00:07,  1.48it/s, Used Mem: 0.025 GB]Capturing graph:   8%|▊         | 1/12 [00:00<00:07,  1.48it/s, Used Mem: 0.027 GB]Capturing graph:  17%|█▋        | 2/12 [00:00<00:03,  2.63it/s, Used Mem: 0.027 GB]Capturing graph:  17%|█▋        | 2/12 [00:01<00:03,  2.63it/s, Used Mem: 0.050 GB]Capturing graph:  25%|██▌       | 3/12 [00:01<00:02,  3.53it/s, Used Mem: 0.050 GB]Capturing graph:  25%|██▌       | 3/12 [00:01<00:02,  3.53it/s, Used Mem: 0.073 GB]Capturing graph:  33%|███▎      | 4/12 [00:01<00:01,  4.20it/s, Used Mem: 0.073 GB]Capturing graph:  33%|███▎      | 4/12 [00:01<00:01,  4.20it/s, Used Mem: 0.096 GB]Capturing graph:  42%|████▏     | 5/12 [00:01<00:01,  4.70it/s, Used Mem: 0.096 GB]Capturing graph:  42%|████▏     | 5/12 [00:01<00:01,  4.70it/s, Used Mem: 0.120 GB]Capturing graph:  50%|█████     | 6/12 [00:01<00:01,  4.98it/s, Used Mem: 0.120 GB]Capturing graph:  50%|█████     | 6/12 [00:01<00:01,  4.98it/s, Used Mem: 0.143 GB]Capturing graph:  58%|█████▊    | 7/12 [00:01<00:00,  5.12it/s, Used Mem: 0.143 GB]Capturing graph:  58%|█████▊    | 7/12 [00:01<00:00,  5.12it/s, Used Mem: 0.208 GB]Capturing graph:  67%|██████▋   | 8/12 [00:01<00:00,  5.11it/s, Used Mem: 0.208 GB]Capturing graph:  67%|██████▋   | 8/12 [00:02<00:00,  5.11it/s, Used Mem: 0.315 GB]Capturing graph:  75%|███████▌  | 9/12 [00:02<00:00,  4.73it/s, Used Mem: 0.315 GB]Capturing graph:  75%|███████▌  | 9/12 [00:02<00:00,  4.73it/s, Used Mem: 0.455 GB]Capturing graph:  83%|████████▎ | 10/12 [00:02<00:00,  4.28it/s, Used Mem: 0.455 GB]Capturing graph:  83%|████████▎ | 10/12 [00:02<00:00,  4.28it/s, Used Mem: 0.656 GB]Capturing graph:  92%|█████████▏| 11/12 [00:02<00:00,  3.84it/s, Used Mem: 0.656 GB]Capturing graph:  92%|█████████▏| 11/12 [00:03<00:00,  3.84it/s, Used Mem: 0.891 GB]Capturing graph: 100%|██████████| 12/12 [00:03<00:00,  3.43it/s, Used Mem: 0.891 GB]Capturing graph: 100%|██████████| 12/12 [00:03<00:00,  3.84it/s, Used Mem: 0.891 GB]
+Capturing graph:   0%|          | 0/12 [00:00<?, ?it/s]Capturing graph:   0%|          | 0/12 [00:00<?, ?it/s, Used Mem: 0.893 GB]Capturing graph:   8%|▊         | 1/12 [00:00<00:02,  5.43it/s, Used Mem: 0.893 GB]Capturing graph:   8%|▊         | 1/12 [00:00<00:02,  5.43it/s, Used Mem: 0.895 GB]Capturing graph:  17%|█▋        | 2/12 [00:00<00:01,  5.41it/s, Used Mem: 0.895 GB]Capturing graph:  17%|█▋        | 2/12 [00:00<00:01,  5.41it/s, Used Mem: 0.919 GB]Capturing graph:  25%|██▌       | 3/12 [00:00<00:01,  5.41it/s, Used Mem: 0.919 GB]Capturing graph:  25%|██▌       | 3/12 [00:00<00:01,  5.41it/s, Used Mem: 0.942 GB]Capturing graph:  33%|███▎      | 4/12 [00:00<00:01,  5.41it/s, Used Mem: 0.942 GB]Capturing graph:  33%|███▎      | 4/12 [00:00<00:01,  5.41it/s, Used Mem: 0.965 GB]Capturing graph:  42%|████▏     | 5/12 [00:00<00:01,  5.48it/s, Used Mem: 0.965 GB]Capturing graph:  42%|████▏     | 5/12 [00:01<00:01,  5.48it/s, Used Mem: 0.988 GB]Capturing graph:  50%|█████     | 6/12 [00:01<00:01,  5.49it/s, Used Mem: 0.988 GB]Capturing graph:  50%|█████     | 6/12 [00:01<00:01,  5.49it/s, Used Mem: 1.011 GB]Capturing graph:  58%|█████▊    | 7/12 [00:01<00:00,  5.49it/s, Used Mem: 1.011 GB]Capturing graph:  58%|█████▊    | 7/12 [00:01<00:00,  5.49it/s, Used Mem: 1.076 GB]Capturing graph:  67%|██████▋   | 8/12 [00:01<00:00,  5.36it/s, Used Mem: 1.076 GB]Capturing graph:  67%|██████▋   | 8/12 [00:01<00:00,  5.36it/s, Used Mem: 1.183 GB]Capturing graph:  75%|███████▌  | 9/12 [00:01<00:00,  5.00it/s, Used Mem: 1.183 GB]Capturing graph:  75%|███████▌  | 9/12 [00:01<00:00,  5.00it/s, Used Mem: 1.323 GB]Capturing graph:  83%|████████▎ | 10/12 [00:01<00:00,  4.53it/s, Used Mem: 1.323 GB]Capturing graph:  83%|████████▎ | 10/12 [00:02<00:00,  4.53it/s, Used Mem: 1.525 GB]Capturing graph:  92%|█████████▏| 11/12 [00:02<00:00,  4.04it/s, Used Mem: 1.525 GB]Capturing graph:  92%|█████████▏| 11/12 [00:02<00:00,  4.04it/s, Used Mem: 1.760 GB]Capturing graph: 100%|██████████| 12/12 [00:02<00:00,  3.54it/s, Used Mem: 1.760 GB]Capturing graph: 100%|██████████| 12/12 [00:02<00:00,  4.54it/s, Used Mem: 1.760 GB]
+2026-12-01 23:07:14 - [INFO] - (serve.model.graph_model) - CUDA graph construction finished.
+2026-12-01 23:07:14 - [INFO] - (serve.utils) - model compilation done, elapsed 5.7710s
+2026-12-01 23:07:14 - [INFO] - (serve.run) - Running SpecScheduler with args: {'model_name': 'Qwen/Qwen3-1.7B', 'max_batch_size': 128, 'num_requests': 8, 'admit_policy': 'offloading', 'tp_ranks': 1, 'kv_cache': 'pillar', 'eos_token_id': [], 'enable_wandb': False, 'async_cpu': True, 'enable_cuda_graph': True, 'chunk_size': 2048, 'batch_policy': 'greedy', 'trace_name': 'replay-b02-forced-k08-n32rr-g3-a2-8p-x', 'temperature': 1.0, 'enable_torch_profiler': False, 'profiler_result_dir': '/home/sydneydu/orcd/scratch/grass/runs/adaptive_test/req-15/replay-b02-forced-k08-n32rr-g3-a2-8p-x/engine', 'spec_stride': 8, 'budget_ratio': 0.05, 'num_min_budget': 192, 'num_sink_tokens': 4}
+Specgen inference:   0%|          | 0/8 [00:00<?, ?it/s]2026-12-01 23:07:15 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 99, batch size 8, GEMM bsz 8, KV-Cache Utils: 0.56%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:07:16 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 199, batch size 8, GEMM bsz 8, KV-Cache Utils: 0.83%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:07:16 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 299, batch size 8, GEMM bsz 8, KV-Cache Utils: 1.09%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:07:17 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 399, batch size 8, GEMM bsz 8, KV-Cache Utils: 1.35%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:07:18 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 499, batch size 8, GEMM bsz 8, KV-Cache Utils: 1.62%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:07:18 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 599, batch size 8, GEMM bsz 8, KV-Cache Utils: 1.88%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:07:19 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 699, batch size 8, GEMM bsz 8, KV-Cache Utils: 2.15%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:07:20 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 799, batch size 8, GEMM bsz 8, KV-Cache Utils: 2.41%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:07:20 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 899, batch size 8, GEMM bsz 8, KV-Cache Utils: 2.68%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:07:21 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 999, batch size 8, GEMM bsz 8, KV-Cache Utils: 2.94%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:07:22 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1099, batch size 8, GEMM bsz 8, KV-Cache Utils: 3.20%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:07:23 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1199, batch size 8, GEMM bsz 8, KV-Cache Utils: 3.47%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:07:23 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1299, batch size 8, GEMM bsz 8, KV-Cache Utils: 3.73%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:07:24 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1399, batch size 8, GEMM bsz 8, KV-Cache Utils: 3.99%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:07:25 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1499, batch size 8, GEMM bsz 8, KV-Cache Utils: 4.26%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:07:26 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1599, batch size 8, GEMM bsz 8, KV-Cache Utils: 4.52%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:07:27 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1699, batch size 8, GEMM bsz 8, KV-Cache Utils: 4.79%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:07:28 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1799, batch size 8, GEMM bsz 8, KV-Cache Utils: 5.05%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:07:28 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1899, batch size 8, GEMM bsz 8, KV-Cache Utils: 5.31%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:07:29 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1999, batch size 8, GEMM bsz 8, KV-Cache Utils: 5.57%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:07:30 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2099, batch size 8, GEMM bsz 8, KV-Cache Utils: 5.83%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:07:31 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2199, batch size 8, GEMM bsz 8, KV-Cache Utils: 6.08%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:07:32 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2299, batch size 8, GEMM bsz 8, KV-Cache Utils: 6.34%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:07:33 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2399, batch size 8, GEMM bsz 8, KV-Cache Utils: 6.59%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:07:34 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2499, batch size 8, GEMM bsz 8, KV-Cache Utils: 6.84%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:07:35 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2599, batch size 8, GEMM bsz 8, KV-Cache Utils: 7.09%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:07:36 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2699, batch size 8, GEMM bsz 8, KV-Cache Utils: 7.35%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:07:36 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2799, batch size 8, GEMM bsz 8, KV-Cache Utils: 7.59%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:07:37 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2899, batch size 8, GEMM bsz 8, KV-Cache Utils: 7.84%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:07:38 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2999, batch size 8, GEMM bsz 8, KV-Cache Utils: 8.09%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:07:39 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3099, batch size 8, GEMM bsz 8, KV-Cache Utils: 8.34%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+Specgen inference:  12%|█▎        | 1/8 [00:25<02:58, 25.53s/it]Specgen inference:  25%|██▌       | 2/8 [00:25<01:03, 10.66s/it]2026-12-01 23:07:40 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3199, batch size 6, GEMM bsz 6, KV-Cache Utils: 6.46%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 2, offloaded: 0
+2026-12-01 23:07:41 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3299, batch size 6, GEMM bsz 6, KV-Cache Utils: 6.65%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 2, offloaded: 0
+Specgen inference:  38%|███▊      | 3/8 [00:27<00:32,  6.44s/it]2026-12-01 23:07:42 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3399, batch size 5, GEMM bsz 5, KV-Cache Utils: 5.75%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
+2026-12-01 23:07:43 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3499, batch size 5, GEMM bsz 5, KV-Cache Utils: 5.92%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
+2026-12-01 23:07:44 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3599, batch size 5, GEMM bsz 5, KV-Cache Utils: 6.08%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 3, offloaded: 0
+Specgen inference:  50%|█████     | 4/8 [00:30<00:20,  5.20s/it]2026-12-01 23:07:45 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3699, batch size 4, GEMM bsz 4, KV-Cache Utils: 4.99%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:07:46 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3799, batch size 4, GEMM bsz 4, KV-Cache Utils: 5.12%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:07:46 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3899, batch size 4, GEMM bsz 4, KV-Cache Utils: 5.25%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:07:47 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 3999, batch size 4, GEMM bsz 4, KV-Cache Utils: 5.38%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:07:48 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4099, batch size 4, GEMM bsz 4, KV-Cache Utils: 5.52%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:07:49 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4199, batch size 4, GEMM bsz 4, KV-Cache Utils: 5.65%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:07:50 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4299, batch size 4, GEMM bsz 4, KV-Cache Utils: 5.78%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:07:51 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4399, batch size 4, GEMM bsz 4, KV-Cache Utils: 5.91%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:07:52 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4499, batch size 4, GEMM bsz 4, KV-Cache Utils: 6.04%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:07:53 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4599, batch size 4, GEMM bsz 4, KV-Cache Utils: 6.18%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:07:54 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4699, batch size 4, GEMM bsz 4, KV-Cache Utils: 6.31%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:07:54 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4799, batch size 4, GEMM bsz 4, KV-Cache Utils: 6.44%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:07:55 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4899, batch size 4, GEMM bsz 4, KV-Cache Utils: 6.57%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:07:56 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 4999, batch size 4, GEMM bsz 4, KV-Cache Utils: 6.71%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:07:57 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5099, batch size 4, GEMM bsz 4, KV-Cache Utils: 6.84%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:07:58 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5199, batch size 4, GEMM bsz 4, KV-Cache Utils: 6.97%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:07:59 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5299, batch size 4, GEMM bsz 4, KV-Cache Utils: 7.10%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:08:00 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5399, batch size 4, GEMM bsz 4, KV-Cache Utils: 7.23%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:08:01 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5499, batch size 4, GEMM bsz 4, KV-Cache Utils: 7.37%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:08:02 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5599, batch size 4, GEMM bsz 4, KV-Cache Utils: 7.50%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:08:03 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5699, batch size 4, GEMM bsz 4, KV-Cache Utils: 7.63%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:08:04 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5799, batch size 4, GEMM bsz 4, KV-Cache Utils: 7.76%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:08:05 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5899, batch size 4, GEMM bsz 4, KV-Cache Utils: 7.89%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:08:06 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 5999, batch size 4, GEMM bsz 4, KV-Cache Utils: 8.03%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:08:07 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6099, batch size 4, GEMM bsz 4, KV-Cache Utils: 8.16%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:08:08 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6199, batch size 4, GEMM bsz 4, KV-Cache Utils: 8.29%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:08:09 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6299, batch size 4, GEMM bsz 4, KV-Cache Utils: 8.42%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:08:10 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6399, batch size 4, GEMM bsz 4, KV-Cache Utils: 8.55%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:08:11 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6499, batch size 4, GEMM bsz 9, KV-Cache Utils: 8.67%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:08:12 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6599, batch size 4, GEMM bsz 4, KV-Cache Utils: 8.79%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:08:13 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6699, batch size 4, GEMM bsz 4, KV-Cache Utils: 8.92%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:08:14 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6799, batch size 4, GEMM bsz 4, KV-Cache Utils: 9.05%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:08:15 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6899, batch size 4, GEMM bsz 4, KV-Cache Utils: 9.18%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:08:16 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 6999, batch size 4, GEMM bsz 3, KV-Cache Utils: 9.31%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:08:17 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7099, batch size 4, GEMM bsz 8, KV-Cache Utils: 9.42%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:08:18 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7199, batch size 4, GEMM bsz 3, KV-Cache Utils: 9.54%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:08:19 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7299, batch size 4, GEMM bsz 11, KV-Cache Utils: 9.64%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:08:19 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7399, batch size 4, GEMM bsz 17, KV-Cache Utils: 9.75%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:08:20 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7499, batch size 4, GEMM bsz 17, KV-Cache Utils: 9.85%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:08:21 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7599, batch size 4, GEMM bsz 12, KV-Cache Utils: 9.97%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:08:22 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7699, batch size 4, GEMM bsz 12, KV-Cache Utils: 10.08%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:08:23 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7799, batch size 4, GEMM bsz 12, KV-Cache Utils: 10.20%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:08:23 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7899, batch size 4, GEMM bsz 11, KV-Cache Utils: 10.31%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:08:24 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 7999, batch size 4, GEMM bsz 18, KV-Cache Utils: 10.42%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:08:25 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 8099, batch size 4, GEMM bsz 16, KV-Cache Utils: 10.52%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:08:26 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 8199, batch size 4, GEMM bsz 17, KV-Cache Utils: 10.63%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+2026-12-01 23:08:26 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 8299, batch size 4, GEMM bsz 11, KV-Cache Utils: 10.73%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 4, offloaded: 0
+Specgen inference:  62%|██████▎   | 5/8 [01:12<00:55, 18.56s/it]2026-12-01 23:08:27 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 8399, batch size 3, GEMM bsz 11, KV-Cache Utils: 8.08%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 5, offloaded: 0
+Specgen inference:  75%|███████▌  | 6/8 [01:13<00:25, 12.58s/it]2026-12-01 23:08:28 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 8499, batch size 2, GEMM bsz 2, KV-Cache Utils: 5.41%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 6, offloaded: 0
+Specgen inference:  88%|████████▊ | 7/8 [01:14<00:08,  8.76s/it]2026-12-01 23:08:29 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 8603, batch size 1, GEMM bsz 3, KV-Cache Utils: 2.73%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 7, offloaded: 0
+Specgen inference: 100%|██████████| 8/8 [01:14<00:00,  6.04s/it]Specgen inference: 100%|██████████| 8/8 [01:14<00:00,  9.35s/it]
+2026-12-01 23:08:29 - [INFO] - (serve.scheduler.scheduler) - GRASS adaptive draft length: chosen [39089, 0, 9, 0, 101, 301, 84, 47, 445], rounds accepted/rejected 5679/200, direct steps taken to measure their cost 0
+== adaptive draft length: rounds per draft length (index 0 = direct steps) [39089, 0, 9, 0, 101, 301, 84, 47, 445]; direct steps taken to measure their cost 0
+2026-12-01 23:08:29 - [INFO] - (serve.scheduler.scheduler) - GRASS iteration log: 8621 rows written to /home/sydneydu/orcd/scratch/grass/runs/adaptive_test/req-15/replay-b02-forced-k08-n32rr-g3-a2-8p-x/iter_log.npz
+2026-12-01 23:08:29 - [INFO] - (serve.run) - Benchmarking Results:
++-----------------------------+------------+
+| Metric                      |      Value |
++=============================+============+
+| time (s)                    |    74.8723 |
++-----------------------------+------------+
+| Finished Requests           |     8      |
++-----------------------------+------------+
+| Total Input Tokens          |   949      |
++-----------------------------+------------+
+| Total Output Tokens         | 45763      |
++-----------------------------+------------+
+| Avg. Input Tokens           |   118.62   |
++-----------------------------+------------+
+| Avg. Output Tokens          |  5720.38   |
++-----------------------------+------------+
+| Input Throughput (tok/s)    |    12.67   |
++-----------------------------+------------+
+| Output Throughput (tok/s)   |   611.21   |
++-----------------------------+------------+
+| Total Throughput (tok/s)    |   623.89   |
++-----------------------------+------------+
+| Graph Captured Tokens       | 53665      |
++-----------------------------+------------+
+| Graph Padded Tokens         |  5686      |
++-----------------------------+------------+
+| Graph Captured Ratio        |   100      |
++-----------------------------+------------+
+| Graph Padded Ratio          |    10.6    |
++-----------------------------+------------+
+| Accepted Speculative Tokens |  5679      |
++-----------------------------+------------+
+| Total Speculative Tokens    |  6320      |
++-----------------------------+------------+
+| Acceptance Rate             |    89.86   |
++-----------------------------+------------+
+== replay-b02-forced-k08-n32rr-g3-a2-8p-x: RUN OK  74.8 s in the engine loop, 8621 iterations, 45761 output tokens, acceptance 0.899, most requests offloaded at once 0
+/home/sydneydu/orcd/scratch/grass/engine/l40s/conda/lib/python3.12/site-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+/home/sydneydu/orcd/scratch/grass/engine/l40s/conda/lib/python3.12/site-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+== replay-b02-forced-k06-n32rr-g3: 8 requests, prompt tokens 83 to 176, requested output tokens 3049 to 8192 (sum 45738), ignore_eos=True
 == engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8400, 'ignore_eos': True, 'spec_stride': 6}
+2026-12-01 23:08:46 - [INFO] - (serve.run) - Tensor parallelism with 1 ranks.
+2026-12-01 23:08:46 - [INFO] - (serve.run) - [debug]: enabled=False, torch_profiler=False
+2026-12-01 23:08:46 - [INFO] - (serve.run) - [Model]: ModelArgs(max_position_embeddings=40960, scaling_factor=1.0, low_freq_factor=None, high_freq_factor=None, vocab_size=151936, num_hidden_layers=28, num_attention_heads=16, num_key_value_heads=8, hidden_size=2048, intermediate_size=6144, head_dim=128, rope_theta=1000000, rms_norm_eps=1e-06, attention_bias=False, tie_word_embeddings=True, eos_token_id=151645, original_max_position_embeddings=None, model_name='Qwen/Qwen3-1.7B')
+2026-12-01 23:08:46 - [INFO] - (serve.run) - [Specgen]: clip_length=8400, max_position_embeddings=40960
+2026-12-01 23:08:46 - [INFO] - (root) - [Specgen Config] clip_length=8400, max_position_embeddings=40960
+2026-12-01 23:08:46 - [INFO] - (root) - [Specgen Config] All requests bounded: max_total_length (input+output) <= 8400
+2026-12-01 23:08:46 - [INFO] - (root) - GPU Size: 35.52 GB, Model Size: 3.17 GB, Available KV Memory: 32.35 GB, tokens per rank: 295K
+2026-12-01 23:08:46 - [INFO] - (serve.run) - eos_token_id: []
+2026-12-01 23:08:46 - [INFO] - (serve.utils) - model loading start
+Merging weights:   0%|          | 0/28 [00:00<?, ?it/s]Merging weights: 100%|██████████| 28/28 [00:00<00:00, 2403.37it/s]
+2026-12-01 23:08:59 - [INFO] - (serve.utils) - model loading done, elapsed 12.7727s
+2026-12-01 23:08:59 - [INFO] - (serve.utils) - model sharding start
+2026-12-01 23:08:59 - [INFO] - (serve.utils) - model sharding done, elapsed 0.0029s
+2026-12-01 23:08:59 - [INFO] - (serve.utils) - kv_pool initialization start
+2026-12-01 23:08:59 - [INFO] - (serve.model.model) - Host KV store: 454287 pages (1.5 x GPU pool of 302858), pinned
+2026-12-01 23:09:16,413 - INFO - backend.py:315 - flashinfer.jit: RAFT_INCLUDE_DIR: /home/sydneydu/orcd/scratch/grass/engine/l40s/conda/include
+2026-12-01 23:09:16 - [INFO] - (serve.utils) - kv_pool initialization done, elapsed 17.0899s
+2026-12-01 23:09:16 - [INFO] - (serve.utils) - attaching kv_pool start
+2026-12-01 23:09:16 - [INFO] - (serve.utils) - attaching kv_pool done, elapsed 0.0001s
+2026-12-01 23:09:16 - [INFO] - (serve.utils) - model compilation start
+2026-12-01 23:09:16 - [INFO] - (serve.model.graph_model) - Capturing CUDA graphs for batch sizes: [1, 2, 4, 8, 16, 32, 64, 128, 256, 384, 512, 640]
+Capturing graph:   0%|          | 0/12 [00:00<?, ?it/s]Capturing graph:   0%|          | 0/12 [00:00<?, ?it/s, Used Mem: 0.025 GB]Capturing graph:   8%|▊         | 1/12 [00:00<00:07,  1.41it/s, Used Mem: 0.025 GB]Capturing graph:   8%|▊         | 1/12 [00:00<00:07,  1.41it/s, Used Mem: 0.027 GB]Capturing graph:  17%|█▋        | 2/12 [00:00<00:03,  2.53it/s, Used Mem: 0.027 GB]Capturing graph:  17%|█▋        | 2/12 [00:01<00:03,  2.53it/s, Used Mem: 0.050 GB]Capturing graph:  25%|██▌       | 3/12 [00:01<00:02,  3.44it/s, Used Mem: 0.050 GB]Capturing graph:  25%|██▌       | 3/12 [00:01<00:02,  3.44it/s, Used Mem: 0.073 GB]Capturing graph:  33%|███▎      | 4/12 [00:01<00:02,  3.95it/s, Used Mem: 0.073 GB]Capturing graph:  33%|███▎      | 4/12 [00:01<00:02,  3.95it/s, Used Mem: 0.096 GB]Capturing graph:  42%|████▏     | 5/12 [00:01<00:01,  4.47it/s, Used Mem: 0.096 GB]Capturing graph:  42%|████▏     | 5/12 [00:01<00:01,  4.47it/s, Used Mem: 0.120 GB]Capturing graph:  50%|█████     | 6/12 [00:01<00:01,  4.79it/s, Used Mem: 0.120 GB]Capturing graph:  50%|█████     | 6/12 [00:01<00:01,  4.79it/s, Used Mem: 0.143 GB]Capturing graph:  58%|█████▊    | 7/12 [00:01<00:01,  4.95it/s, Used Mem: 0.143 GB]Capturing graph:  58%|█████▊    | 7/12 [00:01<00:01,  4.95it/s, Used Mem: 0.208 GB]Capturing graph:  67%|██████▋   | 8/12 [00:01<00:00,  5.00it/s, Used Mem: 0.208 GB]Capturing graph:  67%|██████▋   | 8/12 [00:02<00:00,  5.00it/s, Used Mem: 0.315 GB]Capturing graph:  75%|███████▌  | 9/12 [00:02<00:00,  4.80it/s, Used Mem: 0.315 GB]Capturing graph:  75%|███████▌  | 9/12 [00:02<00:00,  4.80it/s, Used Mem: 0.455 GB]Capturing graph:  83%|████████▎ | 10/12 [00:02<00:00,  4.25it/s, Used Mem: 0.455 GB]Capturing graph:  83%|████████▎ | 10/12 [00:02<00:00,  4.25it/s, Used Mem: 0.656 GB]Capturing graph:  92%|█████████▏| 11/12 [00:02<00:00,  3.76it/s, Used Mem: 0.656 GB]Capturing graph:  92%|█████████▏| 11/12 [00:03<00:00,  3.76it/s, Used Mem: 0.891 GB]Capturing graph: 100%|██████████| 12/12 [00:03<00:00,  3.42it/s, Used Mem: 0.891 GB]Capturing graph: 100%|██████████| 12/12 [00:03<00:00,  3.76it/s, Used Mem: 0.891 GB]
+Capturing graph:   0%|          | 0/12 [00:00<?, ?it/s]Capturing graph:   0%|          | 0/12 [00:00<?, ?it/s, Used Mem: 0.893 GB]Capturing graph:   8%|▊         | 1/12 [00:00<00:01,  6.00it/s, Used Mem: 0.893 GB]Capturing graph:   8%|▊         | 1/12 [00:00<00:01,  6.00it/s, Used Mem: 0.895 GB]Capturing graph:  17%|█▋        | 2/12 [00:00<00:01,  6.01it/s, Used Mem: 0.895 GB]Capturing graph:  17%|█▋        | 2/12 [00:00<00:01,  6.01it/s, Used Mem: 0.919 GB]Capturing graph:  25%|██▌       | 3/12 [00:00<00:01,  5.54it/s, Used Mem: 0.919 GB]Capturing graph:  25%|██▌       | 3/12 [00:00<00:01,  5.54it/s, Used Mem: 0.942 GB]Capturing graph:  33%|███▎      | 4/12 [00:00<00:01,  5.73it/s, Used Mem: 0.942 GB]Capturing graph:  33%|███▎      | 4/12 [00:00<00:01,  5.73it/s, Used Mem: 0.965 GB]Capturing graph:  42%|████▏     | 5/12 [00:00<00:01,  5.75it/s, Used Mem: 0.965 GB]Capturing graph:  42%|████▏     | 5/12 [00:01<00:01,  5.75it/s, Used Mem: 0.988 GB]Capturing graph:  50%|█████     | 6/12 [00:01<00:01,  5.64it/s, Used Mem: 0.988 GB]Capturing graph:  50%|█████     | 6/12 [00:01<00:01,  5.64it/s, Used Mem: 1.011 GB]Capturing graph:  58%|█████▊    | 7/12 [00:01<00:00,  5.67it/s, Used Mem: 1.011 GB]Capturing graph:  58%|█████▊    | 7/12 [00:01<00:00,  5.67it/s, Used Mem: 1.076 GB]Capturing graph:  67%|██████▋   | 8/12 [00:01<00:00,  5.51it/s, Used Mem: 1.076 GB]Capturing graph:  67%|██████▋   | 8/12 [00:01<00:00,  5.51it/s, Used Mem: 1.183 GB]Capturing graph:  75%|███████▌  | 9/12 [00:01<00:00,  5.14it/s, Used Mem: 1.183 GB]Capturing graph:  75%|███████▌  | 9/12 [00:01<00:00,  5.14it/s, Used Mem: 1.323 GB]Capturing graph:  83%|████████▎ | 10/12 [00:01<00:00,  4.48it/s, Used Mem: 1.323 GB]Capturing graph:  83%|████████▎ | 10/12 [00:02<00:00,  4.48it/s, Used Mem: 1.525 GB]Capturing graph:  92%|█████████▏| 11/12 [00:02<00:00,  3.86it/s, Used Mem: 1.525 GB]Capturing graph:  92%|█████████▏| 11/12 [00:02<00:00,  3.86it/s, Used Mem: 1.760 GB]Capturing graph: 100%|██████████| 12/12 [00:02<00:00,  3.43it/s, Used Mem: 1.760 GB]Capturing graph: 100%|██████████| 12/12 [00:02<00:00,  4.55it/s, Used Mem: 1.760 GB]
+2026-12-01 23:09:22 - [INFO] - (serve.model.graph_model) - CUDA graph construction finished.
+2026-12-01 23:09:22 - [INFO] - (serve.utils) - model compilation done, elapsed 5.8308s
+2026-12-01 23:09:22 - [INFO] - (serve.run) - Running SpecScheduler with args: {'model_name': 'Qwen/Qwen3-1.7B', 'max_batch_size': 128, 'num_requests': 8, 'admit_policy': 'offloading', 'tp_ranks': 1, 'kv_cache': 'pillar', 'eos_token_id': [], 'enable_wandb': False, 'async_cpu': True, 'enable_cuda_graph': True, 'chunk_size': 2048, 'batch_policy': 'greedy', 'trace_name': 'replay-b02-forced-k06-n32rr-g3', 'temperature': 1.0, 'enable_torch_profiler': False, 'profiler_result_dir': '/home/sydneydu/orcd/scratch/grass/runs/adaptive_test/req-15/replay-b02-forced-k06-n32rr-g3/engine', 'spec_stride': 6, 'budget_ratio': 0.05, 'num_min_budget': 192, 'num_sink_tokens': 4}
+Specgen inference:   0%|          | 0/8 [00:00<?, ?it/s]2026-12-01 23:09:23 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 99, batch size 8, GEMM bsz 13, KV-Cache Utils: 0.53%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:09:23 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 199, batch size 8, GEMM bsz 13, KV-Cache Utils: 0.76%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:09:24 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 299, batch size 8, GEMM bsz 13, KV-Cache Utils: 0.98%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:09:24 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 399, batch size 8, GEMM bsz 13, KV-Cache Utils: 1.20%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:09:25 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 499, batch size 8, GEMM bsz 13, KV-Cache Utils: 1.41%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:09:26 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 599, batch size 8, GEMM bsz 13, KV-Cache Utils: 1.61%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:09:27 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 699, batch size 8, GEMM bsz 13, KV-Cache Utils: 1.82%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:09:27 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 799, batch size 8, GEMM bsz 13, KV-Cache Utils: 2.02%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:09:28 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 899, batch size 8, GEMM bsz 13, KV-Cache Utils: 2.23%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:09:29 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 999, batch size 8, GEMM bsz 13, KV-Cache Utils: 2.42%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:09:29 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1099, batch size 8, GEMM bsz 13, KV-Cache Utils: 2.62%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:09:30 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1199, batch size 8, GEMM bsz 13, KV-Cache Utils: 2.82%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:09:31 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1299, batch size 8, GEMM bsz 13, KV-Cache Utils: 3.01%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:09:31 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1399, batch size 8, GEMM bsz 13, KV-Cache Utils: 3.21%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:09:32 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1499, batch size 8, GEMM bsz 13, KV-Cache Utils: 3.41%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:09:33 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1599, batch size 8, GEMM bsz 13, KV-Cache Utils: 3.60%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:09:33 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1699, batch size 8, GEMM bsz 13, KV-Cache Utils: 3.79%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:09:34 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1799, batch size 8, GEMM bsz 13, KV-Cache Utils: 3.99%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:09:35 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1899, batch size 8, GEMM bsz 13, KV-Cache Utils: 4.18%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:09:35 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 1999, batch size 8, GEMM bsz 13, KV-Cache Utils: 4.38%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:09:36 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2099, batch size 8, GEMM bsz 13, KV-Cache Utils: 4.57%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:09:37 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2199, batch size 8, GEMM bsz 13, KV-Cache Utils: 4.76%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:09:38 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2299, batch size 8, GEMM bsz 13, KV-Cache Utils: 4.95%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:09:38 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2399, batch size 8, GEMM bsz 13, KV-Cache Utils: 5.13%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:09:39 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2499, batch size 8, GEMM bsz 13, KV-Cache Utils: 5.32%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:09:40 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2599, batch size 8, GEMM bsz 13, KV-Cache Utils: 5.51%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:09:40 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2699, batch size 8, GEMM bsz 13, KV-Cache Utils: 5.69%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:09:41 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2799, batch size 8, GEMM bsz 13, KV-Cache Utils: 5.89%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
+2026-12-01 23:09:42 - [INFO] - (serve.scheduler.scheduler) - [Heartbeat] step: 2899, batch size 8, GEMM bsz 13, KV-Cache Utils: 6.08%, Host KV-Cache Utils: 0.00%, remaining: 0, completed: 0, offloaded: 0
