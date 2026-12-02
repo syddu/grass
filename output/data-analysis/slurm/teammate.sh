@@ -30,13 +30,21 @@
 # It only submits through slurm/submit.sh, only the profiling split, and only adds result files and
 # your status file to git. It never cancels or deletes anything.
 #   GRASS_DRY=1   print the submit commands instead of running them, and do not commit
+#
+# Sydney's account can take over the end of Rebecca's list (batch 9) in reverse order:
+#   bash output/data-analysis/slurm/teammate.sh sydney help --loop      (in a separate clone, see docs/instructions.md)
+# It claims a job in docs/status/sydney.md and pushes the claim before it submits, only takes jobs that
+# Rebecca has not submitted (her docs/status/rebecca.md), and submits with a low priority so it runs
+# after the jobs already queued on Sydney's account. Alice's and Rebecca's loops skip every job that
+# another account has claimed or submitted, so no job runs twice.
 set -euo pipefail
 
 who="${1:-}"; mode="${2:-}"; loop=0; [ "${3:-}" = "--loop" ] && loop=1
-usage() { echo "usage: bash slurm/teammate.sh alice|rebecca all|poster|full [--loop]" >&2; exit 2; }
+usage() { echo "usage: bash slurm/teammate.sh alice|rebecca all|poster|full [--loop]  or  sydney help [--loop]" >&2; exit 2; }
 case "$who" in
   alice)   own="4 5 6"; pbatch="0" ;;
   rebecca) own="7 8 9"; pbatch="1" ;;
+  sydney)  own="9"; pbatch=""; [ "$mode" = help ] || usage ;;   # the end of Rebecca's list
   *) usage ;;
 esac
 # placements of the adaptive runs: rr = adaptive draft length alone; group = with group-aware scheduling
@@ -45,6 +53,7 @@ case "$mode" in
   all)    batches="$own" ;;      # the poster part first, then the own batches
   poster) batches="" ;;
   full)   batches="$own" ;;
+  help)   [ "$who" = sydney ] || usage; batches="$own" ;;
   *) usage ;;
 esac
 APLACEMENTS="group joint_adapt"
@@ -77,12 +86,46 @@ fruitless() {   # <key> <runs finished now>: submissions of this key after which
   awk -v k="$1" -v h="$2" '$1==k && NF>=3 && $3==h{n++} END{print n+0}' "$state"
 }
 
+room() {   # is a slot free on either partition (the limits of slurm/submit.sh)?
+  local u="${USER:-$(id -un)}"
+  [ "$(squeue -u "$u" -p mit_normal_gpu -h -t pending,running 2>/dev/null | wc -l)" -lt 2 ] \
+    || [ "$(squeue -u "$u" -p mit_preemptable -h -t pending,running 2>/dev/null | wc -l)" -lt 4 ]
+}
+taken() {   # <key>: prints the name of another account that has claimed or submitted this job
+  local f re; re=" ${1//./\\.}([= ]|\$)"
+  for f in "$repo"/docs/status/*.md; do
+    [ -f "$f" ] && [ "$f" != "$repo/docs/status/$who.md" ] || continue
+    if grep -E '^- (submitted|claimed):' "$f" | grep -qE "$re"; then basename "$f" .md; return 0; fi
+  done
+  return 1
+}
+other_has() {   # <key>: skip a job another account has (unless this account already runs it)
+  local t; job_active "$1" && return 1
+  t=$(taken "$1") || return 1
+  say "skipping $1: $t's account has it"; return 0
+}
+claim() {   # <key>: help mode: record the job in docs/status/<who>.md and push that before submitting
+  local status="$repo/docs/status/$who.md" t
+  [ "$dry" = 1 ] && { say "would claim $1"; return 0; }
+  (cd "$repo" && sync_main) || return 1
+  if t=$(taken "$1"); then say "skipping $1: $t's account took it just now"; return 1; fi
+  mkdir -p "$(dirname "$status")"
+  echo "- claimed: $1 ($(date '+%Y-%m-%d %H:%M %Z'))" >> "$status"
+  git -C "$repo" add "$status" && git -C "$repo" commit -q -m "Claim $1 for Sydney's account" \
+    && (cd "$repo" && sync_main) && git -C "$repo" push -q origin HEAD:main && return 0
+  say "could not push the claim of $1; it is tried again on the next pass"; return 1
+}
+
 submit() {   # <key> <runs finished now> <env assignments...> -- <sbatch file> [args...]; timing, then sweep
   local key="$1" h="$2"; shift 2
   local envs=(); while [ "$1" != "--" ]; do envs+=("$1"); shift; done; shift
   if [ "$(fruitless "$key" "$h")" -ge "$MAX_TRIES" ]; then
     say "STOP $key: $MAX_TRIES jobs ended without finishing a single new run. Send Sydney the tail of the newest logs/ file for it."
     STOPPED=1; return 0
+  fi
+  if [ "$mode" = help ]; then   # claim only when a slot is free, so a claimed job is a submitted job
+    if ! room; then say "waiting $key: this account's job limit is reached (2 timing, 4 sweep)."; FULL=1; return 0; fi
+    claim "$key" || return 0; envs+=(GRASS_NICE=10000)
   fi
   if [ "$dry" = 1 ]; then say "would submit $key: ${envs[*]} slurm/submit.sh <timing|sweep> $*"; return 0; fi
   local out kind
@@ -165,7 +208,13 @@ sync_main() {  # bring in main by a merge, which leaves the files alone that run
 
 publish() {  # commit and push result files and the status file
   [ "$dry" = 1 ] && return 0
-  local p; for p in results/lengths-est results/acceptance-est results/engine_timing/l40s-est "$res" "$ares/$who"-b*; do [ -e "$p" ] && git add "$p"; done
+  local p b paths=(results/lengths-est results/acceptance-est results/engine_timing/l40s-est "$res" "$ares/$who"-b*)
+  if [ "$mode" = help ]; then   # only this batch's files: other jobs of this account write to the same folders
+    paths=("$ares/$who"-b*); for b in $own; do
+      paths+=(results/acceptance-est/profiling-batch"$(nn "$b")".csv results/engine_timing/l40s-est/replay-b"$(nn "$b")"-* "$res"/replay-b"$(nn "$b")"-*)
+    done
+  fi
+  for p in "${paths[@]}"; do [ -e "$p" ] && git add "$p"; done
   local status="$repo/docs/status/$who.md"; mkdir -p "$(dirname "$status")"
   if ! git diff --cached --quiet || [ -n "${SUBMITTED:-}" ]; then
     { echo; echo "### $(date '+%Y-%m-%d %H:%M %Z') (teammate.sh)"; echo
@@ -188,6 +237,7 @@ accest_prep() {   # <batches>: the acceptance table the joint method plans with 
     at="results/acceptance-est/profiling-batch$(nn "$b").csv"
     src="results/engine_timing/l40s-est/replay-b$(nn "$b")-forced-k06.json"
     [ -f "$at" ] && continue
+    other_has "accest-$b" && continue
     LEFT=1
     [ -f "results/lengths-est/profiling-batch$(nn "$b").csv" ] || continue
     if [ -f "$src" ]; then
@@ -210,6 +260,7 @@ adaptive_jobs() {   # <batches> <GPU counts, e.g. 16 or 4,2,1> <placements>: S3R
     h=$(ahave "$b" "$ns"); w=$(awant "$ns")
     SUMMARY+=" adaptive:b$b/N$ns=$h/$w"
     [ "$h" -ge "$w" ] && continue
+    other_has "$key" && continue
     LEFT=1
     if [ "$APLACEMENTS" != rr ] && [ ! -f "results/lengths-est/profiling-batch$(nn "$b").csv" ]; then continue; fi
     if [[ " $APLACEMENTS " == *" joint_adapt "* ]] && [ ! -f "results/acceptance-est/profiling-batch$(nn "$b").csv" ]; then
@@ -233,6 +284,7 @@ replay_jobs() {   # <batches> <N list, e.g. "4 1,2">: group-aware scheduling at 
       for n in ${ns//,/ }; do h=$(( h + $(have "$b" "$n") )); w=$(( w + $(want "$n") )); done
       SUMMARY+=" b$b/N$ns=$h/$w"
       [ "$h" -ge "$w" ] && continue
+      { other_has "$key" || other_has "$old"; } && continue
       LEFT=1
       if [ ! -f "results/lengths-est/profiling-batch$(nn "$b").csv" ]; then continue; fi
       if job_active "$key"; then say "running $key ($h of $w runs written)"; MOVING=1; continue; fi
@@ -244,6 +296,8 @@ replay_jobs() {   # <batches> <N list, e.g. "4 1,2">: group-aware scheduling at 
 }
 
 once() {
+  # the newest claims of the other accounts (docs/status/*.md) before anything is submitted
+  if [ "$dry" != 1 ]; then (cd "$repo" && sync_main) || say "git pull failed; continuing with the local copy"; fi
   ACTIVE="$(active_jobs)"; SUBMITTED=""; SUMMARY=""; FULL=0; PROBLEMS=0; STOPPED=0; MOVING=0; LEFT=0
   if [ ! -d "$GRASS_SCRATCH/engine/l40s/SparseSpec/.git" ]; then
     say "No L40S engine build on this account yet."
@@ -256,6 +310,7 @@ once() {
   local need_export=0
   for b in $batches; do
     [ -f "results/lengths-est/profiling-batch$(nn "$b").csv" ] && continue
+    other_has "est-$b" && continue
     LEFT=1
     if [ -f "$est_dir/profiling-batch$(nn "$b")-16k.parquet" ]; then need_export=1
     elif job_active "est-$b"; then say "running est-$b (estimate trace of batch $b)"; MOVING=1
@@ -268,12 +323,20 @@ once() {
   fi
 
   # step 2 on: the experiments, submitted in order of priority as GPU slots free up
-  ENG=""
-  if [ "$mode" != full ]; then          # poster: batch 0 or 1, both independently and joint, 16 and 32 first
+  ENG=""; local ob
+  if [ "$mode" = all ] || [ "$mode" = poster ]; then   # poster: batch 0 or 1, both independently and joint, 16 and 32 first
     for ns in 16 32 8 4,2,1; do adaptive_jobs "$pbatch" "$ns" "group joint_adapt"; done
   fi
-  if [ "$mode" != poster ]; then        # then the own batches one at a time, every method, 16 and 32 GPUs first
-    local ob
+  if [ "$mode" = help ]; then           # Sydney's account: Rebecca's batch 9 from the end of her list
+    for ob in $own; do
+      accest_prep "$ob"
+      replay_jobs "$ob" "1,2"; replay_jobs "$ob" "4"; adaptive_jobs "$ob" "4,2,1" "rr group joint_adapt"
+      replay_jobs "$ob" "8"; adaptive_jobs "$ob" "8" "rr group joint_adapt"
+      adaptive_jobs "$ob" "32" "rr group joint_adapt"
+      replay_jobs "$ob" "16"; adaptive_jobs "$ob" "16" "rr group joint_adapt"
+    done
+  fi
+  if [ "$mode" = all ] || [ "$mode" = full ]; then   # then the own batches one at a time, every method, 16 and 32 GPUs first
     for ob in $own; do                  # a later batch only gets the GPU slots the earlier ones leave free
       accest_prep "$ob"
       for tier in 16 32 8 4,2,1; do
