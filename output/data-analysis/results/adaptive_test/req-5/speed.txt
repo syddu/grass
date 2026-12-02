@@ -1,0 +1,17 @@
+share arm                                       seconds  vs S3R    iter accept  direct  rounds per draft length 1..8
+    0 S3R (draft 6)                               175.7   +0.0%   14235  0.789       0  0 0 0 56 8 69527 0 0
+    0 S3R again                                   176.2   -0.3%   14267  0.785       0  0 0 0 56 8 69824 0 0
+    0 direct decoding only                        279.9  -37.2%    8251  0.000       0  
+    0 adaptive 2-8 (costs incl. direct step)      173.8   +1.1%   13330  0.800       0  0 289 1411 8505 19572 17356 9553 12980
+    0 adaptive 2-8 or direct (direct step measured)    171.0   +2.7%   12442  0.794   35478  0 0 1375 10510 17400 14279 8056 12722  (9% of tokens direct)
+    1 S3R (draft 6)                               177.8   +0.0%   14115  0.793       0  0 0 0 56 8 70617 0 0
+    1 S3R again                                   180.3   -1.4%   14627  0.792       0  0 0 0 56 8 70688 0 0
+    1 adaptive 2-8 (costs incl. direct step)      173.3   +2.6%   12849  0.808       0  0 114 819 7962 17680 16706 9350 16197
+    1 adaptive 2-8 or direct (direct step measured)    171.9   +3.4%   12497  0.800   36309  0 3 1678 7352 16359 16408 9342 12901  (9% of tokens direct)
+
+Over the shares that have both runs (positive = faster than S3R): sum of seconds, and the slowest share
+  S3R again                                shares [0, 1]: total  -0.8%, slowest share  -1.4%, per share -0.3, -1.4
+  direct decoding only                     shares [0]: total -37.2%, slowest share -37.2%, per share -37.2
+  adaptive 2-8 (costs incl. direct step)   shares [0, 1]: total  +1.8%, slowest share  +2.3%, per share +1.1, +2.6
+  adaptive 2-8 or direct (direct step measured) shares [0, 1]: total  +3.1%, slowest share  +3.4%, per share +2.7, +3.4
+cost3.json: forwards 0.00598, q 2.027e-05, kv 1.445e-07, qkv 1.213e-08; plain {'n_normal': 2.0268837815007373e-05, 'kv_normal': 1.566352337754419e-07}; predicted/measured 1.000; 396936 direct-decoding steps in these runs: the cost of a direct step is measured

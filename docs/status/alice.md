@@ -1,0 +1,33 @@
+
+### 2026-12-01 16:16 EST (teammate.sh)
+
+- submitted: est-4=31237169 est-5=31237170 est-6=31237172
+- finished runs (have/want):  b4/N4=0/16 b5/N4=0/16 b6/N4=0/16 b4/N16=0/64 b5/N16=0/64 b6/N16=0/64 b4/N1,2=0/9 b5/N1,2=0/9 b6/N1,2=0/9 b4/N8=0/32 b5/N8=0/32 b6/N8=0/32
+
+### 2026-12-01 17:16 EST (teammate.sh)
+
+- submitted: replay-b5-n4-k6=31246122 replay-b5-n16-k6=31246123 replay-b5-n1,2-k6=31246125 replay-b5-n8-k6=31246131
+- finished runs (have/want):  b4/N4=0/16 b5/N4=0/16 b6/N4=0/16 b4/N16=0/64 b5/N16=0/64 b6/N16=0/64 b4/N1,2=0/9 b5/N1,2=0/9 b6/N1,2=0/9 b4/N8=0/32 b5/N8=0/32 b6/N8=0/32
+
+### 2026-12-01 17:32 EST (teammate.sh)
+
+- submitted: replay-b6-n4-k6=31247908
+- finished runs (have/want):  b4/N4=0/16 b5/N4=2/16 b6/N4=0/16 b4/N16=0/64 b5/N16=3/64 b6/N16=0/64 b4/N1,2=0/9 b5/N1,2=0/9 b6/N1,2=0/9 b4/N8=0/32 b5/N8=1/32 b6/N8=0/32
+
+### 2026-12-01 17:47 EST (teammate.sh)
+
+- finished runs (have/want):  b4/N4=0/16 b5/N4=6/16 b6/N4=2/16 b4/N16=0/64 b5/N16=9/64 b6/N16=0/64 b4/N1,2=0/9 b5/N1,2=2/9 b6/N1,2=0/9 b4/N8=0/32 b5/N8=6/32 b6/N8=0/32
+
+### 2026-12-01 18:02 EST (teammate.sh)
+
+- submitted: replay-b4-n4-k6=31251399
+- finished runs (have/want):  b4/N4=0/16 b5/N4=10/16 b6/N4=6/16 b4/N16=0/64 b5/N16=15/64 b6/N16=0/64 b4/N1,2=0/9 b5/N1,2=5/9 b6/N1,2=0/9 b4/N8=0/32 b5/N8=12/32 b6/N8=0/32
+
+### 2026-12-01 20:56 EST (teammate.sh)
+
+- submitted: adaptive-b0-n16=31271989 adaptive-b0-n32=31271990 adaptive-b0-n8=31271995 adaptive-b0-n4,2,1=31271996
+- finished runs (have/want):  adaptive:b0/N16=0/48 adaptive:b0/N32=0/96 adaptive:b0/N8=0/24 adaptive:b0/N4,2,1=0/20
+
+### 2026-12-01 21:11 EST (teammate.sh)
+
+- finished runs (have/want):  adaptive:b0/N16=3/48 adaptive:b0/N32=4/96 adaptive:b0/N8=0/24 adaptive:b0/N4,2,1=0/20
