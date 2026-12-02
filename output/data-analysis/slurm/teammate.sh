@@ -39,11 +39,12 @@ set -euo pipefail
 
 who="${1:-}"; loop=0; [ "${2:-}" = "--loop" ] && loop=1
 case "$who" in
-  alice)   batches="4 5 6" ;;
-  rebecca) batches="7 8 9" ;;
+  alice)   batches="4 5 6"; abatches="0" ;;
+  rebecca) batches="7 8 9"; abatches="1" ;;
   *) echo "usage: bash slurm/teammate.sh alice|rebecca [--loop]" >&2; exit 2 ;;
 esac
 [ -n "${GRASS_BATCHES_OVERRIDE:-}" ] && batches="$GRASS_BATCHES_OVERRIDE"
+[ -n "${GRASS_ABATCHES_OVERRIDE:-}" ] && abatches="$GRASS_ABATCHES_OVERRIDE"
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"       # output/data-analysis
 repo="$(cd "$here/../.." && pwd)"
@@ -55,6 +56,9 @@ est_dir="$GRASS_SCRATCH/traces-est"
 res="results/engine_timing/l40s-mg"
 ares="results/adaptive_test"                       # adaptive draft length: one directory per job
 ADAPT_SHA=3a145d11ae85c2099f7806933756ff57acd6843f  # engine fork commit of Sydney's experiment (batches 0-3)
+# placements of the adaptive runs: "group" = group-aware scheduling (prompt_est at 8+ GPUs, groups_est at
+# 4 or fewer), i.e. "both independently". The joint method is added here as a second word once it is written.
+APLACEMENTS="${GRASS_APLACEMENTS:-group}"
 ARMS="forced:6"     # draft length 6 only (see the note at the top)
 MAX_TRIES=3
 dry="${GRASS_DRY:-0}"
@@ -104,18 +108,29 @@ placements() { if [ "$1" -ge 8 ]; then echo "rr contig prompt_est groups_est"; e
 
 # --- adaptive draft length: finished runs in one job directory ------------------------------------
 adir() { echo "$here/$ares/$who-b$(nn "$1")-n${2//,/-}"; }   # <batch> <ns>
-ahave() {   # <batch> <ns>: finished S3R and adaptive runs (two per share)
-  local d b c=0 n; d=$(adir "$1" "$2"); b=$(nn "$1")
+akinds() {   # <N>: placement kinds of the adaptive runs at N GPUs (as adaptive_test.sbatch resolves them)
+  local p k out=""
+  for p in $APLACEMENTS; do
+    if [ "$1" = 1 ]; then k=rr; elif [ "$p" = group ]; then if [ "$1" -ge 8 ]; then k=prompt_est; else k=groups_est; fi; else k="$p"; fi
+    [[ " $out " == *" $k "* ]] || out+=" $k"
+  done
+  echo "$out"
+}
+ahave() {   # <batch> <ns>: finished runs, S3R (rr) plus adaptive per placement, per share
+  local d b c=0 n k; d=$(adir "$1" "$2"); b=$(nn "$1")
   for n in ${2//,/ }; do
     if [ "$n" = 1 ]; then
       c=$(( c + $(ls "$d"/replay-b"$b"-forced-k06.json "$d"/replay-b"$b"-forced-k08-a2-8p-x.json 2>/dev/null | wc -l) ))
     else
-      c=$(( c + $(ls "$d"/replay-b"$b"-forced-k06-n"$n"rr-g*.json "$d"/replay-b"$b"-forced-k08-n"$n"rr-g*-a2-8p-x.json 2>/dev/null | wc -l) ))
+      c=$(( c + $(ls "$d"/replay-b"$b"-forced-k06-n"$n"rr-g*.json 2>/dev/null | wc -l) ))
+      for k in $(akinds "$n"); do
+        c=$(( c + $(ls "$d"/replay-b"$b"-forced-k08-n"$n$k"-g*-a2-8p-x.json 2>/dev/null | wc -l) ))
+      done
     fi
   done
   echo "$c"
 }
-awant() { local w=0 n; for n in ${1//,/ }; do w=$(( w + 2 * n )); done; echo "$w"; }
+awant() { local w=0 n k; for n in ${1//,/ }; do k=$(akinds "$n" | wc -w); w=$(( w + n * (1 + k) )); done; echo "$w"; }
 atime() {   # time limit per job, from Sydney's runs (about 10 min per run at 1 GPU, 4 at 4, 3 at 8 to 32)
   case "$1" in 1,2,4) echo 02:30:00 ;; 8) echo 01:45:00 ;; 16) echo 02:30:00 ;; 32) echo 04:30:00 ;; esac
 }
@@ -172,11 +187,13 @@ once() {
     say "exported estimate tables to results/lengths-est"
   fi
 
-  # step 2: adaptive draft length against S3R, one job per (batch, GPU counts); needs no estimate trace
+  # step 2: adaptive draft length with group-aware scheduling ("both independently") against S3R, on
+  # batch 0 (Alice) or 1 (Rebecca), one job per GPU-count group. Sydney's account has S3R, adaptive draft
+  # length alone and group-aware scheduling alone for these batches.
   local eng=""
   if [ "${GRASS_ONLY:-}" != groups ]; then
     for ns in 1,2,4 8 16 32; do
-      for b in $batches; do
+      for b in $abatches; do
         local key="adaptive-b$b-n$ns" h w
         h=$(ahave "$b" "$ns"); w=$(awant "$ns")
         SUMMARY+=" adaptive:b$b/N$ns=$h/$w"
@@ -185,7 +202,7 @@ once() {
         if job_active "$key"; then say "running $key ($h of $w runs written)"; MOVING=1; continue; fi
         [ -n "$eng" ] || eng=$(engine_checkout) || { PROBLEMS=1; break 2; }
         mkdir -p "$(adir "$b" "$ns")"
-        submit "$key" "$h" ADAPT_STAGES=exp ADAPT_BATCHES="$b" ADAPT_NS="${ns//,/ }" ADAPT_ENGINE_SRC="$eng" \
+        submit "$key" "$h" ADAPT_STAGES=exp ADAPT_BATCHES="$b" ADAPT_NS="${ns//,/ }" ADAPT_PLACEMENTS="$APLACEMENTS" ADAPT_ENGINE_SRC="$eng" \
           ADAPT_OUT="$(adir "$b" "$ns")" ADAPT_REQ="$who-b$b-n${ns//,/-}" GRASS_TIME="$(atime "$ns")" \
           GRASS_JOBNAME="grass-adapt-b$b-n${ns//,/-}" -- slurm/adaptive_test.sbatch
       done
