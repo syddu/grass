@@ -1,6 +1,6 @@
 # GRASS: instructions for Alice, Rebecca and their agents
 
-Last updated: Tue 2026-12-01, 8:30 PM Eastern. Tonight: the poster run in "The short way" below.
+Last updated: Tue 2026-12-01, 11:35 PM Eastern. Run the one command in "The short way" below.
 
 This file says what Alice and Rebecca run on their own Engaging accounts, with exact commands. It is the
 only place tasks come from, and it is rewritten as results come in, so run `git pull` and read it again
@@ -298,43 +298,31 @@ GRASS_GRES=h200:1 GRASS_SET=grid slurm/submit.sh sweep slurm/engine_profile.sbat
    with plain decoding. Results go to `results/engine_timing/l40s/replay-b00-forced-k<NN>.csv` and
    `.json`.
 
-### The short way: one script, two separate runs
+### The short way: one command, everything in order of priority
 
-There are two runs, started separately. Each does only its own part and then stops.
-
-**Poster run: tonight (Tue Dec 1 to Wed Dec 2).** One batch each, on 1, 2, 4, 8, 16 and 32 GPUs:
+On an Engaging login node, inside tmux (`tmux new -s grass`; if an older loop runs there, Ctrl-c it first):
 
 ```bash
-cd ~/grass && git pull && bash output/data-analysis/slurm/teammate.sh alice poster --loop      # Alice: batch 0
-cd ~/grass && git pull && bash output/data-analysis/slurm/teammate.sh rebecca poster --loop    # Rebecca: batch 1
+cd ~/grass && git pull --no-rebase --no-edit origin main && bash output/data-analysis/slurm/teammate.sh alice all --loop      # Alice
+cd ~/grass && git pull --no-rebase --no-edit origin main && bash output/data-analysis/slurm/teammate.sh rebecca all --loop    # Rebecca
 ```
 
-**If an older loop is running, stop it first**: in its tmux window press Ctrl-c, then start the poster
-command. Jobs it already submitted keep running and their results are kept.
+It keeps all your GPU slots busy and submits in this order, so that whatever finishes first is the most
+useful if time runs out:
 
-For each share, on one GPU, the poster run times three things:
-- S3R (the reference);
-- adaptive draft length (proposal section 2.2, with direct decoding) on the group-aware split ("both
-  independently");
-- the joint method (GRASS).
+1. **Poster part.** Your poster batch (Alice 0, Rebecca 1) on 16, 32, 8, then 4/2/1 GPUs. On one GPU per
+   share it runs S3R (the reference), adaptive draft length (proposal section 2.2, with direct decoding) on
+   the group-aware split ("both independently"), and the joint method (GRASS). Sydney's account has the
+   other methods for these batches.
+2. **Your own batches, one at a time** (Alice 4, 5, 6; Rebecca 7, 8, 9). Each batch gets every method:
+   - S3R, adaptive draft length alone, both independently and joint on 1 to 32 GPUs;
+   - group-aware scheduling at draft length 6 on 1 to 16 GPUs.
 
-Sydney's account already has S3R, adaptive draft length alone and group-aware scheduling alone for these
-batches, so batches 0 and 1 get every method. That's four jobs each, 16 and 32 GPUs first, about 10 to 11
-GPU-hours each.
+   16 and 32 GPUs come first. Before a batch's joint runs, a 10-minute 1-GPU run of its independent
+   estimate trace makes the acceptance table that joint plans with. A later batch only gets the slots the
+   earlier one leaves free.
 
-**Full run: after the poster deadline (from Thu Dec 3, done by Dec 13).** Your own batches:
-
-```bash
-cd ~/grass && git pull && bash output/data-analysis/slurm/teammate.sh alice full --loop        # batches 4, 5, 6
-cd ~/grass && git pull && bash output/data-analysis/slurm/teammate.sh rebecca full --loop      # batches 7, 8, 9
-```
-
-The full run covers every method on your batches:
-- adaptive draft length alone, with group-aware scheduling, and joint, against S3R, on 1 to 32 GPUs;
-- group-aware scheduling at draft length 6 on 1 to 16 GPUs (the third and fourth round below; finished
-  runs from earlier are kept).
-
-It also makes the missing estimate traces first.
+`poster` or `full` in place of `all` runs only part 1 or only part 2.
 
 **Timeouts and preemption.** A run writes its result only when it has finished, and a job skips every run
 whose result exists. So when a job times out or is preempted, the next pass of the script submits it
