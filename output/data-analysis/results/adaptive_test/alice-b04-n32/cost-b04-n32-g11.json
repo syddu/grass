@@ -1,0 +1,43 @@
+{
+ "model": {
+  "forwards": 0.006064796701537217,
+  "q": 1.2645971105500413e-05,
+  "kv": 1.509610642183789e-07,
+  "qkv": 1.680163894214859e-08
+ },
+ "plain_measured": true,
+ "coef": {
+  "forwards": 0.006064796701537217,
+  "n_draft": 1.2645971105500413e-05,
+  "kv_draft": 1.6776270316052749e-07,
+  "n_verify": 8.852179773850289e-05,
+  "kv_verify": 2.6857253681341904e-07
+ },
+ "plain": {
+  "n_normal": 1.2645971105500413e-05,
+  "kv_normal": 1.6776270316052749e-07
+ },
+ "check": {
+  "windows": 5190,
+  "windows_left_out": 4,
+  "seconds": 2777.64530581,
+  "predicted_over_measured": 0.9998265135980376,
+  "median_abs_window_error": 0.007200657459280224,
+  "direct_steps": 1142785,
+  "direct_steps_timed": 1142785,
+  "direct_us_per_kv_token": 0.1677627031605275,
+  "direct_us_per_kv_token_ols": 0.16776270316052966,
+  "direct_us_per_kv_token_ols_se": 0.00023771408227147997,
+  "active_mean_range": [
+   1.0,
+   9.0
+  ]
+ },
+ "own_runs_only": true,
+ "source": "fit_live_cost.py on replay-b04-forced-k08-n32joint_adapt-g0-a2-8p-x.csv, replay-b04-forced-k08-n32joint_adapt-g1-a2-8p-x.csv, replay-b04-forced-k08-n32joint_adapt-g10-a2-8p-x.csv, replay-b04-forced-k08-n32joint_adapt-g2-a2-8p-x.csv, replay-b04-forced-k08-n32joint_adapt-g3-a2-8p-x.csv, replay-b04-forced-k08-n32joint_adapt-g4-a2-8p-x.csv, replay-b04-forced-k08-n32joint_adapt-g5-a2-8p-x.csv, replay-b04-forced-k08-n32joint_adapt-g6-a2-8p-x.csv, replay-b04-forced-k08-n32joint_adapt-g7-a2-8p-x.csv, replay-b04-forced-k08-n32joint_adapt-g8-a2-8p-x.csv, replay-b04-forced-k08-n32joint_adapt-g9-a2-8p-x.csv, replay-b04-forced-k08-n32prompt_est-g0-a2-8p-x.csv, replay-b04-forced-k08-n32prompt_est-g1-a2-8p-x.csv, replay-b04-forced-k08-n32prompt_est-g10-a2-8p-x.csv, replay-b04-forced-k08-n32prompt_est-g2-a2-8p-x.csv, replay-b04-forced-k08-n32prompt_est-g3-a2-8p-x.csv, replay-b04-forced-k08-n32prompt_est-g4-a2-8p-x.csv, replay-b04-forced-k08-n32prompt_est-g5-a2-8p-x.csv, replay-b04-forced-k08-n32prompt_est-g6-a2-8p-x.csv, replay-b04-forced-k08-n32prompt_est-g7-a2-8p-x.csv, replay-b04-forced-k08-n32prompt_est-g8-a2-8p-x.csv, replay-b04-forced-k08-n32prompt_est-g9-a2-8p-x.csv, replay-b04-forced-k08-n32rr-g0-a2-8p-warm.csv, replay-b04-forced-k08-n32rr-g0-a2-8p-x.csv, replay-b04-forced-k08-n32rr-g1-a2-8p-x.csv, replay-b04-forced-k08-n32rr-g10-a2-8p-x.csv, replay-b04-forced-k08-n32rr-g2-a2-8p-x.csv, replay-b04-forced-k08-n32rr-g3-a2-8p-x.csv, replay-b04-forced-k08-n32rr-g4-a2-8p-x.csv, replay-b04-forced-k08-n32rr-g5-a2-8p-x.csv, replay-b04-forced-k08-n32rr-g6-a2-8p-x.csv, replay-b04-forced-k08-n32rr-g7-a2-8p-x.csv, replay-b04-forced-k08-n32rr-g8-a2-8p-x.csv, replay-b04-forced-k08-n32rr-g9-a2-8p-x.csv",
+ "notes": [
+  "fitted on the 34 earlier run(s) of adaptive draft length",
+  "4 of 5194 windows left out as disturbed (more than 8% off the fit)",
+  "1142785 direct-decoding steps in these runs: the cost of a direct step is measured"
+ ]
+}
