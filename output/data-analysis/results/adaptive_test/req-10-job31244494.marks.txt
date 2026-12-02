@@ -56,3 +56,13 @@
 == batch 0, 8 GPU(s), share 6, order: s3r grass
 == replay-b00-forced-k06-n8rr-g6: 32 requests, prompt tokens 78 to 327, requested output tokens 2177 to 8192 (sum 214960), ignore_eos=True
 == engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8551, 'ignore_eos': True, 'spec_stride': 6}
+== replay-b00-forced-k06-n8rr-g6: RUN OK  125.4 s in the engine loop, 12713 iterations, 215089 output tokens, acceptance 0.799, most requests offloaded at once 0
+== step costs from 6 run(s), 1118 windows, 714 s: forward pass 6.147 ms; per query token 0.0175 ms; per KV token read 0.1493 us + 0.0117 us per query token; direct step 0.0175 ms + 0.1610 us/KV token; predicted/measured 1.000
+== fitted on the 6 earlier run(s) of adaptive draft length
+== 1 of 1119 windows left out as disturbed (more than 8% off the fit)
+== 160864 direct-decoding steps in these runs: the cost of a direct step is measured
+== replay-b00-forced-k08-n8rr-g6-a2-8p-x: 32 requests, prompt tokens 78 to 327, requested output tokens 2177 to 8192 (sum 214960), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8551, 'ignore_eos': True, 'spec_stride': 8}
+== adaptive draft length: rounds per draft length (index 0 = direct steps) [26059, 0, 0, 628, 5030, 10746, 7481, 3902, 5551]; direct steps taken to measure their cost 0
+== replay-b00-forced-k08-n8rr-g6-a2-8p-x: RUN OK  123.9 s in the engine loop, 11976 iterations, 215111 output tokens, acceptance 0.809, most requests offloaded at once 0
+== batch 0, 8 GPU(s), share 7, order: grass s3r
