@@ -84,7 +84,13 @@ def run_name(args) -> str:
     policy = getattr(args, "batch_policy", "greedy")
     name = name if policy == "greedy" or args.mode == "full" else f"{name}-{policy}"
     rule = getattr(args, "draft_rule", "")
-    return f"{name}-d{rule.replace(':', 'x')}" if rule and args.mode != "full" else name
+    name = f"{name}-d{rule.replace(':', 'x')}" if rule and args.mode != "full" else name
+    adaptive = getattr(args, "adaptive", "")
+    if adaptive and args.mode != "full":   # "2-8+plain,force=0/6" -> "-a2-8p"; --run-tag tells variants apart
+        name += "-a" + adaptive.split(",")[0].replace("+plain", "p")
+    if getattr(args, "temperature", None) is not None:
+        name += f"-temp{args.temperature:g}"
+    return name + (f"-{args.run_tag}" if getattr(args, "run_tag", "") else "")
 
 
 def load_prompts(path: Path, batch_id: int) -> list[dict]:
@@ -147,6 +153,73 @@ def joint_plan(args, rows) -> tuple[list, dict]:
                    "joint_tail_drafts_all_shares": [int(k) for k in ks], "plan_short_draft": args.plan_short_draft}
 
 
+def joint_adaptive_plan(args, rows) -> tuple[list, dict]:
+    """GRASS (joint), grass/joint_adaptive.py: every answer's GPU from the finishing times predicted with
+    adaptive draft length running, on per-prompt estimates only: the upper quartile of the prompt's answer
+    lengths in an independent trace (--estimate-table), its tokens per round in an independent replay
+    (--acceptance-table), and the step costs adaptive draft length itself uses (--adaptive-cost).
+
+    All shares of one (batch, GPU count) must come from one plan, but the cost file changes from run to
+    run. So the plan is made by the first run that needs it and kept next to the results
+    (plan-bNN-nN-joint_adapt.json); later runs, also after a resubmission, read it.
+
+    What is missing decides the fallback: without step costs or without any acceptance estimate the
+    placement of group-aware scheduling on the length estimate (prompt_est from 8 GPUs, groups_est below),
+    without a length estimate dealing in turn as S3R."""
+    import numpy as np
+    from grass import joint_adaptive as ja
+    from grass.placement import place
+    n, bid = args.shards, args.batch_id
+    path = Path(args.results) / f"plan-b{bid:02d}-n{n}-joint_adapt.json"
+    if path.exists():
+        saved = json.loads(path.read_text())
+        parts = [np.asarray(x, dtype=np.int64) for x in saved["parts"]]
+        if sorted(int(i) for x in parts for i in x) != list(range(len(rows))) or len(parts) != n:
+            raise ValueError(f"{path} is not a split of {len(rows)} requests over {n} GPUs")
+    else:
+        prompt_tokens = [int(r["prompt_tokens"]) for r in rows]
+        prompts = [int(r["prompt_id"]) for r in rows]
+        lengths: dict[int, list[int]] = {}
+        if getattr(args, "estimate_table", ""):
+            for r in load_lengths(Path(args.estimate_table), bid):
+                lengths.setdefault(int(r["prompt_id"]), []).append(min(int(r["length"]), TOKEN_CAP))
+        tpc: dict[int, float] = {}
+        if getattr(args, "acceptance_table", "") and Path(args.acceptance_table).exists():
+            with Path(args.acceptance_table).open() as f:
+                tpc = {int(r["prompt_id"]): float(r["tokens_per_cycle"]) for r in csv.DictReader(f)
+                       if int(r["batch_id"]) == bid}
+        cost = json.loads(Path(args.adaptive_cost).read_text()) if getattr(args, "adaptive_cost", "") else {}
+        saved = {"batch_id": bid, "gpus": n, "fallback": "", "cost_file": getattr(args, "adaptive_cost", ""),
+                 "cost_model": cost.get("model"), "plain_measured": bool(cost.get("plain_measured", False))}
+        if set(prompts) - set(lengths):
+            saved["fallback"] = "no length estimate: dealt in turn, as S3R"
+            parts = place("rr", n, prompt_tokens, [1] * len(rows), prompts)
+        elif not cost.get("model") or not tpc:
+            saved["fallback"] = ("no step costs" if not cost.get("model") else "no acceptance estimate") + \
+                ": placement of group-aware scheduling"
+            parts = place("prompt" if n >= 8 else "groups_bal", n, prompt_tokens, [1] * len(rows), prompts,
+                          prompt_estimate={k: sum(v) / len(v) for k, v in lengths.items()})
+        else:
+            known = float(np.mean(list(tpc.values())))    # a prompt without an estimate gets the batch average
+            a = ja.acceptance_from_tokens_per_round([tpc.get(p, known) for p in prompts])
+            est = [float(np.quantile(lengths[p], 0.75)) for p in prompts]
+            parts, secs = ja.plan(cost, n, prompt_tokens, est, a, min_budget=ENGINE["num_min_budget"],
+                                  budget_ratio=ENGINE["budget_ratio"])
+            saved.update(predicted_seconds=[round(x, 2) for x in secs],
+                         prompts_without_acceptance=sorted(set(prompts) - set(tpc)))
+        saved["parts"] = [[int(i) for i in x] for x in parts]
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(f".tmp{os.getpid()}")
+        tmp.write_text(json.dumps(saved) + "\n")
+        os.replace(tmp, path)
+    info = {"joint_plan_file": path.name, "joint_fallback": saved.get("fallback", ""),
+            "joint_plan_cost_measured": bool(saved.get("plain_measured", False))}
+    if saved.get("predicted_seconds"):
+        info.update(joint_predicted_seconds=saved["predicted_seconds"][args.shard],
+                    joint_predicted_rollout_seconds=max(saved["predicted_seconds"]))
+    return parts, info
+
+
 def build_requests(args, render) -> tuple[list[tuple[list[int], int]], dict]:
     """(prompt token ids, requested output length) per request, and facts about the workload."""
     prompts = load_prompts(args.prompts / "profiling.jsonl", args.batch_id)
@@ -181,6 +254,8 @@ def build_requests(args, render) -> tuple[list[tuple[list[int], int]], dict]:
         t_place = time.perf_counter()
         if kind == "joint_est":
             parts, joint_info = joint_plan(args, rows)
+        elif kind == "joint_adapt":
+            parts, joint_info = joint_adaptive_plan(args, rows)
         else:
             parts = place(kind, args.shards, [int(r["prompt_tokens"]) for r in rows],
                           [min(int(r["length"]), TOKEN_CAP) for r in rows], [int(r["prompt_id"]) for r in rows],
@@ -196,7 +271,7 @@ def build_requests(args, render) -> tuple[list[tuple[list[int], int]], dict]:
     info = {"trace_lengths_under_cap": [min(int(r["length"]), TOKEN_CAP) for r in rows]}
     if getattr(args, "shards", 1) > 1:
         info["placement_seconds"] = round(place_seconds, 6)
-        if args.placement == "joint_est":
+        if args.placement in ("joint_est", "joint_adapt"):
             info.update(joint_info)
     if getattr(args, "draft_rule", "") == "joint" and "joint_draft_rule" not in info:
         raise ValueError("--draft-rule joint needs --shards above 1 and --placement joint_est")
@@ -296,11 +371,32 @@ def main() -> None:
     ap.add_argument("--draft-rule", default="",
                     help="draft length by number of running requests, e.g. '12:4' (engine GRASS_DRAFT_BY_ACTIVE); "
                          "'joint' with --placement joint_est: this share's tail draft length from the plan")
+    ap.add_argument("--adaptive", default="",
+                    help="adaptive draft length per request and round (engine GRASS_ADAPTIVE_DRAFT, "
+                         "serve/scheduler/adaptive_draft.py): '2-8' or '2-8+plain' (direct decoding as an option); "
+                         "--stride is then the longest draft the engine is built for")
+    ap.add_argument("--adaptive-cost", default="",
+                    help="step costs the adaptive draft length uses (fit_live_cost.py on earlier runs of the same "
+                         "GPU); without it every round drafts 6 tokens")
+    ap.add_argument("--temperature", type=float, default=None,
+                    help="sampling temperature instead of 1.0; 0 = greedy decoding (for output comparisons)")
+    ap.add_argument("--run-tag", default="", help="appended to the run's name, to tell variants of one arm apart")
+    ap.add_argument("--kv-pool-tokens", type=int, default=0,
+                    help="check runs only: limit the engine's GPU KV pool to this many tokens (engine "
+                         "GRASS_KV_POOL_TOKENS), so that a small test has to pause requests; use with --run-tag")
+    ap.add_argument("--save-tokens", action="store_true",
+                    help="also write <name>-tokens.json with the output token ids of every request")
+    ap.add_argument("--token-margin", action="store_true",
+                    help="with --temperature 0 and --save-tokens: also record, for every generated token, the highest "
+                         "logit, its lead over the second highest and the two token ids, and for every verified round "
+                         "the drafted and the verified tokens (engine GRASS_TOKEN_MARGIN)")
     ap.add_argument("--shards", type=int, default=1,
                     help="replay only: the batch is split over this many GPUs; this run replays one share")
     ap.add_argument("--shard", type=int, default=0, help="replay only: which share (0 .. shards-1)")
     ap.add_argument("--placement", default="rr", help="replay only: how requests are split, grass.placement, "
-                    "or groups_est / prompt_est (groups_bal / prompt on --estimate-table)")
+                    "or groups_est / prompt_est (groups_bal / prompt on --estimate-table), or joint_adapt "
+                    "(GRASS (joint): by the finishing times predicted with adaptive draft length, from "
+                    "--estimate-table, --acceptance-table and --adaptive-cost)")
     ap.add_argument("--estimate-table", default="", help="length table of an independent trace of the same batch")
     ap.add_argument("--acceptance-table", default="", help="joint_est: per-prompt tokens per cycle from an "
                     "independent replay (acceptance_table.py): columns batch_id, prompt_id, tokens_per_cycle")
@@ -368,6 +464,8 @@ def main() -> None:
                   ignore_eos=ignore_eos)
     if args.mode == "pillar":
         config["spec_stride"] = args.stride
+    if args.temperature is not None:
+        config["temperature"] = args.temperature
     print(f"== {name}: {len(reqs)} requests, prompt tokens {min(len(i) for i, _ in reqs)} to {longest_prompt}, "
           f"requested output tokens {min(n for _, n in reqs)} to {max(n for _, n in reqs)} "
           f"(sum {sum(n for _, n in reqs)}), ignore_eos={ignore_eos}", flush=True)
@@ -381,6 +479,10 @@ def main() -> None:
     os.environ["GRASS_ITER_LOG"] = str(log_path)
     rule = workload.get("joint_draft_rule", "") if args.draft_rule == "joint" else args.draft_rule
     os.environ["GRASS_DRAFT_BY_ACTIVE"] = rule if args.mode == "pillar" else ""
+    os.environ["GRASS_ADAPTIVE_DRAFT"] = args.adaptive if args.mode == "pillar" else ""
+    os.environ["GRASS_ADAPTIVE_COST"] = args.adaptive_cost if args.mode == "pillar" else ""
+    os.environ["GRASS_TOKEN_MARGIN"] = "1" if args.token_margin else ""
+    os.environ["GRASS_KV_POOL_TOKENS"] = str(args.kv_pool_tokens) if args.kv_pool_tokens else ""
     if args.batch_policy == "step" and args.mode == "pillar":
         # All requests verify in the same iteration: the verify buffer must hold the KV of the whole
         # batch (the authors' 256K faults once the pool is fuller than that), and verify passes above
@@ -406,6 +508,12 @@ def main() -> None:
         "subset": getattr(args, "subset", ""),
         "draft_rule": getattr(args, "draft_rule", ""),
         "draft_rule_resolved": os.environ.get("GRASS_DRAFT_BY_ACTIVE", ""),
+        "adaptive": os.environ.get("GRASS_ADAPTIVE_DRAFT", ""),
+        "adaptive_cost_file": os.environ.get("GRASS_ADAPTIVE_COST", ""),
+        "adaptive_cost": (json.loads(Path(args.adaptive_cost).read_text())
+                          if args.adaptive_cost and args.mode == "pillar" else None),
+        "temperature": config["temperature"],
+        "per_request_plain_steps": [o.get("plain_steps", 0) for o in outputs],
         "acceptance_table": getattr(args, "acceptance_table", ""),
         "estimate_table": getattr(args, "estimate_table", ""),
         "shards": getattr(args, "shards", 1), "shard": getattr(args, "shard", 0),
@@ -421,6 +529,18 @@ def main() -> None:
         "first_stop": [first_stop(o["output_token_ids"], stop_ids) for o in outputs],
         **workload,
     }
+    import serve as _serve   # which engine source was run (the job may put its own tree first on the path)
+    summary["engine_source"] = str(Path(list(_serve.__path__)[0]).resolve().parent)
+    if args.save_tokens:
+        args.results.mkdir(parents=True, exist_ok=True)
+        (args.results / f"{name}-tokens.json").write_text(json.dumps(
+            {"prompt_tokens": summary["prompt_tokens"], "requested_output_tokens": summary["requested_output_tokens"],
+             "output_token_ids": [[int(t) for t in o["output_token_ids"]] for o in outputs],
+             # per request: [index in the output, highest logit, lead over the second, token id, token id]
+             "token_margin": [[list(m) for m in o.get("token_margin", [])] for o in outputs],
+             # per request and verified round: [iteration, index in the output of the first drafted token,
+             # drafted token ids, token ids after verification (accepted drafts + one more token)]
+             "verify_log": [[list(v) for v in o.get("verify_log", [])] for o in outputs]}) + "\n")
     try:   # per-request acceptance; needs the engine's GRASS counters, skipped quietly without them
         import numpy as np
         spec_summary, spec_arrays = spec_record(outputs)
