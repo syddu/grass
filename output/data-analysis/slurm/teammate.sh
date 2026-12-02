@@ -40,10 +40,10 @@
 set -euo pipefail
 
 who="${1:-}"; mode="${2:-}"; loop=0; [ "${3:-}" = "--loop" ] && loop=1
-usage() { echo "usage: bash slurm/teammate.sh alice|rebecca all|poster|full [--loop]  or  sydney help [--loop]" >&2; exit 2; }
+usage() { echo "usage: bash slurm/teammate.sh alice|rebecca all|poster|full|rerun [--loop]  or  sydney help [--loop]" >&2; exit 2; }
 case "$who" in
-  alice)   own="4 5 6"; pbatch="0" ;;
-  rebecca) own="7 8 9"; pbatch="1" ;;
+  alice)   own="4 5 6"; pbatch="0"; reruns="5:8 5:32" ;;
+  rebecca) own="7 8 9"; pbatch="1"; reruns="" ;;
   sydney)  own="9"; pbatch=""; [ "$mode" = help ] || usage ;;   # the end of Rebecca's list
   *) usage ;;
 esac
@@ -54,6 +54,7 @@ case "$mode" in
   poster) batches="" ;;
   full)   batches="$own" ;;
   help)   [ "$who" = sydney ] || usage; batches="$own" ;;
+  rerun)  batches="" ;;          # fresh jobs for runs disturbed by a slow node (list below)
   *) usage ;;
 esac
 APLACEMENTS="group joint_adapt"
@@ -151,7 +152,7 @@ want() { if [ "$1" = 1 ]; then echo 1; else echo $(( 4 * $1 )); fi; }   # 4 plac
 placements() { if [ "$1" -ge 8 ]; then echo "rr contig prompt_est groups_est"; else echo "rr contig groups_est groups_bal"; fi; }
 
 # --- adaptive draft length: finished runs in one job directory ------------------------------------
-adir() { echo "$here/$ares/$who-b$(nn "$1")-n${2//,/-}"; }   # <batch> <ns>
+adir() { echo "$here/$ares/$who-b$(nn "$1")-n${2//,/-}${RTAG:-}"; }   # RTAG: -r2 for a rerun   # <batch> <ns>
 akinds() {   # <N>: placement kinds of the adaptive runs at N GPUs (as adaptive_test.sbatch resolves them)
   local p k out=""
   for p in $APLACEMENTS; do
@@ -264,7 +265,7 @@ adaptive_jobs() {   # <batches> <GPU counts, e.g. 16 or 4,2,1> <placements>: S3R
   APLACEMENTS="$3"
   local b ns="$2" key h w
   for b in $1; do
-    key="adaptive-b$b-n$ns"
+    key="adaptive-b$b-n$ns${RTAG:-}"
     h=$(ahave "$b" "$ns"); w=$(awant "$ns")
     SUMMARY+=" adaptive:b$b/N$ns=$h/$w"
     [ "$h" -ge "$w" ] && continue
@@ -278,8 +279,8 @@ adaptive_jobs() {   # <batches> <GPU counts, e.g. 16 or 4,2,1> <placements>: S3R
     [ -n "$ENG" ] || ENG=$(engine_checkout) || { PROBLEMS=1; return 0; }
     mkdir -p "$(adir "$b" "$ns")"
     submit "$key" "$h" ADAPT_STAGES=exp ADAPT_WARMUP=1 ADAPT_BATCHES="$b" ADAPT_NS="${ns//,/ }" ADAPT_PLACEMENTS="$APLACEMENTS" ADAPT_ENGINE_SRC="$ENG" \
-      ADAPT_OUT="$(adir "$b" "$ns")" ADAPT_REQ="$who-b$b-n${ns//,/-}" GRASS_TIME="$(atime "$ns")" \
-      GRASS_JOBNAME="grass-adapt-b$b-n${ns//,/-}" -- slurm/adaptive_test.sbatch
+      ADAPT_OUT="$(adir "$b" "$ns")" ADAPT_REQ="$who-b$b-n${ns//,/-}${RTAG:-}" GRASS_TIME="$(atime "$ns")" \
+      GRASS_JOBNAME="grass-adapt-b$b-n${ns//,/-}${RTAG:-}" -- slurm/adaptive_test.sbatch
   done
 }
 
@@ -334,6 +335,11 @@ once() {
   ENG=""; local ob
   if [ "$mode" = all ] || [ "$mode" = poster ]; then   # poster: batch 0 or 1, both independently and joint, 16 and 32 first
     for ns in 16 32 8 4,2,1; do adaptive_jobs "$pbatch" "$ns" "group joint_adapt"; done
+  fi
+  if [ "$mode" = rerun ]; then          # each listed (batch, GPU count) once more, in a new folder ...-r2
+    local r; RTAG=-r2                   # (the first result stays; the analysis compares within a job)
+    for r in $reruns; do adaptive_jobs "${r%%:*}" "${r#*:}" "rr group joint_adapt"; done
+    RTAG=""
   fi
   if [ "$mode" = help ]; then           # Sydney's account: Rebecca's batch 9 from the end of her list
     for ob in $own; do
