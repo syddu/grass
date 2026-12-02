@@ -1,0 +1,43 @@
+{
+ "model": {
+  "forwards": 0.00608916803936506,
+  "q": 1.0656987024191668e-05,
+  "kv": 1.512003256458096e-07,
+  "qkv": 1.6876999295319456e-08
+ },
+ "plain_measured": true,
+ "coef": {
+  "forwards": 0.00608916803936506,
+  "n_draft": 1.0656987024191668e-05,
+  "kv_draft": 1.6807732494112906e-07,
+  "n_verify": 7.459890916934168e-05,
+  "kv_verify": 2.693393207130458e-07
+ },
+ "plain": {
+  "n_normal": 1.0656987024191668e-05,
+  "kv_normal": 1.6807732494112906e-07
+ },
+ "check": {
+  "windows": 2430,
+  "windows_left_out": 2,
+  "seconds": 1255.62034872,
+  "predicted_over_measured": 0.9997921166833996,
+  "median_abs_window_error": 0.006688729106298974,
+  "direct_steps": 477226,
+  "direct_steps_timed": 477226,
+  "direct_us_per_kv_token": 0.16807732494112906,
+  "direct_us_per_kv_token_ols": 0.1680773249411286,
+  "direct_us_per_kv_token_ols_se": 0.0004004860499951881,
+  "active_mean_range": [
+   1.0,
+   8.0
+  ]
+ },
+ "own_runs_only": true,
+ "source": "fit_live_cost.py on replay-b06-forced-k08-n32joint_adapt-g0-a2-8p-x.csv, replay-b06-forced-k08-n32joint_adapt-g1-a2-8p-x.csv, replay-b06-forced-k08-n32joint_adapt-g2-a2-8p-x.csv, replay-b06-forced-k08-n32joint_adapt-g3-a2-8p-x.csv, replay-b06-forced-k08-n32joint_adapt-g4-a2-8p-x.csv, replay-b06-forced-k08-n32prompt_est-g0-a2-8p-x.csv, replay-b06-forced-k08-n32prompt_est-g1-a2-8p-x.csv, replay-b06-forced-k08-n32prompt_est-g2-a2-8p-x.csv, replay-b06-forced-k08-n32prompt_est-g3-a2-8p-x.csv, replay-b06-forced-k08-n32prompt_est-g4-a2-8p-x.csv, replay-b06-forced-k08-n32rr-g0-a2-8p-warm.csv, replay-b06-forced-k08-n32rr-g0-a2-8p-x.csv, replay-b06-forced-k08-n32rr-g1-a2-8p-x.csv, replay-b06-forced-k08-n32rr-g2-a2-8p-x.csv, replay-b06-forced-k08-n32rr-g3-a2-8p-x.csv, replay-b06-forced-k08-n32rr-g4-a2-8p-x.csv",
+ "notes": [
+  "fitted on the 16 earlier run(s) of adaptive draft length",
+  "2 of 2432 windows left out as disturbed (more than 8% off the fit)",
+  "477226 direct-decoding steps in these runs: the cost of a direct step is measured"
+ ]
+}
