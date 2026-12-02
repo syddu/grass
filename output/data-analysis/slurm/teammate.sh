@@ -40,7 +40,7 @@
 set -euo pipefail
 
 who="${1:-}"; mode="${2:-}"; loop=0; [ "${3:-}" = "--loop" ] && loop=1
-usage() { echo "usage: bash slurm/teammate.sh alice|rebecca all|poster|full|rerun [--loop]  or  sydney help [--loop]" >&2; exit 2; }
+usage() { echo "usage: bash slurm/teammate.sh alice|rebecca all|poster|full|rerun [--loop]  or  sydney|alice help [--loop]" >&2; exit 2; }
 case "$who" in
   alice)   own="4 5 6"; pbatch="0"; reruns="5:8 5:32" ;;
   rebecca) own="7 8 9"; pbatch="1"; reruns="" ;;
@@ -53,7 +53,7 @@ case "$mode" in
   all)    batches="$own" ;;      # the poster part first, then the own batches
   poster) batches="" ;;
   full)   batches="$own" ;;
-  help)   [ "$who" = sydney ] || usage; batches="$own" ;;
+  help)   [ "$who" != rebecca ] || usage; own="9"; batches="$own" ;;   # Sydney or Alice takes Rebecca's batch 9
   rerun)  batches="" ;;          # fresh jobs for runs disturbed by a slow node (list below)
   *) usage ;;
 esac
@@ -342,7 +342,7 @@ once() {
     for r in $reruns; do adaptive_jobs "${r%%:*}" "${r#*:}" "rr group joint_adapt"; done
     RTAG=""
   fi
-  if [ "$mode" = help ]; then           # Sydney's account: Rebecca's batch 9 from the end of her list
+  if [ "$mode" = help ]; then           # Sydney's or Alice's account: Rebecca's batch 9 from the end of her list
     for ob in $own; do
       accest_prep "$ob"
       replay_jobs "$ob" "1,2"; replay_jobs "$ob" "4"; adaptive_jobs "$ob" "4,2,1" "rr group joint_adapt"
