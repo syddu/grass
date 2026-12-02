@@ -153,6 +153,73 @@ def joint_plan(args, rows) -> tuple[list, dict]:
                    "joint_tail_drafts_all_shares": [int(k) for k in ks], "plan_short_draft": args.plan_short_draft}
 
 
+def joint_adaptive_plan(args, rows) -> tuple[list, dict]:
+    """GRASS (joint), grass/joint_adaptive.py: every answer's GPU from the finishing times predicted with
+    adaptive draft length running, on per-prompt estimates only: the upper quartile of the prompt's answer
+    lengths in an independent trace (--estimate-table), its tokens per round in an independent replay
+    (--acceptance-table), and the step costs adaptive draft length itself uses (--adaptive-cost).
+
+    All shares of one (batch, GPU count) must come from one plan, but the cost file changes from run to
+    run. So the plan is made by the first run that needs it and kept next to the results
+    (plan-bNN-nN-joint_adapt.json); later runs, also after a resubmission, read it.
+
+    What is missing decides the fallback: without step costs or without any acceptance estimate the
+    placement of group-aware scheduling on the length estimate (prompt_est from 8 GPUs, groups_est below),
+    without a length estimate dealing in turn as S3R."""
+    import numpy as np
+    from grass import joint_adaptive as ja
+    from grass.placement import place
+    n, bid = args.shards, args.batch_id
+    path = Path(args.results) / f"plan-b{bid:02d}-n{n}-joint_adapt.json"
+    if path.exists():
+        saved = json.loads(path.read_text())
+        parts = [np.asarray(x, dtype=np.int64) for x in saved["parts"]]
+        if sorted(int(i) for x in parts for i in x) != list(range(len(rows))) or len(parts) != n:
+            raise ValueError(f"{path} is not a split of {len(rows)} requests over {n} GPUs")
+    else:
+        prompt_tokens = [int(r["prompt_tokens"]) for r in rows]
+        prompts = [int(r["prompt_id"]) for r in rows]
+        lengths: dict[int, list[int]] = {}
+        if getattr(args, "estimate_table", ""):
+            for r in load_lengths(Path(args.estimate_table), bid):
+                lengths.setdefault(int(r["prompt_id"]), []).append(min(int(r["length"]), TOKEN_CAP))
+        tpc: dict[int, float] = {}
+        if getattr(args, "acceptance_table", "") and Path(args.acceptance_table).exists():
+            with Path(args.acceptance_table).open() as f:
+                tpc = {int(r["prompt_id"]): float(r["tokens_per_cycle"]) for r in csv.DictReader(f)
+                       if int(r["batch_id"]) == bid}
+        cost = json.loads(Path(args.adaptive_cost).read_text()) if getattr(args, "adaptive_cost", "") else {}
+        saved = {"batch_id": bid, "gpus": n, "fallback": "", "cost_file": getattr(args, "adaptive_cost", ""),
+                 "cost_model": cost.get("model"), "plain_measured": bool(cost.get("plain_measured", False))}
+        if set(prompts) - set(lengths):
+            saved["fallback"] = "no length estimate: dealt in turn, as S3R"
+            parts = place("rr", n, prompt_tokens, [1] * len(rows), prompts)
+        elif not cost.get("model") or not tpc:
+            saved["fallback"] = ("no step costs" if not cost.get("model") else "no acceptance estimate") + \
+                ": placement of group-aware scheduling"
+            parts = place("prompt" if n >= 8 else "groups_bal", n, prompt_tokens, [1] * len(rows), prompts,
+                          prompt_estimate={k: sum(v) / len(v) for k, v in lengths.items()})
+        else:
+            known = float(np.mean(list(tpc.values())))    # a prompt without an estimate gets the batch average
+            a = ja.acceptance_from_tokens_per_round([tpc.get(p, known) for p in prompts])
+            est = [float(np.quantile(lengths[p], 0.75)) for p in prompts]
+            parts, secs = ja.plan(cost, n, prompt_tokens, est, a, min_budget=ENGINE["num_min_budget"],
+                                  budget_ratio=ENGINE["budget_ratio"])
+            saved.update(predicted_seconds=[round(x, 2) for x in secs],
+                         prompts_without_acceptance=sorted(set(prompts) - set(tpc)))
+        saved["parts"] = [[int(i) for i in x] for x in parts]
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(f".tmp{os.getpid()}")
+        tmp.write_text(json.dumps(saved) + "\n")
+        os.replace(tmp, path)
+    info = {"joint_plan_file": path.name, "joint_fallback": saved.get("fallback", ""),
+            "joint_plan_cost_measured": bool(saved.get("plain_measured", False))}
+    if saved.get("predicted_seconds"):
+        info.update(joint_predicted_seconds=saved["predicted_seconds"][args.shard],
+                    joint_predicted_rollout_seconds=max(saved["predicted_seconds"]))
+    return parts, info
+
+
 def build_requests(args, render) -> tuple[list[tuple[list[int], int]], dict]:
     """(prompt token ids, requested output length) per request, and facts about the workload."""
     prompts = load_prompts(args.prompts / "profiling.jsonl", args.batch_id)
@@ -187,6 +254,8 @@ def build_requests(args, render) -> tuple[list[tuple[list[int], int]], dict]:
         t_place = time.perf_counter()
         if kind == "joint_est":
             parts, joint_info = joint_plan(args, rows)
+        elif kind == "joint_adapt":
+            parts, joint_info = joint_adaptive_plan(args, rows)
         else:
             parts = place(kind, args.shards, [int(r["prompt_tokens"]) for r in rows],
                           [min(int(r["length"]), TOKEN_CAP) for r in rows], [int(r["prompt_id"]) for r in rows],
@@ -202,7 +271,7 @@ def build_requests(args, render) -> tuple[list[tuple[list[int], int]], dict]:
     info = {"trace_lengths_under_cap": [min(int(r["length"]), TOKEN_CAP) for r in rows]}
     if getattr(args, "shards", 1) > 1:
         info["placement_seconds"] = round(place_seconds, 6)
-        if args.placement == "joint_est":
+        if args.placement in ("joint_est", "joint_adapt"):
             info.update(joint_info)
     if getattr(args, "draft_rule", "") == "joint" and "joint_draft_rule" not in info:
         raise ValueError("--draft-rule joint needs --shards above 1 and --placement joint_est")
@@ -325,7 +394,9 @@ def main() -> None:
                     help="replay only: the batch is split over this many GPUs; this run replays one share")
     ap.add_argument("--shard", type=int, default=0, help="replay only: which share (0 .. shards-1)")
     ap.add_argument("--placement", default="rr", help="replay only: how requests are split, grass.placement, "
-                    "or groups_est / prompt_est (groups_bal / prompt on --estimate-table)")
+                    "or groups_est / prompt_est (groups_bal / prompt on --estimate-table), or joint_adapt "
+                    "(GRASS (joint): by the finishing times predicted with adaptive draft length, from "
+                    "--estimate-table, --acceptance-table and --adaptive-cost)")
     ap.add_argument("--estimate-table", default="", help="length table of an independent trace of the same batch")
     ap.add_argument("--acceptance-table", default="", help="joint_est: per-prompt tokens per cycle from an "
                     "independent replay (acceptance_table.py): columns batch_id, prompt_id, tokens_per_cycle")

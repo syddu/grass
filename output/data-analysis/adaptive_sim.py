@@ -227,7 +227,7 @@ def simulate(parts, policy, ks, prompt, length, acc, start, uniforms, cum, a0, e
                 ctx_i = (prompt[i] + gen[i]).astype(float)
                 rate = [expected_tokens(kk, a_hat[i], cum).sum() / (FIXED * (kk + 2) + work(kk, ctx_i).sum()) for kk in ks]
                 k_plan[i] = ks[int(np.argmax(rate))]
-        if policy in ("critical", "critical_true"):
+        if policy in ("critical", "critical_true", "adaptive_crit"):
             for s, idx in enumerate(parts):
                 i = idx[alive[idx]]
                 if len(i) == 0:
@@ -250,7 +250,7 @@ def simulate(parts, policy, ks, prompt, length, acc, start, uniforms, cum, a0, e
                 k = np.zeros(len(m), dtype=int)
             elif policy == "schedule":
                 k = np.where((running[gpu[m]] >= 5) & (running[gpu[m]] <= 12), 4, 6)
-            elif policy in ("adaptive_run", "adaptive_oneway", "adaptive_bound"):
+            elif policy in ("adaptive_run", "adaptive_oneway", "adaptive_bound", "adaptive_crit"):
                 # no number from other batches: an answer starts from the acceptance of all rounds finished so
                 # far on its GPU in this rollout; while there are none, draft 6 as S3R does
                 seen = g_acc[gpu[m]] + g_rej[gpu[m]]
@@ -258,6 +258,8 @@ def simulate(parts, policy, ks, prompt, length, acc, start, uniforms, cum, a0, e
                 a_m = (acc_s[m] + PRIOR_TOKENS * a_run) / (acc_s[m] + rej_s[m] + PRIOR_TOKENS)
                 share = 1.0 / np.maximum(running[gpu[m]], 1)
                 alone = running[gpu[m]] <= 1
+                if policy == "adaptive_crit":     # the answers predicted to finish last on their GPU pay every pass in full
+                    share = np.where(crit[m], 1.0, share)
                 # adaptive_bound: no direct step has been timed yet, so the controller costs one as a
                 # verification (an upper bound); the simulated truth keeps the measured cost
                 bound = COST["n_verify"] + COST["kv_verify"] * ctx
