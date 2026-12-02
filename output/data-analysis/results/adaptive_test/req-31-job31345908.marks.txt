@@ -46,3 +46,13 @@
 == replay-b00-forced-k08-n4joint_adapt-g1-a2-8p-x: RUN OK  171.7 s in the engine loop, 12389 iterations, 406914 output tokens, acceptance 0.801, most requests offloaded at once 0
 == replay-b00-forced-k06-n4rr-g1: 64 requests, prompt tokens 78 to 327, requested output tokens 1842 to 8192 (sum 406634), ignore_eos=True
 == engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8551, 'ignore_eos': True, 'spec_stride': 6}
+== replay-b00-forced-k06-n4rr-g1: RUN OK  171.3 s in the engine loop, 12875 iterations, 406836 output tokens, acceptance 0.788, most requests offloaded at once 0
+== batch 0, 4 GPU(s), share 2, order: s3r x:joint_adapt x:groups_est
+== replay-b00-forced-k06-n4rr-g2: 64 requests, prompt tokens 78 to 327, requested output tokens 2127 to 8192 (sum 416357), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8551, 'ignore_eos': True, 'spec_stride': 6}
+== replay-b00-forced-k06-n4rr-g2: RUN OK  183.1 s in the engine loop, 14403 iterations, 416597 output tokens, acceptance 0.793, most requests offloaded at once 0
+== step costs from 5 run(s), 964 windows, 850 s: forward pass 5.958 ms; per query token 0.0238 ms; per KV token read 0.1376 us + 0.0147 us per query token; direct step 0.0238 ms + 0.1523 us/KV token; predicted/measured 1.000
+== fitted on the 5 earlier run(s) of adaptive draft length
+== 159329 direct-decoding steps in these runs: the cost of a direct step is measured
+== replay-b00-forced-k08-n4joint_adapt-g2-a2-8p-x: 64 requests, prompt tokens 78 to 327, requested output tokens 2127 to 8192 (sum 416357), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8551, 'ignore_eos': True, 'spec_stride': 8}
