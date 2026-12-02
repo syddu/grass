@@ -1,13 +1,20 @@
 #!/usr/bin/env bash
-# One command for Alice and Rebecca: runs every experiment of docs/instructions.md that is ready for
-# their batches, and pushes the results. Two experiments:
-#   adaptive draft length   S3R against adaptive draft length (proposal section 2.2) with direct decoding,
-#                           every share of the batch run with both, on 1, 2, 4, 8, 16 and 32 GPUs
-#                           (results/adaptive_test/<name>-b<batch>-n<GPUs>/), the same as Sydney's batches 0-3
-#   group-aware scheduling  S3R and the group-aware placements at draft length 6, on 1, 2, 4, 8 and 16 GPUs
-#                           (results/engine_timing/l40s-mg/)
-# Adaptive draft length is submitted first when a GPU slot is free. The joint method (GRASS) is not
-# in this script yet.
+# One command for Alice and Rebecca, in two separate parts. Each runs only its own part and then stops.
+#
+#   poster   tonight (Dec 1-2), for the poster: one batch each (Alice 0, Rebecca 1) on 1, 2, 4, 8, 16 and
+#            32 GPUs. Per share: S3R (the reference) and adaptive draft length (proposal section 2.2, with
+#            direct decoding) on the group-aware split, i.e. "both independently"; the joint method (GRASS)
+#            is added here once it is written. Sydney's account has S3R, adaptive draft length alone and
+#            group-aware scheduling alone for these batches, so batches 0 and 1 get every method.
+#   full     after the poster deadline, before the report (Dec 3-13): your own batches (Alice 4 5 6,
+#            Rebecca 7 8 9) with every method: adaptive draft length alone and with group-aware scheduling
+#            (and joint once written) against S3R on 1 to 32 GPUs, and group-aware scheduling at draft
+#            length 6 on 1 to 16 GPUs (the third and fourth round of docs/instructions.md).
+#
+#   cd ~/grass && git pull && bash output/data-analysis/slurm/teammate.sh alice poster --loop
+#   cd ~/grass && git pull && bash output/data-analysis/slurm/teammate.sh alice full --loop     # from Dec 3
+#
+# Results: results/adaptive_test/<name>-b<batch>-n<GPUs>/ and results/engine_timing/l40s-mg/.
 #
 # Timeouts and preemption: every run writes its .json only when it has finished, and a job skips the
 # runs whose .json exists. A job that times out or is preempted is therefore resubmitted by the next
@@ -15,36 +22,33 @@
 # that are missing; finished runs are never repeated. A job that ends three times in a row without a
 # single new run is not submitted again (the script prints STOP for it and goes on with the rest).
 #
-# Since Dec 1 (Sydney): the replays time S3R and the group-aware placements at the fixed draft length 6
-# only. The arm that changed the draft length with the number of running requests ("12x4,4x6") is no
-# longer submitted; it was not the adaptive draft length of the proposal. Runs of it that already
-# exist stay in the results. A job submitted by an older copy of this script still runs both arms:
-# to drop the extra half, cancel it (`scancel <job id>`, the ids are in `squeue -u $USER`) and run this
-# script again; finished runs are kept and only the missing ones are submitted.
-#
-#   cd ~/grass && git pull && bash output/data-analysis/slurm/teammate.sh alice      # batches 4 5 6
-#   cd ~/grass && git pull && bash output/data-analysis/slurm/teammate.sh rebecca    # batches 7 8 9
-#
 # Run it on an Engaging login node. It is safe to run again at any time: each run looks at what
 # exists, submits what is missing and fits the job limits, commits and pushes finished results, and
-# prints what is left. Add --loop to let it repeat every 15 minutes until everything is done (keep
+# prints what is left. Add --loop to let it repeat every 15 minutes until its part is done (keep
 # it in tmux or screen: `tmux new -s grass`, start it, detach with Ctrl-b d).
 #
 # It only submits through slurm/submit.sh, only the profiling split, and only adds result files and
 # your status file to git. It never cancels or deletes anything.
 #   GRASS_DRY=1   print the submit commands instead of running them, and do not commit
-#   GRASS_NS="4 16"   restrict the GPU counts of group-aware scheduling (default "4 16 1,2 8")
-#   GRASS_ONLY=adaptive|groups   run only one of the two experiments
+#   GRASS_NS="4 16"   full: restrict the GPU counts of group-aware scheduling at draft length 6
 set -euo pipefail
 
-who="${1:-}"; loop=0; [ "${2:-}" = "--loop" ] && loop=1
+who="${1:-}"; mode="${2:-}"; loop=0; [ "${3:-}" = "--loop" ] && loop=1
+usage() { echo "usage: bash slurm/teammate.sh alice|rebecca poster|full [--loop]" >&2; exit 2; }
 case "$who" in
-  alice)   batches="4 5 6"; abatches="0" ;;
-  rebecca) batches="7 8 9"; abatches="1" ;;
-  *) echo "usage: bash slurm/teammate.sh alice|rebecca [--loop]" >&2; exit 2 ;;
+  alice)   own="4 5 6"; pbatch="0" ;;
+  rebecca) own="7 8 9"; pbatch="1" ;;
+  *) usage ;;
 esac
-[ -n "${GRASS_BATCHES_OVERRIDE:-}" ] && batches="$GRASS_BATCHES_OVERRIDE"
-[ -n "${GRASS_ABATCHES_OVERRIDE:-}" ] && abatches="$GRASS_ABATCHES_OVERRIDE"
+# placements of the adaptive runs: rr = adaptive draft length alone; group = with group-aware scheduling
+# (prompt_est at 8+ GPUs, groups_est at 4 or fewer), "both independently". The joint method is added as
+# one more word once it is written.
+case "$mode" in
+  poster) abatches="$pbatch"; batches=""; APLACEMENTS="${GRASS_APLACEMENTS:-group}" ;;
+  full)   abatches="$own"; batches="$own"; APLACEMENTS="${GRASS_APLACEMENTS:-rr group}" ;;
+  *) usage ;;
+esac
+[ -n "${GRASS_BATCHES_OVERRIDE:-}" ] && batches="$GRASS_BATCHES_OVERRIDE" && abatches="$GRASS_BATCHES_OVERRIDE"
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"       # output/data-analysis
 repo="$(cd "$here/../.." && pwd)"
@@ -56,9 +60,6 @@ est_dir="$GRASS_SCRATCH/traces-est"
 res="results/engine_timing/l40s-mg"
 ares="results/adaptive_test"                       # adaptive draft length: one directory per job
 ADAPT_SHA=3a145d11ae85c2099f7806933756ff57acd6843f  # engine fork commit of Sydney's experiment (batches 0-3)
-# placements of the adaptive runs: "group" = group-aware scheduling (prompt_est at 8+ GPUs, groups_est at
-# 4 or fewer), i.e. "both independently". The joint method is added here as a second word once it is written.
-APLACEMENTS="${GRASS_APLACEMENTS:-group}"
 ARMS="forced:6"     # draft length 6 only (see the note at the top)
 MAX_TRIES=3
 dry="${GRASS_DRY:-0}"
@@ -157,7 +158,7 @@ publish() {  # commit and push result files and the status file
       [ -n "${SUBMITTED:-}" ] && echo "- submitted:$SUBMITTED"
       echo "- finished runs (have/want): $SUMMARY"; } >> "$status"
     git add "$status"
-    git commit -q -m "Adaptive draft length and group-aware scheduling runs: profiling batches $batches ($who)" || true
+    git commit -q -m "Teammate $mode run: profiling batches ${abatches} ${batches} ($who)" || true
     if git pull -q --rebase origin main && git push -q origin HEAD:main; then say "pushed results to main"
     else say "could not push (is your GitHub login set up on Engaging?). The commit is local; tell Sydney."; PROBLEMS=1; fi
   fi
@@ -187,11 +188,10 @@ once() {
     say "exported estimate tables to results/lengths-est"
   fi
 
-  # step 2: adaptive draft length with group-aware scheduling ("both independently") against S3R, on
-  # batch 0 (Alice) or 1 (Rebecca), one job per GPU-count group. Sydney's account has S3R, adaptive draft
-  # length alone and group-aware scheduling alone for these batches.
+  # step 2: adaptive draft length (on the placements APLACEMENTS) against S3R, one job per batch and
+  # GPU-count group; placements other than rr need the estimate table of step 1
   local eng=""
-  if [ "${GRASS_ONLY:-}" != groups ]; then
+  if true; then
     for ns in 1,2,4 8 16 32; do
       for b in $abatches; do
         local key="adaptive-b$b-n$ns" h w
@@ -199,6 +199,7 @@ once() {
         SUMMARY+=" adaptive:b$b/N$ns=$h/$w"
         [ "$h" -ge "$w" ] && continue
         left=1
+        if [ "$APLACEMENTS" != rr ] && [ ! -f "results/lengths-est/profiling-batch$(nn "$b").csv" ]; then continue; fi
         if job_active "$key"; then say "running $key ($h of $w runs written)"; MOVING=1; continue; fi
         [ -n "$eng" ] || eng=$(engine_checkout) || { PROBLEMS=1; break 2; }
         mkdir -p "$(adir "$b" "$ns")"
@@ -210,8 +211,8 @@ once() {
   fi
 
   # step 3: group-aware scheduling, one job per (batch, N); "1,2" is one job for N = 1 and 2
-  [ "${GRASS_ONLY:-}" = adaptive ] && GRASS_NS=" "
-  for ns in ${GRASS_NS:-4 16 1,2 8}; do
+  local nss="${GRASS_NS:-4 16 1,2 8}"; [ "$mode" = poster ] && nss=""
+  for ns in $nss; do
     for b in $batches; do
       local key="replay-b$b-n$ns-k6" old="replay-b$b-n$ns" h=0 w=0 n   # old: jobs of the two-arm script
       for n in ${ns//,/ }; do h=$(( h + $(have "$b" "$n") )); w=$(( w + $(want "$n") )); done
@@ -227,7 +228,7 @@ once() {
   done
   say "finished runs (have/want):$SUMMARY"
   publish
-  if [ "$left" = 0 ]; then say "ALL DONE for $who. Tell Sydney."; return 0; fi
+  if [ "$left" = 0 ]; then say "ALL DONE: the $mode run of $who. Tell Sydney."; return 0; fi
   [ "$PROBLEMS" = 1 ] && say "There are problems above that need a person."
   if [ "$STOPPED" = 1 ] && [ "$MOVING" = 0 ] && [ -z "$SUBMITTED" ] && [ "$FULL" = 0 ]; then
     say "Nothing is running and what is left is stopped (STOP above). Tell Sydney."; PROBLEMS=1
