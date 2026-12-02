@@ -318,7 +318,7 @@ mit_preemptable):
    8, 16 and 32 GPUs: Alice batch 0, Rebecca batch 1. Every share is run with S3R (the reference) and with
    adaptive draft length (proposal section 2.2, with direct decoding) on the group-aware split. Sydney's
    account already has S3R, adaptive draft length alone and group-aware scheduling alone for these
-   batches, so this completes the methods for batches 0 and 1. Four jobs each, about 9 GPU-hours.
+   batches, so this completes the methods for batches 0 and 1. Four jobs each, about 7 GPU-hours.
    The engine for these runs is a separate checkout of the engine fork at a fixed commit, made by the
    script in your scratch directory; your engine build is only read. Results go to
    `results/adaptive_test/<name>-b<batch>-n<GPUs>/`. The joint method (GRASS) will be added here once it is
