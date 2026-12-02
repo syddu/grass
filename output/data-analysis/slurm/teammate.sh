@@ -128,7 +128,7 @@ submit() {   # <key> <runs finished now> <env assignments...> -- <sbatch file> [
   fi
   if [ "$mode" = help ] || [ "$mode" = verl ]; then   # claim only when a slot is free, so a claimed job is a submitted job
     if ! room; then say "waiting $key: this account's job limit is reached (2 timing, 4 sweep)."; FULL=1; return 0; fi
-    claim "$key" || return 0; [ "$mode" = help ] && envs+=(GRASS_NICE=10000)
+    claim "$key" || return 0; [ "$mode" = help ] && [ "$who" = sydney ] && envs+=(GRASS_NICE=10000)   # low priority only on Sydney's own account
   fi
   if [ "$dry" = 1 ]; then say "would submit $key: ${envs[*]} slurm/submit.sh <timing|sweep> $*"; return 0; fi
   local out kind
