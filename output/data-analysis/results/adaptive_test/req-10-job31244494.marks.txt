@@ -156,3 +156,15 @@
 == 359327 direct-decoding steps in these runs: the cost of a direct step is measured
 == replay-b01-forced-k08-n8rr-g6-a2-8p-x: 32 requests, prompt tokens 78 to 221, requested output tokens 1732 to 8192 (sum 218166), ignore_eos=True
 == engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8445, 'ignore_eos': True, 'spec_stride': 8}
+== adaptive draft length: rounds per draft length (index 0 = direct steps) [27036, 0, 0, 188, 5750, 9039, 8322, 4121, 5891]; direct steps taken to measure their cost 0
+== replay-b01-forced-k08-n8rr-g6-a2-8p-x: RUN OK  124.5 s in the engine loop, 12005 iterations, 218310 output tokens, acceptance 0.811, most requests offloaded at once 0
+== replay-b01-forced-k06-n8rr-g6: 32 requests, prompt tokens 78 to 221, requested output tokens 1732 to 8192 (sum 218166), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8445, 'ignore_eos': True, 'spec_stride': 6}
+== replay-b01-forced-k06-n8rr-g6: RUN OK  128.5 s in the engine loop, 13179 iterations, 218289 output tokens, acceptance 0.797, most requests offloaded at once 0
+== batch 1, 8 GPU(s), share 7, order: grass s3r
+== step costs from 15 run(s), 2789 windows, 1809 s: forward pass 6.146 ms; per query token 0.0163 ms; per KV token read 0.1525 us + 0.0114 us per query token; direct step 0.0163 ms + 0.1639 us/KV token; predicted/measured 1.000
+== fitted on the 15 earlier run(s) of adaptive draft length
+== 1 of 2790 windows left out as disturbed (more than 8% off the fit)
+== 384906 direct-decoding steps in these runs: the cost of a direct step is measured
+== replay-b01-forced-k08-n8rr-g7-a2-8p-x: 32 requests, prompt tokens 78 to 221, requested output tokens 1851 to 8192 (sum 207507), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8445, 'ignore_eos': True, 'spec_stride': 8}
