@@ -133,7 +133,13 @@ ahave() {   # <batch> <ns>: finished runs, S3R (rr) plus adaptive per placement,
 }
 awant() { local w=0 n k; for n in ${1//,/ }; do k=$(akinds "$n" | wc -w); w=$(( w + n * (1 + k) )); done; echo "$w"; }
 atime() {   # time limit per job, from Sydney's runs (about 10 min per run at 1 GPU, 4 at 4, 3 at 8 to 32)
-  case "$1" in 1,2,4) echo 02:30:00 ;; 8) echo 01:45:00 ;; 16) echo 02:30:00 ;; 32) echo 04:30:00 ;; esac
+  # two runs per share; with three (full: S3R, alone, with group-aware) the limits are longer, and a
+  # 32-GPU job that still runs out of time is resubmitted and continues
+  if [ "$(akinds 2 | wc -w)" -le 1 ]; then
+    case "$1" in 1,2,4) echo 02:30:00 ;; 8) echo 01:45:00 ;; 16) echo 02:30:00 ;; 32) echo 04:30:00 ;; esac
+  else
+    case "$1" in 1,2,4) echo 03:30:00 ;; 8) echo 02:30:00 ;; 16) echo 03:30:00 ;; 32) echo 06:00:00 ;; esac
+  fi
 }
 engine_checkout() {   # the engine fork at ADAPT_SHA, apart from the shared build (which is only read)
   local eng="$GRASS_SCRATCH/adaptive-engine/$ADAPT_SHA"
