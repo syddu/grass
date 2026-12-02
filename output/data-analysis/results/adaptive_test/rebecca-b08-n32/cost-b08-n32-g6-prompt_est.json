@@ -1,0 +1,43 @@
+{
+ "model": {
+  "forwards": 0.006013508998365019,
+  "q": 1.5998996816490077e-05,
+  "kv": 1.5360690417050535e-07,
+  "qkv": 1.6450235148891624e-08
+ },
+ "plain_measured": true,
+ "coef": {
+  "forwards": 0.006013508998365019,
+  "n_draft": 1.5998996816490077e-05,
+  "kv_draft": 1.7005713931939699e-07,
+  "n_verify": 0.00011199297771543054,
+  "kv_verify": 2.6875855021274674e-07
+ },
+ "plain": {
+  "n_normal": 1.5998996816490077e-05,
+  "kv_normal": 1.7005713931939699e-07
+ },
+ "check": {
+  "windows": 3157,
+  "windows_left_out": 2,
+  "seconds": 1624.5998246099998,
+  "predicted_over_measured": 0.9998239960642206,
+  "median_abs_window_error": 0.005926228255782151,
+  "direct_steps": 547446,
+  "direct_steps_timed": 547446,
+  "direct_us_per_kv_token": 0.17005713931939698,
+  "direct_us_per_kv_token_ols": 0.1700571393194003,
+  "direct_us_per_kv_token_ols_se": 0.00035568521361883156,
+  "active_mean_range": [
+   1.0,
+   8.0
+  ]
+ },
+ "own_runs_only": true,
+ "source": "fit_live_cost.py on replay-b08-forced-k08-n32joint_adapt-g0-a2-8p-x.csv, replay-b08-forced-k08-n32joint_adapt-g1-a2-8p-x.csv, replay-b08-forced-k08-n32joint_adapt-g2-a2-8p-x.csv, replay-b08-forced-k08-n32joint_adapt-g3-a2-8p-x.csv, replay-b08-forced-k08-n32joint_adapt-g4-a2-8p-x.csv, replay-b08-forced-k08-n32joint_adapt-g5-a2-8p-x.csv, replay-b08-forced-k08-n32joint_adapt-g6-a2-8p-x.csv, replay-b08-forced-k08-n32prompt_est-g0-a2-8p-x.csv, replay-b08-forced-k08-n32prompt_est-g1-a2-8p-x.csv, replay-b08-forced-k08-n32prompt_est-g2-a2-8p-x.csv, replay-b08-forced-k08-n32prompt_est-g3-a2-8p-x.csv, replay-b08-forced-k08-n32prompt_est-g4-a2-8p-x.csv, replay-b08-forced-k08-n32prompt_est-g5-a2-8p-x.csv, replay-b08-forced-k08-n32rr-g0-a2-8p-warm.csv, replay-b08-forced-k08-n32rr-g0-a2-8p-x.csv, replay-b08-forced-k08-n32rr-g1-a2-8p-x.csv, replay-b08-forced-k08-n32rr-g2-a2-8p-x.csv, replay-b08-forced-k08-n32rr-g3-a2-8p-x.csv, replay-b08-forced-k08-n32rr-g4-a2-8p-x.csv, replay-b08-forced-k08-n32rr-g5-a2-8p-x.csv",
+ "notes": [
+  "fitted on the 20 earlier run(s) of adaptive draft length",
+  "2 of 3159 windows left out as disturbed (more than 8% off the fit)",
+  "547446 direct-decoding steps in these runs: the cost of a direct step is measured"
+ ]
+}
