@@ -6,6 +6,8 @@ The table is the second per-prompt estimate GRASS-J plans with (`profile_engine.
 batch, or better a replay of the independent estimate trace (`results/lengths-est`).
 Columns: split, batch_id, prompt_id, tokens_per_cycle, answers, source_run.
 """
+from __future__ import annotations  # list[dict] hints on the cluster's Python 3.6/3.8 too
+
 import csv
 import json
 import sys
