@@ -223,8 +223,16 @@ publish() {  # commit and push result files and the status file
     git add "$status"
     git commit -q -m "Teammate $mode run results ($who)" || true
     # A failed push is tried again on the next pass (every 15 minutes with --loop); the jobs go on meanwhile.
-    if sync_main && git push -q origin HEAD:main; then say "pushed results to main"
-    else say "could not push this time (the commit is local; the next pass tries again). If this repeats, tell Sydney."; fi
+    # Several accounts push to main; when another push lands between our merge and our push, the push is
+    # refused. Merge again and retry a few times before leaving it to the next pass.
+    local try
+    for try in 1 2 3 4; do
+      if sync_main && git push -q origin HEAD:main 2>"$GRASS_SCRATCH/teammate-$who.push.err"; then say "pushed results to main"; return 0; fi
+      sleep $(( 10 + RANDOM % 30 ))
+    done
+    say "could not push this time (the commit is local and nothing is lost; the next pass tries again). Git said:"
+    tail -5 "$GRASS_SCRATCH/teammate-$who.push.err" 2>/dev/null || true
+    git status -sb 2>/dev/null | head -5 || true
   fi
 }
 
