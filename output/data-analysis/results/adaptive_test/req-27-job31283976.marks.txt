@@ -56,3 +56,22 @@
 == 165073 direct-decoding steps in these runs: the cost of a direct step is measured
 == replay-b03-forced-k08-n32joint_adapt-g2-a2-8p-x: 8 requests, prompt tokens 97 to 209, requested output tokens 2509 to 8192 (sum 44628), ignore_eos=True
 == engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8433, 'ignore_eos': True, 'spec_stride': 8}
+== adaptive draft length: rounds per draft length (index 0 = direct steps) [38928, 0, 25, 28, 39, 170, 221, 133, 263]; direct steps taken to measure their cost 0
+== replay-b03-forced-k08-n32joint_adapt-g2-a2-8p-x: RUN OK  74.0 s in the engine loop, 8557 iterations, 44640 output tokens, acceptance 0.878, most requests offloaded at once 0
+== step costs from 6 run(s), 870 windows, 464 s: forward pass 6.127 ms; per query token 0.0082 ms; per KV token read 0.1463 us + 0.0181 us per query token; direct step 0.0082 ms + 0.1644 us/KV token; predicted/measured 1.000
+== fitted on the 6 earlier run(s) of adaptive draft length
+== 203589 direct-decoding steps in these runs: the cost of a direct step is measured
+== replay-b03-forced-k08-n32prompt_est-g2-a2-8p-x: 8 requests, prompt tokens 82 to 410, requested output tokens 2213 to 8192 (sum 46978), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8634, 'ignore_eos': True, 'spec_stride': 8}
+== adaptive draft length: rounds per draft length (index 0 = direct steps) [38392, 0, 28, 0, 159, 390, 358, 149, 318]; direct steps taken to measure their cost 0
+== replay-b03-forced-k08-n32prompt_est-g2-a2-8p-x: RUN OK  76.3 s in the engine loop, 8650 iterations, 46999 output tokens, acceptance 0.859, most requests offloaded at once 0
+== batch 3, 32 GPU(s), share 3, order: x:joint_adapt s3r x:prompt_est
+== step costs from 7 run(s), 1005 windows, 540 s: forward pass 6.116 ms; per query token 0.0090 ms; per KV token read 0.1459 us + 0.0185 us per query token; direct step 0.0090 ms + 0.1644 us/KV token; predicted/measured 1.000
+== fitted on the 7 earlier run(s) of adaptive draft length
+== 241569 direct-decoding steps in these runs: the cost of a direct step is measured
+== replay-b03-forced-k08-n32joint_adapt-g3-a2-8p-x: 8 requests, prompt tokens 97 to 410, requested output tokens 1518 to 8192 (sum 42324), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8634, 'ignore_eos': True, 'spec_stride': 8}
+== adaptive draft length: rounds per draft length (index 0 = direct steps) [33436, 0, 117, 0, 187, 528, 381, 229, 152]; direct steps taken to measure their cost 0
+== replay-b03-forced-k08-n32joint_adapt-g3-a2-8p-x: RUN OK  75.9 s in the engine loop, 9090 iterations, 42336 output tokens, acceptance 0.837, most requests offloaded at once 0
+== replay-b03-forced-k06-n32rr-g3: 8 requests, prompt tokens 97 to 177, requested output tokens 1518 to 8192 (sum 39779), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8401, 'ignore_eos': True, 'spec_stride': 6}
