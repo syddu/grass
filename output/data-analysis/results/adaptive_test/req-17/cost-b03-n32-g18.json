@@ -1,0 +1,43 @@
+{
+ "model": {
+  "forwards": 0.006125797133559227,
+  "q": 3.6652113222935256e-06,
+  "kv": 1.436179253514971e-07,
+  "qkv": 2.0675479807500826e-08
+ },
+ "plain_measured": true,
+ "coef": {
+  "forwards": 0.006125797133559227,
+  "n_draft": 3.6652113222935256e-06,
+  "kv_draft": 1.6429340515899792e-07,
+  "n_verify": 2.565647925605468e-05,
+  "kv_verify": 2.883462840040029e-07
+ },
+ "plain": {
+  "n_normal": 3.6652113222935256e-06,
+  "kv_normal": 1.6429340515899792e-07
+ },
+ "check": {
+  "windows": 2555,
+  "windows_left_out": 1,
+  "seconds": 1386.4577037099998,
+  "predicted_over_measured": 0.9997791647896155,
+  "median_abs_window_error": 0.005375748901806698,
+  "direct_steps": 660398,
+  "direct_steps_timed": 660398,
+  "direct_us_per_kv_token": 0.16429340515899793,
+  "direct_us_per_kv_token_ols": 0.16429340515899496,
+  "direct_us_per_kv_token_ols_se": 0.0002838987177505802,
+  "active_mean_range": [
+   1.0,
+   8.0
+  ]
+ },
+ "own_runs_only": true,
+ "source": "fit_live_cost.py on replay-b03-forced-k08-n32rr-g0-a2-8p-x.csv, replay-b03-forced-k08-n32rr-g1-a2-8p-x.csv, replay-b03-forced-k08-n32rr-g10-a2-8p-x.csv, replay-b03-forced-k08-n32rr-g11-a2-8p-x.csv, replay-b03-forced-k08-n32rr-g12-a2-8p-x.csv, replay-b03-forced-k08-n32rr-g13-a2-8p-x.csv, replay-b03-forced-k08-n32rr-g14-a2-8p-x.csv, replay-b03-forced-k08-n32rr-g15-a2-8p-x.csv, replay-b03-forced-k08-n32rr-g16-a2-8p-x.csv, replay-b03-forced-k08-n32rr-g17-a2-8p-x.csv, replay-b03-forced-k08-n32rr-g2-a2-8p-x.csv, replay-b03-forced-k08-n32rr-g3-a2-8p-x.csv, replay-b03-forced-k08-n32rr-g4-a2-8p-x.csv, replay-b03-forced-k08-n32rr-g5-a2-8p-x.csv, replay-b03-forced-k08-n32rr-g6-a2-8p-x.csv, replay-b03-forced-k08-n32rr-g7-a2-8p-x.csv, replay-b03-forced-k08-n32rr-g8-a2-8p-x.csv, replay-b03-forced-k08-n32rr-g9-a2-8p-x.csv",
+ "notes": [
+  "fitted on the 18 earlier run(s) of adaptive draft length",
+  "1 of 2556 windows left out as disturbed (more than 8% off the fit)",
+  "660398 direct-decoding steps in these runs: the cost of a direct step is measured"
+ ]
+}

@@ -112,15 +112,19 @@ fi
 if [[ "$stages" == *" pcheck "* ]]; then
   small=(grid --batch 16 --tokens 512 --temperature 0 --save-tokens)
   pool=(--kv-pool-tokens "${ADAPT_POOL:-4000}")
-  export GRASS_HOST_KV_FACTOR=4      # the host store is sized from the GPU pool; the small pool needs more
+  # The host store is sized from the GPU pool, and the small pool needs more of it (factor 4). Only the
+  # small-pool runs get that factor: with the full pool it asks for 1.2M pinned pages, more than the job's
+  # memory, and the first run never got past setting up the KV pool (job 31244601, Dec 1).
+  poolrun() { local rc=0; export GRASS_HOST_KV_FACTOR=4; run "$@" || rc=$?; unset GRASS_HOST_KV_FACTOR; return $rc; }
+  unset GRASS_HOST_KV_FACTOR
   f1="2-8+plain,force=0/0/0/6/0/0/0/0/3/0/0/0/8/0/0/5/0/0/0/2"
   f2="2-8+plain,force=0/0/6/0/3/8/8/0/2/5/0/0/0/7/4"
   run "${small[@]}" --mode full --token-margin                                    || { echo "== PCHECK RUN FAILED: direct decoding"; exit 4; }
   run "${small[@]}" --mode pillar --stride 6                                      || { echo "== PCHECK RUN FAILED: S3R"; exit 4; }
-  run "${small[@]}" --mode pillar --stride 6 "${pool[@]}" --run-tag pool          || echo "== PCHECK RUN FAILED: S3R, small pool"
-  run "${small[@]}" --mode pillar --stride 8 --adaptive "$f1" "${pool[@]}" --run-tag f1pool --token-margin \
+  poolrun "${small[@]}" --mode pillar --stride 6 "${pool[@]}" --run-tag pool          || echo "== PCHECK RUN FAILED: S3R, small pool"
+  poolrun "${small[@]}" --mode pillar --stride 8 --adaptive "$f1" "${pool[@]}" --run-tag f1pool --token-margin \
                                                                                   || { echo "== PCHECK RUN FAILED: adaptive, mostly direct steps, small pool"; status=7; }
-  run "${small[@]}" --mode pillar --stride 8 --adaptive "$f2" "${pool[@]}" --run-tag f2pool --token-margin \
+  poolrun "${small[@]}" --mode pillar --stride 8 --adaptive "$f2" "${pool[@]}" --run-tag f2pool --token-margin \
                                                                                   || { echo "== PCHECK RUN FAILED: adaptive, second pattern, small pool"; status=7; }
   run "${small[@]}" --mode pillar --stride 8 --adaptive "$f1" --run-tag f1 --token-margin || echo "== pcheck run failed: adaptive, mostly direct steps, full pool"
   run "${small[@]}" --mode pillar --stride 8 --adaptive "$f2" --run-tag f2 --token-margin || echo "== pcheck run failed: adaptive, second pattern, full pool"
