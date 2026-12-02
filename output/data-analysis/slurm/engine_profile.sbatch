@@ -162,5 +162,5 @@ done
 # --- first look at the fit, printed only (the committed fit is made from the same files later) -------
 python "$SLURM_SUBMIT_DIR/fit_engine_cost.py" "$results" --gpu "$GRASS_GPU_TAG" \
   --out "$scratch/engine_cost-$SLURM_JOB_ID.json" || echo "== no fit yet (it needs grid runs)"
-ls "$results" | head -80
+ls "$results" | head -80 || true   # head closes the pipe early (exit 141); not a failure
 exit $status
