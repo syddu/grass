@@ -135,9 +135,9 @@ atime() {   # time limit per job, from Sydney's runs (about 10 min per run at 1 
   # two runs per share; with three (full: S3R, alone, with group-aware) the limits are longer, and a
   # 32-GPU job that still runs out of time is resubmitted and continues
   if [ "$(akinds 2 | wc -w)" -le 1 ]; then
-    case "$1" in 1,2,4) echo 02:30:00 ;; 8) echo 01:45:00 ;; 16) echo 02:30:00 ;; 32) echo 04:30:00 ;; esac
+    case "$1" in 4,2,1) echo 02:30:00 ;; 8) echo 01:45:00 ;; 16) echo 02:30:00 ;; 32) echo 04:30:00 ;; esac
   else
-    case "$1" in 1,2,4) echo 03:30:00 ;; 8) echo 02:30:00 ;; 16) echo 03:30:00 ;; 32) echo 06:00:00 ;; esac
+    case "$1" in 4,2,1) echo 03:30:00 ;; 8) echo 02:30:00 ;; 16) echo 03:30:00 ;; 32) echo 06:00:00 ;; esac
   fi
 }
 engine_checkout() {   # the engine fork at ADAPT_SHA, apart from the shared build (which is only read)
@@ -197,7 +197,7 @@ once() {
   # GPU-count group; placements other than rr need the estimate table of step 1
   local eng=""
   if true; then
-    for ns in 16 32 8 1,2,4; do     # 16 and 32 GPUs first: there placement matters most
+    for ns in 16 32 8 4,2,1; do     # 16 and 32 GPUs first: there placement matters most
       for b in $abatches; do
         local key="adaptive-b$b-n$ns" h w
         h=$(ahave "$b" "$ns"); w=$(awant "$ns")
