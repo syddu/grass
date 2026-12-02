@@ -1,0 +1,43 @@
+{
+ "model": {
+  "forwards": 0.00628752294473833,
+  "q": 1.4093556684616209e-05,
+  "kv": 1.5392692791520803e-07,
+  "qkv": 1.0200815479157857e-08
+ },
+ "plain_measured": true,
+ "coef": {
+  "forwards": 0.00628752294473833,
+  "n_draft": 1.4093556684616209e-05,
+  "kv_draft": 1.6412774339436588e-07,
+  "n_verify": 9.865489679231346e-05,
+  "kv_verify": 2.2533263626931301e-07
+ },
+ "plain": {
+  "n_normal": 1.4093556684616209e-05,
+  "kv_normal": 1.6412774339436588e-07
+ },
+ "check": {
+  "windows": 2924,
+  "windows_left_out": 11,
+  "seconds": 1888.0042648200001,
+  "predicted_over_measured": 0.9999691377625748,
+  "median_abs_window_error": 0.006291098889530555,
+  "direct_steps": 353544,
+  "direct_steps_timed": 353544,
+  "direct_us_per_kv_token": 0.1641277433943659,
+  "direct_us_per_kv_token_ols": 0.1641277433943547,
+  "direct_us_per_kv_token_ols_se": 0.0007652261813134791,
+  "active_mean_range": [
+   1.0,
+   32.0
+  ]
+ },
+ "own_runs_only": true,
+ "source": "fit_live_cost.py on replay-b05-forced-k08-n8joint_adapt-g0-a2-8p-x.csv, replay-b05-forced-k08-n8joint_adapt-g1-a2-8p-x.csv, replay-b05-forced-k08-n8joint_adapt-g2-a2-8p-x.csv, replay-b05-forced-k08-n8joint_adapt-g3-a2-8p-x.csv, replay-b05-forced-k08-n8joint_adapt-g4-a2-8p-x.csv, replay-b05-forced-k08-n8prompt_est-g0-a2-8p-x.csv, replay-b05-forced-k08-n8prompt_est-g1-a2-8p-x.csv, replay-b05-forced-k08-n8prompt_est-g2-a2-8p-x.csv, replay-b05-forced-k08-n8prompt_est-g3-a2-8p-x.csv, replay-b05-forced-k08-n8prompt_est-g4-a2-8p-x.csv, replay-b05-forced-k08-n8rr-g0-a2-8p-warm.csv, replay-b05-forced-k08-n8rr-g0-a2-8p-x.csv, replay-b05-forced-k08-n8rr-g1-a2-8p-x.csv, replay-b05-forced-k08-n8rr-g2-a2-8p-x.csv, replay-b05-forced-k08-n8rr-g3-a2-8p-x.csv, replay-b05-forced-k08-n8rr-g4-a2-8p-x.csv",
+ "notes": [
+  "fitted on the 16 earlier run(s) of adaptive draft length",
+  "11 of 2935 windows left out as disturbed (more than 8% off the fit)",
+  "353544 direct-decoding steps in these runs: the cost of a direct step is measured"
+ ]
+}
