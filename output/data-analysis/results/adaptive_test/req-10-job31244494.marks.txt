@@ -1,16 +1,3 @@
-== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8551, 'ignore_eos': True, 'spec_stride': 6}
-== replay-b00-forced-k06-n8rr-g3: RUN OK  117.4 s in the engine loop, 12194 iterations, 201342 output tokens, acceptance 0.798, most requests offloaded at once 0
-== step costs from 3 run(s), 564 windows, 359 s: forward pass 6.218 ms; per query token 0.0178 ms; per KV token read 0.1477 us + 0.0112 us per query token; direct step 0.0178 ms + 0.1589 us/KV token; predicted/measured 1.000
-== fitted on the 3 earlier run(s) of adaptive draft length
-== 1 of 565 windows left out as disturbed (more than 8% off the fit)
-== 77682 direct-decoding steps in these runs: the cost of a direct step is measured
-== replay-b00-forced-k08-n8rr-g3-a2-8p-x: 32 requests, prompt tokens 78 to 327, requested output tokens 2054 to 8192 (sum 201205), ignore_eos=True
-== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8551, 'ignore_eos': True, 'spec_stride': 8}
-== adaptive draft length: rounds per draft length (index 0 = direct steps) [30655, 0, 11, 1014, 5965, 9590, 7815, 3267, 3558]; direct steps taken to measure their cost 0
-== replay-b00-forced-k08-n8rr-g3-a2-8p-x: RUN OK  119.4 s in the engine loop, 11930 iterations, 201340 output tokens, acceptance 0.806, most requests offloaded at once 0
-== batch 0, 8 GPU(s), share 4, order: s3r grass
-== replay-b00-forced-k06-n8rr-g4: 32 requests, prompt tokens 78 to 327, requested output tokens 2178 to 8192 (sum 204574), ignore_eos=True
-== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8551, 'ignore_eos': True, 'spec_stride': 6}
 == replay-b00-forced-k06-n8rr-g4: RUN OK  118.5 s in the engine loop, 12202 iterations, 204685 output tokens, acceptance 0.796, most requests offloaded at once 0
 == step costs from 4 run(s), 750 windows, 478 s: forward pass 6.178 ms; per query token 0.0178 ms; per KV token read 0.1482 us + 0.0115 us per query token; direct step 0.0178 ms + 0.1596 us/KV token; predicted/measured 1.000
 == fitted on the 4 earlier run(s) of adaptive draft length
@@ -198,3 +185,16 @@
 == 497226 direct-decoding steps in these runs: the cost of a direct step is measured
 == replay-b02-forced-k08-n8rr-g3-a2-8p-x: 32 requests, prompt tokens 83 to 311, requested output tokens 1280 to 8192 (sum 214666), ignore_eos=True
 == engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8535, 'ignore_eos': True, 'spec_stride': 8}
+== adaptive draft length: rounds per draft length (index 0 = direct steps) [30711, 0, 9, 1156, 6276, 10632, 7604, 3528, 4651]; direct steps taken to measure their cost 0
+== replay-b02-forced-k08-n8rr-g3-a2-8p-x: RUN OK  126.4 s in the engine loop, 11969 iterations, 214792 output tokens, acceptance 0.794, most requests offloaded at once 0
+== batch 2, 8 GPU(s), share 4, order: grass s3r
+== step costs from 20 run(s), 3717 windows, 2428 s: forward pass 6.146 ms; per query token 0.0163 ms; per KV token read 0.1520 us + 0.0114 us per query token; direct step 0.0163 ms + 0.1635 us/KV token; predicted/measured 1.000
+== fitted on the 20 earlier run(s) of adaptive draft length
+== 2 of 3719 windows left out as disturbed (more than 8% off the fit)
+== 526481 direct-decoding steps in these runs: the cost of a direct step is measured
+== replay-b02-forced-k08-n8rr-g4-a2-8p-x: 32 requests, prompt tokens 83 to 311, requested output tokens 1172 to 8192 (sum 208502), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8535, 'ignore_eos': True, 'spec_stride': 8}
+== adaptive draft length: rounds per draft length (index 0 = direct steps) [29701, 0, 0, 460, 6161, 12215, 8463, 3217, 2999]; direct steps taken to measure their cost 0
+== replay-b02-forced-k08-n8rr-g4-a2-8p-x: RUN OK  122.8 s in the engine loop, 11746 iterations, 208604 output tokens, acceptance 0.788, most requests offloaded at once 0
+== replay-b02-forced-k06-n8rr-g4: 32 requests, prompt tokens 83 to 311, requested output tokens 1172 to 8192 (sum 208502), ignore_eos=True
+== engine arguments: {'admit_policy': 'offloading', 'batch_policy': 'greedy', 'chunk_size': 2048, 'temperature': 1.0, 'dtype': 'bfloat16', 'budget_ratio': 0.05, 'num_min_budget': 192, 'cuda_graph': True, 'async_cpu': True, 'tp_ranks': 1, 'model_name': 'Qwen/Qwen3-1.7B', 'kv_cache': 'pillar', 'max_batch_size': 128, 'mem_fraction': 0.8, 'clip_length': 8535, 'ignore_eos': True, 'spec_stride': 6}
