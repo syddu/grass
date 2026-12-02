@@ -279,7 +279,10 @@ def exp(*dirs):
                     continue
                 if all(s3r) and all(oth):
                     t0 = max(r["engine_seconds"] for r in s3r); t1 = max(r["engine_seconds"] for r in oth)
-                    print(f"batch {b}, {n:2d} GPU(s), {arm[6:]}: rollout {t0:6.1f} s -> {t1:6.1f} s ({100 * (t0 / t1 - 1):+5.1f}%)")
+                    fb = sorted({str(r.get("joint_fallback")) for r in oth if r.get("joint_fallback")})
+                    first = [g for g, r in enumerate(oth) if r["state"] != "measured"]
+                    print(f"batch {b}, {n:2d} GPU(s), {arm[6:]}: rollout {t0:6.1f} s -> {t1:6.1f} s ({100 * (t0 / t1 - 1):+5.1f}%)"
+                          + (f"; first/learning shares {first}" if first else "") + (f"; JOINT FALLBACK: {'; '.join(fb)}" if fb else ""))
                 else:
                     print(f"batch {b}, {n:2d} GPU(s), {arm[6:]}: {sum(map(bool, oth))} of {n} shares done")
 

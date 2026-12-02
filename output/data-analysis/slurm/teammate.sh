@@ -198,7 +198,7 @@ once() {
   # GPU-count group; placements other than rr need the estimate table of step 1
   local eng=""
   if true; then
-    for ns in 1,2,4 8 16 32; do
+    for ns in 16 32 8 1,2,4; do     # 16 and 32 GPUs first: there placement matters most
       for b in $abatches; do
         local key="adaptive-b$b-n$ns" h w
         h=$(ahave "$b" "$ns"); w=$(awant "$ns")
@@ -209,7 +209,7 @@ once() {
         if job_active "$key"; then say "running $key ($h of $w runs written)"; MOVING=1; continue; fi
         [ -n "$eng" ] || eng=$(engine_checkout) || { PROBLEMS=1; break 2; }
         mkdir -p "$(adir "$b" "$ns")"
-        submit "$key" "$h" ADAPT_STAGES=exp ADAPT_BATCHES="$b" ADAPT_NS="${ns//,/ }" ADAPT_PLACEMENTS="$APLACEMENTS" ADAPT_ENGINE_SRC="$eng" \
+        submit "$key" "$h" ADAPT_STAGES=exp ADAPT_WARMUP=1 ADAPT_BATCHES="$b" ADAPT_NS="${ns//,/ }" ADAPT_PLACEMENTS="$APLACEMENTS" ADAPT_ENGINE_SRC="$eng" \
           ADAPT_OUT="$(adir "$b" "$ns")" ADAPT_REQ="$who-b$b-n${ns//,/-}" GRASS_TIME="$(atime "$ns")" \
           GRASS_JOBNAME="grass-adapt-b$b-n${ns//,/-}" -- slurm/adaptive_test.sbatch
       done
