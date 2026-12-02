@@ -109,3 +109,7 @@
 
 - submitted: replay-b8-n32-k6=31395635
 - finished runs (have/want):  b4/N32=25/64 b5/N32=64/64 b6/N32=64/64 b7/N32=13/64 b8/N32=0/64 b9/N32=0/64
+
+### 2026-12-02 18:38 EST (teammate.sh)
+
+- finished runs (have/want):  b4/N32=25/64 b5/N32=64/64 b6/N32=64/64 b7/N32=19/64 b8/N32=0/64 b9/N32=0/64
