@@ -12,6 +12,9 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from scipy.stats import t as _t
+
+t_ppf = _t.ppf
 
 HERE = Path(__file__).resolve().parent
 RES = HERE / "results" / "poster"
@@ -102,12 +105,13 @@ def fig_speedup():
                     xs.append(g * 2 ** dodge[m]); ys.append(0.0); es.append(0.0); continue
             if r is None:
                 continue
-            xs.append(g * 2 ** dodge[m]); ys.append(r.mean_speedup_pct); es.append(r.se)
+            xs.append(g * 2 ** dodge[m]); ys.append(r.mean_speedup_pct)
+            es.append(t_ppf(0.975, r.n_batches - 1) * r.se)  # 95% CI half-width (matches the results table)
         lw = 2.4 if m == JOINT else 1.8
         ax.errorbar(xs, ys, yerr=es, color=COLOR[m], marker=MARKER[m], ms=7 if m == JOINT else 6,
                     lw=lw, elinewidth=1.2, capsize=3, mec="white", mew=1.0, zorder=4 if m == JOINT else 3,
                     label=FIG1_LABEL[m])
-    baseline(ax, text="S3R baseline (0%)", x=6.2, va="top")
+    baseline(ax, text="S3R baseline (0%)", x=17.5, va="top")
     style_axis(ax, xlabel=False)
     ax.set_xlabel("Number of GPUs")
     ax.set_ylabel("Rollout speed-up over S3R (%)")
