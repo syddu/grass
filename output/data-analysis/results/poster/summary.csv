@@ -1,0 +1,32 @@
+method,gpus,batches,n_batches,mean_speedup_pct,se,min,max,kind
+adaptive draft length,1,1 2 3 4 5 6 7,7,-2.5,0.63,-5.34,-0.22,measured
+adaptive draft length,2,1 2 3 4 5 6 7,7,0.26,0.38,-1.3,1.43,measured
+adaptive draft length,4,1 2 3 4 5 6 7,7,1.95,0.74,0.56,6.15,measured
+adaptive draft length,8,0 1 2 3 4 5 6 7 8,9,3.12,0.45,1.22,5.69,measured
+adaptive draft length,16,0 1 2 3 4 5 6 7 8,9,10.25,1.42,4.36,17.01,measured
+adaptive draft length,32,0 1 2 3 4 5 6 7 8,9,12.84,1.41,5.99,19.77,measured
+both independently,2,0 1 2 3 4 5 6 7,8,-0.08,0.76,-4.78,2.28,measured
+both independently,4,0 1 2 3 4 5 6 8,8,0.13,0.69,-2.89,3.21,measured
+both independently,8,0 1 2 3 4 5 6 7 8,9,2.99,0.47,1.24,6.13,measured
+both independently,16,0 1 2 3 4 5 6 7 8,9,10.29,1.54,4.32,18.41,measured
+both independently,32,0 1 2 3 4 5 6 7 8,9,14.55,1.28,9.22,18.95,measured
+group-aware,2,0 1 2 3 4 5 6 7 8,9,0.05,0.72,-4.55,2.32,measured
+group-aware,4,0 1 2 3 4 5 6 7 8 9,10,-1.09,0.7,-4.97,2.39,measured
+group-aware,8,0 1 2 3 4 5 6 7 8,9,0.71,0.65,-1.92,4.23,measured
+group-aware,16,0 1 2 3 4 5 6 7 8,9,1.08,1.02,-2.8,6.53,measured
+group-aware,32,0 1 2 3 5 6,6,4.58,1.67,0.79,11.94,measured
+joint (GRASS),2,0 1 2 3 4 5 6 7,8,0.45,0.34,-0.66,2.37,measured
+joint (GRASS),4,0 1 2 3 4 5 6 7 8,9,1.97,0.67,-0.36,6.0,measured
+joint (GRASS),8,0 1 2 3 4 5 6 7 8,9,3.23,0.48,1.25,6.23,measured
+joint (GRASS),16,0 1 2 3 4 5 6 7 8,9,10.1,1.39,4.6,16.46,measured
+joint (GRASS),32,0 1 2 3 4 5 6 7 8,9,15.77,1.35,9.27,21.09,measured
+"plain verl (no speculation, verl split)",1,0 7 8,3,-46.86,0.28,-47.23,-46.32,measured
+"plain verl (no speculation, verl split)",2,0 1 2 3 4 5 6 7 8,9,-42.44,1.11,-49.48,-37.51,simulated
+"plain verl (no speculation, verl split)",4,0 1 2 3 4 5 6 7 8 9,10,-47.15,1.0,-51.56,-39.64,simulated
+"plain verl (no speculation, verl split)",8,0 1 2 3 4 5 6 7 8,9,-41.05,0.88,-43.7,-36.49,simulated
+"plain verl (no speculation, verl split)",16,0 1 2 3 4 5 6 7 8,9,-24.32,1.17,-29.17,-20.09,simulated
+"plain verl (no speculation, verl split)",32,0 1 2 3 5 6 7,7,-2.73,2.09,-9.44,5.12,simulated
+verl split + speculation (draft 6),2,0 1 2 3 4 5 6 7 8,9,-2.43,1.99,-14.56,2.46,measured
+verl split + speculation (draft 6),4,0 1 2 3 4 5 6 7 8 9,10,-11.52,1.64,-17.65,-0.72,measured
+verl split + speculation (draft 6),8,0 1 2 3 4 5 6 7 8,9,-7.62,0.96,-13.59,-4.94,measured
+verl split + speculation (draft 6),16,0 1 2 3 4 5 6 7 8,9,-6.31,1.23,-11.72,-1.01,measured
