@@ -33,6 +33,12 @@ LABEL = {
     AD: "Adaptive draft length",
     VERL_SPEC: "verl default: all of a prompt's answers on one GPU",
 }
+FIG1_LABEL = {
+    JOINT: "GRASS (joint)",
+    BOTH: "Scheduling + adaptive (independent)",
+    GA: "Group-aware scheduling only",
+    AD: "Adaptive draft length only",
+}
 # Categorical slots 1-5 of the dataviz reference palette, validated (adjacent CVD dE >= 11.8).
 COLOR = {JOINT: "#257de0", BOTH: "#f47230", GA: "#00b894", AD: "#f2a600", VERL_SPEC: "#ee7fac"}
 MARKER = {JOINT: "o", BOTH: "s", GA: "D", AD: "^", VERL_SPEC: "v"}
@@ -87,17 +93,24 @@ def fig_speedup():
         xs, ys, es = [], [], []
         for g in GPUS:
             r = row(m, g)
+            if r is None and g == 1:
+                # At 1 GPU placement is irrelevant (README): both/joint run exactly adaptive draft length,
+                # and group-aware scheduling (draft length 6) is S3R itself, i.e. 0 by definition.
+                if m in (BOTH, JOINT):
+                    r = row(AD, 1)
+                elif m == GA:
+                    xs.append(g * 2 ** dodge[m]); ys.append(0.0); es.append(0.0); continue
             if r is None:
-                # At 1 GPU placement is irrelevant: both/joint equal adaptive (README).
                 continue
             xs.append(g * 2 ** dodge[m]); ys.append(r.mean_speedup_pct); es.append(r.se)
         lw = 2.4 if m == JOINT else 1.8
         ax.errorbar(xs, ys, yerr=es, color=COLOR[m], marker=MARKER[m], ms=7 if m == JOINT else 6,
                     lw=lw, elinewidth=1.2, capsize=3, mec="white", mew=1.0, zorder=4 if m == JOINT else 3,
-                    label=LABEL[m])
-    baseline(ax)
-    style_axis(ax)
-    ax.set_ylabel("Rollout speed-up vs S3R (%)")
+                    label=FIG1_LABEL[m])
+    baseline(ax, text="S3R baseline (0%)", x=6.2, va="top")
+    style_axis(ax, xlabel=False)
+    ax.set_xlabel("Number of GPUs")
+    ax.set_ylabel("Rollout speed-up over S3R (%)")
     ax.set_ylim(-6, 19.5)
     ax.set_xlim(0.8, 48)
     # direct labels at 32 GPUs (values from summary.csv)
@@ -107,9 +120,9 @@ def fig_speedup():
         ax.text(32 * 2 ** 0.22, r.mean_speedup_pct + lab[m], f"{r.mean_speedup_pct:+.1f}%",
                 color=INK, fontsize=9.5, va="center", fontweight="bold" if m == JOINT else "normal")
     h, l = ax.get_legend_handles_labels()
-    idx = [l.index(LABEL[m]) for m in [JOINT, BOTH, GA, AD]]
+    idx = [l.index(FIG1_LABEL[m]) for m in [JOINT, BOTH, GA, AD]]
     ax.legend([h[i] for i in idx], [l[i] for i in idx], loc="upper left", frameon=False, handlelength=2.2)
-    ax.set_title("Speed-up over S3R grows with GPU count", loc="left", fontweight="bold")
+    ax.set_title("Rollout speed-up over S3R vs. number of GPUs", loc="left", fontweight="bold")
     save(fig, "fig1_speedup_vs_gpus")
 
 
