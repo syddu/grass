@@ -196,3 +196,7 @@
 ### 2026-12-02 20:42 EST (teammate.sh)
 
 - finished runs (have/want):  adaptive:b8/N4,2,1=14/26
+
+### 2026-12-02 20:58 EST (teammate.sh)
+
+- finished runs (have/want):  adaptive:b8/N4,2,1=17/26
