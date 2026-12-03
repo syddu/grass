@@ -106,7 +106,7 @@ def fig_speedup():
             if r is None:
                 continue
             xs.append(g * 2 ** dodge[m]); ys.append(r.mean_speedup_pct)
-            es.append(t_ppf(0.975, r.n_batches - 1) * r.se)  # 95% CI half-width (matches the results table)
+            es.append(r.se)  # ±1 standard error over batches (matches the results table)
         lw = 2.4 if m == JOINT else 1.8
         ax.errorbar(xs, ys, yerr=es, color=COLOR[m], marker=MARKER[m], ms=7 if m == JOINT else 6,
                     lw=lw, elinewidth=1.2, capsize=3, mec="white", mew=1.0, zorder=4 if m == JOINT else 3,

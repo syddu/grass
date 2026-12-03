@@ -26,7 +26,7 @@ def cell(method, g):
             return (0.0, None, "s3r")                                   # identical to S3R at 1 GPU
         return (None, None, "missing")
     r = r.iloc[0]
-    half = stats.t.ppf(0.975, r.n_batches - 1) * r.se
+    half = r.se  # ±1 standard error (Sydney chose SE over 95% CI, Dec 2)
     return (r.mean_speedup_pct, half, "ok")
 
 
@@ -54,7 +54,7 @@ for m, name in ROWS:
 lines += [r"\bottomrule", r"\end{tabular}"]
 (OUT / "results_table.tex").write_text("\n".join(lines) + "\n")
 
-caption = (r"Rollout speed-up over S3R (\%), mean over batches 0--8 with 95\% confidence interval "
+caption = (r"Rollout speed-up over S3R (\%), mean $\pm$ standard error over batches 0--8 "
            r"(group-aware at 32 GPUs: batches 0--3, 5, 6). $^{\dagger}$At 1 GPU placement has no effect, so these equal "
            r"adaptive draft length. $^{\ddagger}$Identical to S3R at 1 GPU.")
 (OUT / "results_table_caption.tex").write_text(caption + "\n")
