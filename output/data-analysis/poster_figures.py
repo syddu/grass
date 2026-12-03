@@ -99,12 +99,12 @@ def fig_speedup():
     style_axis(ax)
     ax.set_ylabel("Rollout speed-up vs S3R (%)")
     ax.set_ylim(-6, 19.5)
-    ax.set_xlim(0.8, 70)
+    ax.set_xlim(0.8, 48)
     # direct labels at 32 GPUs (values from summary.csv)
     lab = {JOINT: 0.0, BOTH: -1.2, AD: -0.4, GA: 0.0}
     for m in [JOINT, BOTH, AD, GA]:
         r = row(m, 32)
-        ax.text(32 * 2 ** 0.22, r.mean_speedup_pct + lab[m], f"{r.mean_speedup_pct:+.1f}%" + (f" ({int(r.n_batches)} batches)" if m == GA else ""),
+        ax.text(32 * 2 ** 0.22, r.mean_speedup_pct + lab[m], f"{r.mean_speedup_pct:+.1f}%",
                 color=INK, fontsize=9.5, va="center", fontweight="bold" if m == JOINT else "normal")
     h, l = ax.get_legend_handles_labels()
     idx = [l.index(LABEL[m]) for m in [JOINT, BOTH, GA, AD]]
@@ -250,3 +250,171 @@ if __name__ == "__main__":
     print(pairs.groupby("gpus")["diff"].describe())
     print(agg)
     print("wrote", sorted(p.name for p in OUT.iterdir()))
+
+
+# ---------------------------------------------------------------------------
+# Figure 1 v2: Figure 1 plus the two other baselines as grey reference lines.
+#   - SparseSpec with verl's default placement (draft 6, all of a prompt's answers on one GPU): measured 2-16 GPUs
+#   - plain verl (no speculation, verl placement): measured at 1 GPU, simulated 2-32 GPUs (hollow)
+# broken=True: lower panel carries plain verl's large negative values so the methods stay readable.
+# ---------------------------------------------------------------------------
+BASE_SS, BASE_PLAIN = "#4d4d4d", "#9a9a9a"
+
+
+def _methods(ax, labels=True):
+    dodge = {AD: -0.09, GA: -0.03, BOTH: 0.03, JOINT: 0.09}
+    for m in [AD, GA, BOTH, JOINT]:
+        xs, ys, es = [], [], []
+        for g in GPUS:
+            r = row(m, g)
+            if r is None:
+                continue
+            xs.append(g * 2 ** dodge[m]); ys.append(r.mean_speedup_pct); es.append(r.se)
+        ax.errorbar(xs, ys, yerr=es, color=COLOR[m], marker=MARKER[m], ms=7 if m == JOINT else 6,
+                    lw=2.4 if m == JOINT else 1.8, elinewidth=1.2, capsize=3, mec="white", mew=1.0,
+                    zorder=4 if m == JOINT else 3, label=LABEL[m] if labels else None)
+
+
+def _baselines(ax, labels=True, plain=True):
+    # SparseSpec, verl placement (measured)
+    # At 1 GPU placement cannot matter, so SparseSpec with verl placement is S3R itself (0 by definition).
+    gs = [1] + [g for g in GPUS if row(VERL_SPEC, g) is not None]
+    ys = [0.0] + [row(VERL_SPEC, g).mean_speedup_pct for g in gs[1:]]
+    es = [0.0] + [row(VERL_SPEC, g).se for g in gs[1:]]
+    ax.errorbar(gs, ys, yerr=es, color=BASE_SS, ls=(0, (5, 2.5)), lw=1.5, marker="v", ms=6, mec="white",
+                mew=0.8, elinewidth=1.0, capsize=2.5, zorder=2,
+                label="SparseSpec, verl placement" if labels else None)
+    # plain verl: filled where measured, hollow where simulated
+    # plain verl: simulated points only (2-32 GPUs); the 1-GPU measured point is left off for clarity
+    if not plain:
+        return [], []
+    # one line; the 1-GPU point is measured (filled), 2-32 simulated (hollow) -- said in the caption
+    gs = [g for g in GPUS if row(PLAIN, g) is not None]
+    ys = [row(PLAIN, g).mean_speedup_pct for g in gs]
+    ax.plot(gs, ys, color=BASE_PLAIN, ls=(0, (1.5, 2)), lw=1.8, zorder=2)
+    for g, y in zip(gs, ys):
+        sim = row(PLAIN, g).kind == "simulated"
+        ax.plot(g, y, marker="o", ms=6, color=BASE_PLAIN, mfc="white" if sim else BASE_PLAIN, mew=1.6, zorder=2)
+    if labels:
+        from matplotlib.lines import Line2D
+        return [Line2D([], [], color=BASE_PLAIN, ls=(0, (1.5, 2)), lw=1.8, marker="o", mfc="white", mew=1.6,
+                       ms=6)], ["plain verl, no speculation (simulated)"]
+
+
+def fig_speedup_baselines(broken=True, plain=True):
+    if broken:
+        fig, (ax, axb) = plt.subplots(2, 1, figsize=(6.8, 5.6), sharex=True,
+                                      gridspec_kw={"height_ratios": [3.2, 1], "hspace": 0.06})
+        axes = [ax, axb]
+    else:
+        fig, ax = plt.subplots(figsize=(6.8, 5.6 if plain else 4.8)); axes = [ax]
+    for i, a in enumerate(axes):
+        _methods(a, labels=(i == 0))
+        extra = _baselines(a, labels=(i == 0), plain=plain)
+        if i == 0:
+            hp, lp = extra
+        a.axhline(0, color=INK2, lw=1.2, zorder=1)
+        style_axis(a, xlabel=(a is axes[-1]))
+        a.set_xlim(0.8, 70)
+    if broken:
+        ax.set_ylim(-14, 18.5); axb.set_ylim(-52, -18)
+        ax.spines["bottom"].set_visible(False); ax.tick_params(bottom=False)
+        d = 0.012  # diagonal break marks
+        kw = dict(color=INK2, clip_on=False, lw=1)
+        ax.plot((-d, d), (-d * 3, d * 3), transform=ax.transAxes, **kw)
+        axb.plot((-d, d), (1 - d * 9, 1 + d * 9), transform=axb.transAxes, **kw)
+        fig.supylabel("Rollout speed-up vs S3R (%)", x=0.035, fontsize=11)
+    else:
+        ax.set_ylabel("Rollout speed-up vs S3R (%)")
+        if plain:
+            ax.set_ylim(-50, 18.5); ax.set_yticks(range(-50, 20, 10))
+        else:
+            ax.set_ylim(-14, 18.5); ax.set_yticks(range(-10, 20, 5))
+    ax.text(1.0, 0.5, "S3R baseline", color=INK2, fontsize=9, va="bottom")
+    # direct labels at 32 GPUs, pushed apart so they never overlap (min gap 1.9 pts)
+    ys, prev = {}, None
+    for m in sorted([JOINT, BOTH, AD, GA], key=lambda m: -row(m, 32).mean_speedup_pct):
+        y = row(m, 32).mean_speedup_pct
+        ys[m] = y if prev is None else min(y, prev - (1.9 if (broken or not plain) else 2.8))
+        prev = ys[m]
+    for m in [JOINT, BOTH, AD, GA]:
+        r = row(m, 32)
+        ax.text(32 * 2 ** 0.22, ys[m], f"{r.mean_speedup_pct:+.1f}%",
+                color=COLOR[m] if False else INK, fontsize=9.5, va="center",
+                fontweight="bold" if m == JOINT else "normal")
+    h, l = ax.get_legend_handles_labels()
+    order = [LABEL[m] for m in [JOINT, BOTH, GA, AD]] + ["SparseSpec, verl placement"]
+    hh = [h[l.index(x)] for x in order] + hp
+    ll = order + lp
+    if True:
+        fig.legend(hh, ll, loc="upper left", bbox_to_anchor=(0.1, 0.035 if plain else -0.005), frameon=False,
+                   handlelength=2.4, fontsize=9, ncol=2, columnspacing=1.5)
+    else:
+        ax.legend(hh, ll, loc="upper left", frameon=False, handlelength=2.4, fontsize=8.8)
+    ax.set_title("Speed-up over S3R and other baselines by GPU count", loc="left", fontweight="bold")
+    save(fig, "fig1_speedup_with_baselines" + ("_broken" if broken else "") + ("" if plain else "_no_plain_verl"))
+
+
+# ---------------------------------------------------------------------------
+# Figure 1 v3: SparseSpec with verl's placement as the 0 line.
+# Per batch: speed-up vs SparseSpec = (1 + m) / (1 + v) - 1, where m is the method's speed-up vs S3R and
+# v is SparseSpec-verl's speed-up vs S3R for the same batch and GPU count (both ratios to S3R, chained).
+# S3R itself is 1 / (1 + v) - 1. At 1 GPU placement cannot matter, so v = 0 there.
+# SparseSpec-verl was not run at 32 GPUs, so the figure stops at 16.
+# ---------------------------------------------------------------------------
+def fig_speedup_vs_sparsespec():
+    v = runs[runs.method == VERL_SPEC].set_index(["batch", "gpus"]).speedup_pct
+    gs = [1, 2, 4, 8, 16]
+
+    def series(m):
+        out = []
+        for g in gs:
+            if m == "S3R":
+                d = v[v.index.get_level_values("gpus") == g]
+                vals = (1 / (1 + d / 100) - 1) * 100 if g > 1 else pd.Series([0.0])
+            else:
+                d = runs[(runs.method == m) & (runs.gpus == g)].set_index(["batch", "gpus"]).speedup_pct
+                if g > 1:
+                    common = d.index.intersection(v.index)
+                    vals = ((1 + d.loc[common] / 100) / (1 + v.loc[common] / 100) - 1) * 100
+                else:
+                    vals = d
+            if len(vals) == 0:
+                continue
+            se = vals.std(ddof=1) / np.sqrt(len(vals)) if len(vals) > 1 else 0.0
+            out.append((g, vals.mean(), se, len(vals)))
+        return out
+
+    fig, ax = plt.subplots(figsize=(6.8, 4.8))
+    dodge = {AD: -0.09, GA: -0.03, BOTH: 0.03, JOINT: 0.09, "S3R": 0.0}
+    res = {}
+    s = series("S3R"); res["S3R"] = s
+    ax.errorbar([x[0] for x in s], [x[1] for x in s], yerr=[x[2] for x in s], color="#666666",
+                ls=(0, (5, 2.5)), lw=1.5, marker="s", ms=5, mec="white", mew=0.8, elinewidth=1.0, capsize=2.5,
+                zorder=2, label="S3R baseline")
+    for m in [AD, GA, BOTH, JOINT]:
+        s = series(m); res[m] = s
+        ax.errorbar([x[0] * 2 ** dodge[m] for x in s], [x[1] for x in s], yerr=[x[2] for x in s],
+                    color=COLOR[m], marker=MARKER[m], ms=7 if m == JOINT else 6, lw=2.4 if m == JOINT else 1.8,
+                    elinewidth=1.2, capsize=3, mec="white", mew=1.0, zorder=4 if m == JOINT else 3, label=LABEL[m])
+    ax.axhline(0, color=BASE_SS, lw=1.2, zorder=1)
+    ax.text(17, -0.4, "SparseSpec, verl placement = 0", color=BASE_SS, fontsize=9, va="top", ha="right")
+    ax.set_xscale("log", base=2); ax.set_xticks(gs); ax.set_xticklabels([str(g) for g in gs]); ax.minorticks_off()
+    ax.set_xlim(0.8, 26)
+    ax.grid(axis="y", color=GRID, lw=0.8); ax.set_axisbelow(True)
+    ax.set_xlabel("GPUs the batch is split over")
+    ax.set_ylabel("Rollout speed-up vs SparseSpec (%)")
+    # direct labels at 16 GPUs, pushed apart
+    ys, prev = {}, None
+    for m in sorted([JOINT, GA, "S3R"], key=lambda m: -res[m][-1][1]):  # adaptive/both ~ joint at 16
+        y = res[m][-1][1]; ys[m] = y if prev is None else min(y, prev - 1.6); prev = ys[m]
+    for m in ys:
+        ax.text(16 * 2 ** 0.2, ys[m], f"{res[m][-1][1]:+.1f}%", fontsize=9.5, va="center", color=INK,
+                fontweight="bold" if m == JOINT else "normal")
+    h, l = ax.get_legend_handles_labels()
+    order = [LABEL[m] for m in [JOINT, BOTH, GA, AD]] + ["S3R baseline"]
+    fig.legend([h[l.index(x)] for x in order], order, loc="upper left", bbox_to_anchor=(0.1, -0.005),
+               frameon=False, handlelength=2.4, fontsize=9, ncol=2, columnspacing=1.5)
+    ax.set_title("Speed-up over SparseSpec (verl placement) by GPU count", loc="left", fontweight="bold")
+    save(fig, "fig1_speedup_vs_sparsespec")
+    return res
