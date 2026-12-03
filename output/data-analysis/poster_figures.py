@@ -34,8 +34,8 @@ LABEL = {
     VERL_SPEC: "verl default: all of a prompt's answers on one GPU",
 }
 FIG1_LABEL = {
-    JOINT: "GRASS (joint)",
-    BOTH: "Scheduling + adaptive (independent)",
+    JOINT: "GRASS: group-aware scheduling + adaptive draft length (joint)",
+    BOTH: "Group-aware scheduling + adaptive draft length (independent)",
     GA: "Group-aware scheduling only",
     AD: "Adaptive draft length only",
 }
