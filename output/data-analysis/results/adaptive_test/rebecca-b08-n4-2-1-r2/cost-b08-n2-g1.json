@@ -1,0 +1,43 @@
+{
+ "model": {
+  "forwards": 0.005909260173420209,
+  "q": 2.2890514296939657e-05,
+  "kv": 1.4113364623383534e-07,
+  "qkv": 1.4964254496622738e-08
+ },
+ "plain_measured": true,
+ "coef": {
+  "forwards": 0.005909260173420209,
+  "n_draft": 2.2890514296939657e-05,
+  "kv_draft": 1.5609790073045809e-07,
+  "n_verify": 0.0001602336000785776,
+  "kv_verify": 2.4588342771019453e-07
+ },
+ "plain": {
+  "n_normal": 2.2890514296939657e-05,
+  "kv_normal": 1.5609790073045809e-07
+ },
+ "check": {
+  "windows": 3154,
+  "windows_left_out": 3,
+  "seconds": 3013.68161091,
+  "predicted_over_measured": 0.999925681136226,
+  "median_abs_window_error": 0.007061024331954158,
+  "direct_steps": 620601,
+  "direct_steps_timed": 620601,
+  "direct_us_per_kv_token": 0.1560979007304581,
+  "direct_us_per_kv_token_ols": 0.156097900730465,
+  "direct_us_per_kv_token_ols_se": 0.000771254330964985,
+  "active_mean_range": [
+   1.0,
+   128.0
+  ]
+ },
+ "own_runs_only": true,
+ "source": "fit_live_cost.py on replay-b08-forced-k08-n2groups_est-g0-a2-8p-x.csv, replay-b08-forced-k08-n2joint_adapt-g0-a2-8p-x.csv, replay-b08-forced-k08-n2joint_adapt-g1-a2-8p-x.csv, replay-b08-forced-k08-n2rr-g0-a2-8p-x.csv, replay-b08-forced-k08-n4groups_est-g0-a2-8p-x.csv, replay-b08-forced-k08-n4groups_est-g1-a2-8p-x.csv, replay-b08-forced-k08-n4groups_est-g2-a2-8p-x.csv, replay-b08-forced-k08-n4groups_est-g3-a2-8p-x.csv, replay-b08-forced-k08-n4joint_adapt-g0-a2-8p-x.csv, replay-b08-forced-k08-n4joint_adapt-g1-a2-8p-x.csv, replay-b08-forced-k08-n4joint_adapt-g2-a2-8p-x.csv, replay-b08-forced-k08-n4joint_adapt-g3-a2-8p-x.csv, replay-b08-forced-k08-n4rr-g0-a2-8p-warm.csv, replay-b08-forced-k08-n4rr-g0-a2-8p-x.csv, replay-b08-forced-k08-n4rr-g1-a2-8p-x.csv, replay-b08-forced-k08-n4rr-g2-a2-8p-x.csv, replay-b08-forced-k08-n4rr-g3-a2-8p-x.csv",
+ "notes": [
+  "fitted on the 17 earlier run(s) of adaptive draft length",
+  "3 of 3157 windows left out as disturbed (more than 8% off the fit)",
+  "620601 direct-decoding steps in these runs: the cost of a direct step is measured"
+ ]
+}
