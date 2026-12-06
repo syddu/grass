@@ -238,14 +238,17 @@ if [[ "$stages" == *" exp "* ]]; then
   }
   for bid in ${ADAPT_BATCHES:-0}; do
     b2="$(printf %02d "$bid")"
-    table="$da/results/lengths/profiling-batch$b2.csv"
-    est="$da/results/lengths-est/profiling-batch$b2.csv"
-    acc="$da/results/acceptance-est/profiling-batch$b2.csv"
+    sp="${ADAPT_SPLIT:-profiling}"      # ADAPT_SPLIT=evaluation for the evaluation batches
+    table="$da/results/lengths/$sp-batch$b2.csv"
+    est="$da/results/lengths-est/$sp-batch$b2.csv"
+    acc="$da/results/acceptance-est/$sp-batch$b2.csv"
     [ -f "$table" ] || { echo "== no length table $table"; exit 2; }
     for n in ${ADAPT_NS:-4}; do
       kinds=""
       for p in ${ADAPT_PLACEMENTS:-rr}; do k=$(resolve "$p" "$n"); [[ " $kinds " == *" $k "* ]] || kinds+=" $k"; done
-      for ((g = 0; g < n; g++)); do
+      # ADAPT_G0 / ADAPT_G1: only shares G0 .. G1-1 (a 32-GPU set split over two jobs, each with its own
+      # S3R reference per share and its own step-cost chain and warm-up)
+      for ((g = ${ADAPT_G0:-0}; g < ${ADAPT_G1:-$n}; g++)); do
         arms="s3r"; for k in $kinds; do arms+=" x:$k"; done
         order=$(python3 -c 'import sys, random; l = sys.argv[2].split(); random.Random(int(sys.argv[1])).shuffle(l); print(" ".join(l))' "$((3000 * bid + 37 * n + g))" "$arms")
         ls "$out"/replay-*.csv >/dev/null 2>&1 || order="s3r ${order/s3r/}"

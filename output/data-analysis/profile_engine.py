@@ -222,7 +222,10 @@ def joint_adaptive_plan(args, rows) -> tuple[list, dict]:
 
 def build_requests(args, render) -> tuple[list[tuple[list[int], int]], dict]:
     """(prompt token ids, requested output length) per request, and facts about the workload."""
-    prompts = load_prompts(args.prompts / "profiling.jsonl", args.batch_id)
+    # the prompts of the split the length table belongs to (evaluation-batchNN.csv: prompts/evaluation.jsonl)
+    lt = getattr(args, "length_table", None) if args.kind == "replay" else None
+    split = "evaluation" if lt and Path(lt).name.startswith("evaluation-") else "profiling"
+    prompts = load_prompts(args.prompts / f"{split}.jsonl", args.batch_id)
     ids = [render(p["prompt_text"]) for p in prompts]
     if args.kind == "grid":
         use = [ids[r % len(ids)] for r in range(args.batch)]
@@ -268,7 +271,7 @@ def build_requests(args, render) -> tuple[list[tuple[list[int], int]], dict]:
                          "the chat template or tokenizer differs from the one the traces were made with")
     forced = args.lengths == "forced"
     reqs = [(ids[int(r["prompt_id"])], min(int(r["length"]), TOKEN_CAP) if forced else TOKEN_CAP) for r in rows]
-    info = {"trace_lengths_under_cap": [min(int(r["length"]), TOKEN_CAP) for r in rows]}
+    info = {"split": split, "trace_lengths_under_cap": [min(int(r["length"]), TOKEN_CAP) for r in rows]}
     if getattr(args, "shards", 1) > 1:
         info["placement_seconds"] = round(place_seconds, 6)
         if args.placement in ("joint_est", "joint_adapt"):

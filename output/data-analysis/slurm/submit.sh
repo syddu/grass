@@ -24,5 +24,7 @@ fi
 [ -n "${GRASS_JOBNAME:-}" ] && extra+=(-J "$GRASS_JOBNAME")
 # GRASS_NICE lowers the priority, so the job starts after the account's other queued jobs.
 [ -n "${GRASS_NICE:-}" ] && extra+=("--nice=$GRASS_NICE")
+# GRASS_EXCLUDE keeps the job off these nodes (a rerun of a run disturbed by a slow node).
+[ -n "${GRASS_EXCLUDE:-}" ] && extra+=("--exclude=$GRASS_EXCLUDE")
 mkdir -p logs
 sbatch -p "$part" "${extra[@]}" -o "logs/%x-%j.out" "$job" "$@"
