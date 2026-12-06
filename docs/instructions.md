@@ -520,3 +520,24 @@ It runs plain decoding with the contiguous split for batches 0-3 at 32, 16, 8, 4
 batch and GPU count, about 20-70 minutes each). Each job is claimed in `docs/status/<name>.md` before it is
 submitted, so the two of you never run the same one. Results go to `results/engine_timing/l40s-mg/`
 (`replay-bNN-forced-full-nNcontig-gG.json`) and are pushed automatically.
+
+### Reruns of runs disturbed by a slow node (Dec 6)
+
+Each account reruns its own list of (batch, GPU count) once more, into new `...-r2` folders: Alice batch 5
+at 8 and 32 GPUs, Rebecca batch 8 at 4/2/1 GPUs, Sydney batch 9 at 2 GPUs (its S3R share g0 ran about 11%
+slower per step). The first result stays; the analysis compares the arms within one job.
+
+```bash
+cd ~/grass && git pull --no-rebase --no-edit origin main && bash output/data-analysis/slurm/teammate.sh <alice|rebecca|sydney> rerun --loop
+```
+
+Two safeguards keep a job from running twice:
+
+- **Across accounts:** a rerun (like `help`, `verl` and `gs32` jobs) is claimed in `docs/status/<name>.md`
+  and the claim is pushed to main before the job is submitted. If someone else pushed first, the claim is
+  tried again on the next pass, and a job another account has claimed or submitted is skipped
+  (`skipping <job>: <name>'s account has it`).
+- **Within one account:** only one pass of `teammate.sh` runs at a time per account, even from different
+  tmux sessions, clones or login nodes. The lock is the directory `~/.grass-teammate-<name>.lock`, which
+  says which host, process and mode hold it. A second loop waits up to 10 minutes and then skips that
+  pass. A lock older than two hours is from a killed pass and is taken over automatically.

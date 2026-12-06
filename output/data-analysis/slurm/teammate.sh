@@ -126,7 +126,11 @@ submit() {   # <key> <runs finished now> <env assignments...> -- <sbatch file> [
     say "STOP $key: $MAX_TRIES jobs ended without finishing a single new run. Send Sydney the tail of the newest logs/ file for it."
     STOPPED=1; return 0
   fi
-  if [ "$mode" = help ] || [ "$mode" = verl ]; then   # claim only when a slot is free, so a claimed job is a submitted job
+  # Jobs outside an account's own batch list (help, verl, rerun, gs32) are claimed in git before they
+  # are submitted, so two accounts never run the same job: the claim is pushed to main first, a push
+  # refused because main moved is retried on the next pass, and taken() then sees the other account.
+  # Claim only when a slot is free, so a claimed job is a submitted job.
+  if [ "$mode" = help ] || [ "$mode" = verl ] || [ "$mode" = rerun ] || [ "$mode" = gs32 ]; then
     if ! room; then say "waiting $key: this account's job limit is reached (2 timing, 4 sweep)."; FULL=1; return 0; fi
     claim "$key" || return 0; [ "$mode" = help ] && [ "$who" = sydney ] && envs+=(GRASS_NICE=10000)   # low priority only on Sydney's own account
   fi
@@ -392,9 +396,38 @@ once() {
   return 1
 }
 
+# One pass at a time per account, across login nodes and clones: two loops of the same account (say
+# help and rerun, started in different tmux sessions) would otherwise both see a job missing in squeue
+# and both submit it. mkdir is atomic on the shared home file system, where flock is not reliable. A
+# lock older than two hours is left over from a pass that was killed and is taken over.
+LOCK="$HOME/.grass-teammate-$who.lock"
+lock_pass() {
+  local i
+  for i in $(seq 1 60); do
+    if mkdir "$LOCK" 2>/dev/null; then
+      echo "$(hostname) $$ $mode $(date '+%Y-%m-%d %H:%M')" > "$LOCK/owner"; return 0
+    fi
+    if [ -n "$(find "$LOCK" -maxdepth 0 -mmin +120 2>/dev/null)" ]; then
+      say "taking over a stale lock: $(cat "$LOCK/owner" 2>/dev/null)"; rm -rf "$LOCK"; continue
+    fi
+    sleep 10
+  done
+  say "another pass of $who is still running ($(cat "$LOCK/owner" 2>/dev/null)); skipping this pass"; return 1
+}
+unlock_pass() { rm -rf "$LOCK"; }
+pass() {   # once(), holding this account's lock; returns once()'s status (1 also when the lock was busy)
+  [ "$dry" = 1 ] && { once; return; }
+  lock_pass || return 1
+  trap unlock_pass EXIT; trap 'unlock_pass; exit 130' INT TERM HUP
+  local rc=0; once || rc=$?
+  unlock_pass; trap - EXIT INT TERM HUP
+  return "$rc"
+}
+
+PROBLEMS=0
 if [ "$dry" != 1 ]; then (cd "$repo" && sync_main) || say "git pull failed; continuing with the local copy"; fi
 if [ "$loop" = 1 ]; then
-  until once; do [ "$PROBLEMS" = 1 ] && exit 1; sleep 900; done
+  until pass; do [ "$PROBLEMS" = 1 ] && exit 1; sleep 900; done
 else
-  once || { say "Not finished yet. Run the same command again later (or add --loop)."; }
+  pass || { say "Not finished yet. Run the same command again later (or add --loop)."; }
 fi
