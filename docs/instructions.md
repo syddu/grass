@@ -1,6 +1,7 @@
 # GRASS: instructions for Alice, Rebecca and their agents
 
-Last updated: Tue 2026-12-01, 11:35 PM Eastern. Run the one command in "The short way" below.
+Last updated: Sun 2026-12-06 Eastern. Run the one command in "Final-report runs: the shared queue" below;
+everything after that section is the record of earlier rounds.
 
 This file says what Alice and Rebecca run on their own Engaging accounts, with exact commands. It is the
 only place tasks come from, and it is rewritten as results come in, so run `git pull` and read it again
@@ -11,6 +12,34 @@ The other documents are background, not task lists: `docs/context/grass-plan.md`
 every task and date of the whole project), `grass-design.md`, `literaturguide.md`, `engine-notes.md`,
 `first-headroom-look.md` and `project-description.md` in the same folder. Read them to understand why a task exists. Do not start a
 task from the plan unless it also appears here.
+
+## Final-report runs (from Sun Dec 6): the shared queue
+
+One command per account, on an Engaging login node, inside tmux. Stop any old `teammate.sh` loop first
+(attach with `tmux attach`, Ctrl-c), then:
+
+```bash
+tmux new -s queue
+cd ~/grass && git fetch origin main && git merge --no-edit FETCH_HEAD && bash output/data-analysis/slurm/queue.sh <alice|rebecca|sydney> --loop
+```
+
+Detach with Ctrl-b d; the loop goes on by itself and stops when every job is finished on main. To look at
+it later: `tmux attach -t queue` on the same login node (note `hostname` when you start). If the login node rebooted, run the same two lines again.
+
+What it does (details at the top of `output/data-analysis/slurm/queue.sh`):
+- the 10 new evaluation batches, every method (S3R, adaptive draft length, both independently, joint,
+  group-aware scheduling, SparseSpec with verl's split, plain verl), 8/16/32 GPUs for all batches first,
+  then 1/2/4; plus plain verl and SparseSpec at 32 GPUs on the profiling batches and the batch 9 rerun;
+- each account starts with its own block (Alice evaluation batches 0-3, Rebecca 4-7, Sydney 8-9 and the
+  extras) and then takes whatever nobody has claimed yet;
+- no job runs twice: a job is claimed in `docs/queue/<name>.claims` by a push that git only accepts if
+  nobody else pushed in between, and only then submitted;
+- a job that times out or is preempted is resubmitted and continues; a run on a slow node is rerun once
+  on another node; a job that waited over 3 hours while another account sat idle is cancelled and handed
+  over; the loop never stops on an error.
+
+`docs/queue/<name>.heartbeat` shows when each loop last ran. If it prints STOPPED or problems for a few
+passes in a row, send Sydney the last 30 lines of its tmux window.
 
 ## For Alice and Rebecca: how to run this
 

@@ -147,7 +147,8 @@ case "$set" in
           [ -f "$acc" ] || { echo "== no acceptance table $acc (acceptance_table.py on an independent replay)"; exit 2; }
           mode+=(--acceptance-table "$acc")
         fi
-        for ((g = 0; g < n; g++)); do
+        # GRASS_G0 / GRASS_G1: only shares G0 .. G1-1 (a 32-GPU set split over two jobs)
+        for ((g = ${GRASS_G0:-0}; g < ${GRASS_G1:-$n}; g++)); do
           run replay "${mode[@]}" --batch "${GRASS_REPLAY_BATCH:-128}" --lengths "$lengths" --batch-id "$bid" --length-table "$table" \
             --shards "$n" --shard "$g" --placement "$pl" \
             || { echo "== RUN FAILED: replay batch $bid $arm shards $n $pl share $g"; status=4; }
