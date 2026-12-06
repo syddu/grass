@@ -40,11 +40,11 @@
 set -euo pipefail
 
 who="${1:-}"; mode="${2:-}"; loop=0; [ "${3:-}" = "--loop" ] && loop=1
-usage() { echo "usage: bash slurm/teammate.sh alice|rebecca all|poster|full|rerun [--loop]  or  sydney|alice help [--loop]  or  sydney gs32 [--loop]  or  sydney|alice|rebecca verl [--loop]" >&2; exit 2; }
+usage() { echo "usage: bash slurm/teammate.sh alice|rebecca all|poster|full|rerun [--loop]  or  sydney|alice help [--loop]  or  sydney gs32|rerun [--loop]  or  sydney|alice|rebecca verl [--loop]" >&2; exit 2; }
 case "$who" in
   alice)   own="4 5 6"; pbatch="0"; reruns="5:8 5:32" ;;
   rebecca) own="7 8 9"; pbatch="1"; reruns="8:4,2,1" ;;
-  sydney)  own="9"; pbatch=""; reruns=""; [ "$mode" = help ] || [ "$mode" = gs32 ] || [ "$mode" = verl ] || usage ;;   # the end of Rebecca's list
+  sydney)  own="9"; pbatch=""; reruns="9:2"; [ "$mode" = help ] || [ "$mode" = gs32 ] || [ "$mode" = verl ] || [ "$mode" = rerun ] || usage ;;   # the end of Rebecca's list
   *) usage ;;
 esac
 # placements of the adaptive runs: rr = adaptive draft length alone; group = with group-aware scheduling
