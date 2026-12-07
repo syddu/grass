@@ -1,0 +1,238 @@
+{
+ "name": "replay-b05-forced-k08-n32prompt_est-g16-a2-8p-x",
+ "run": "replay-b05-forced-k08-n32prompt_est-g16-a2-8p-x",
+ "gpu": "l40s",
+ "kind": "replay",
+ "mode": "pillar",
+ "stride": 8,
+ "batch": 128,
+ "async_cpu": 1,
+ "batch_policy": "greedy",
+ "model": "Qwen/Qwen3-1.7B",
+ "num_requests": 7,
+ "ignore_eos": true,
+ "engine_arguments": {
+  "admit_policy": "offloading",
+  "batch_policy": "greedy",
+  "chunk_size": 2048,
+  "temperature": 1.0,
+  "dtype": "bfloat16",
+  "budget_ratio": 0.05,
+  "num_min_budget": 192,
+  "cuda_graph": true,
+  "async_cpu": true,
+  "tp_ranks": 1,
+  "model_name": "Qwen/Qwen3-1.7B",
+  "kv_cache": "pillar",
+  "max_batch_size": 128,
+  "mem_fraction": 0.8,
+  "clip_length": 8419,
+  "ignore_eos": true,
+  "spec_stride": 8
+ },
+ "host_kv_factor": "1.5",
+ "max_verify_kv": "262144 (engine default)",
+ "extra_graph_sizes": "",
+ "subset": "",
+ "draft_rule": "",
+ "draft_rule_resolved": "",
+ "adaptive": "2-8+plain",
+ "adaptive_cost_file": "/home/rebecca1/grass/output/data-analysis/results/adaptive_test/e05-n32-h2/cost-b05-n32-g16-prompt_est.json",
+ "adaptive_cost": {
+  "model": {
+   "forwards": 0.0060748369832045596,
+   "q": 1.335066331113164e-05,
+   "kv": 1.4836504445390547e-07,
+   "qkv": 1.8042154773307835e-08
+  },
+  "plain_measured": true,
+  "coef": {
+   "forwards": 0.0060748369832045596,
+   "n_draft": 1.335066331113164e-05,
+   "kv_draft": 1.664071992272133e-07,
+   "n_verify": 9.345464317792149e-05,
+   "kv_verify": 2.746601278670603e-07
+  },
+  "plain": {
+   "n_normal": 1.335066331113164e-05,
+   "kv_normal": 1.664071992272133e-07
+  },
+  "check": {
+   "windows": 457,
+   "windows_left_out": 0,
+   "seconds": 229.630528,
+   "predicted_over_measured": 0.9996317174162556,
+   "median_abs_window_error": 0.006706387435797323,
+   "direct_steps": 80686,
+   "direct_steps_timed": 80686,
+   "direct_us_per_kv_token": 0.1664071992272133,
+   "direct_us_per_kv_token_ols": 0.16640719922721356,
+   "direct_us_per_kv_token_ols_se": 0.0008905707759801258,
+   "active_mean_range": [
+    1.0,
+    8.0
+   ]
+  },
+  "own_runs_only": true,
+  "source": "fit_live_cost.py on replay-b05-forced-k08-n32joint_adapt-g16-a2-8p-x.csv, replay-b05-forced-k08-n32rr-g16-a2-8p-warm.csv, replay-b05-forced-k08-n32rr-g16-a2-8p-x.csv",
+  "notes": [
+   "fitted on the 3 earlier run(s) of adaptive draft length",
+   "80686 direct-decoding steps in these runs: the cost of a direct step is measured"
+  ]
+ },
+ "temperature": 1.0,
+ "per_request_plain_steps": [
+  3749,
+  3912,
+  5975,
+  3036,
+  5975,
+  3351,
+  4242
+ ],
+ "acceptance_table": "",
+ "estimate_table": "/home/rebecca1/grass/output/data-analysis/results/lengths-est/evaluation-batch05.csv",
+ "shards": 32,
+ "shard": 16,
+ "placement": "prompt_est",
+ "step_below": null,
+ "wall_seconds_with_startup": 120.9,
+ "started_unix": 1796626961.04,
+ "ended_unix": 1796627081.94,
+ "slurm_job": "32035032",
+ "node": "node3204",
+ "grass_commit": "94757952e9de03c833b2f5c332aa7c15783b04c1",
+ "engine_commit": "3a145d11ae85c2099f7806933756ff57acd6843f",
+ "finished_requests": 7,
+ "prompt_tokens": [
+  195,
+  143,
+  153,
+  82,
+  128,
+  173,
+  89
+ ],
+ "requested_output_tokens": [
+  3779,
+  5492,
+  8192,
+  6685,
+  8192,
+  6862,
+  8192
+ ],
+ "output_tokens": [
+  3780,
+  5494,
+  8193,
+  6686,
+  8193,
+  6863,
+  8194
+ ],
+ "first_stop": [
+  null,
+  null,
+  null,
+  3550,
+  null,
+  5376,
+  null
+ ],
+ "split": "evaluation",
+ "trace_lengths_under_cap": [
+  3779,
+  5492,
+  8192,
+  6685,
+  8192,
+  6862,
+  8192
+ ],
+ "placement_seconds": 0.000596,
+ "engine_source": "/orcd/scratch/orcd/003/rebecca1/grass/adaptive-engine/3a145d11ae85c2099f7806933756ff57acd6843f",
+ "per_request_cycles": [
+  7,
+  293,
+  457,
+  432,
+  413,
+  490,
+  819
+ ],
+ "per_request_drafted": [
+  42,
+  1572,
+  2216,
+  3292,
+  2216,
+  3295,
+  3782
+ ],
+ "per_request_accepted": [
+  24,
+  1288,
+  1761,
+  3217,
+  1805,
+  3021,
+  3132
+ ],
+ "per_request_first_verify_iter": [
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14
+ ],
+ "per_request_last_verify_iter": [
+  3574,
+  6071,
+  7604,
+  7195,
+  8953,
+  7631,
+  9668
+ ],
+ "per_request_done_iter": [
+  3805,
+  6071,
+  9107,
+  7195,
+  9021,
+  7631,
+  9668
+ ],
+ "iterations": 9669,
+ "engine_seconds": 78.2823783189524,
+ "windows": 152,
+ "kv_capacity_tokens": 302858,
+ "captured_graph_sizes": [
+  1,
+  2,
+  4,
+  8,
+  16,
+  32,
+  64,
+  128,
+  256,
+  384,
+  512,
+  640
+ ],
+ "padding_check": {
+  "iterations_compared": 9668,
+  "iterations_differing": 0,
+  "executed_tokens_by_rule": 87510.0,
+  "executed_tokens_by_counter": 87510.0
+ },
+ "spec_proposed": 16415.0,
+ "spec_accepted": 14248.0,
+ "max_offloaded_requests": 0,
+ "min_gpu_free_pages": 268791,
+ "min_cpu_free_pages": 454287
+}
