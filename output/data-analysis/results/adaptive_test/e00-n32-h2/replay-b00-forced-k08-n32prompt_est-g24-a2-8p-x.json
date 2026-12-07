@@ -1,0 +1,239 @@
+{
+ "name": "replay-b00-forced-k08-n32prompt_est-g24-a2-8p-x",
+ "run": "replay-b00-forced-k08-n32prompt_est-g24-a2-8p-x",
+ "gpu": "l40s",
+ "kind": "replay",
+ "mode": "pillar",
+ "stride": 8,
+ "batch": 128,
+ "async_cpu": 1,
+ "batch_policy": "greedy",
+ "model": "Qwen/Qwen3-1.7B",
+ "num_requests": 7,
+ "ignore_eos": true,
+ "engine_arguments": {
+  "admit_policy": "offloading",
+  "batch_policy": "greedy",
+  "chunk_size": 2048,
+  "temperature": 1.0,
+  "dtype": "bfloat16",
+  "budget_ratio": 0.05,
+  "num_min_budget": 192,
+  "cuda_graph": true,
+  "async_cpu": true,
+  "tp_ranks": 1,
+  "model_name": "Qwen/Qwen3-1.7B",
+  "kv_cache": "pillar",
+  "max_batch_size": 128,
+  "mem_fraction": 0.8,
+  "clip_length": 8409,
+  "ignore_eos": true,
+  "spec_stride": 8
+ },
+ "host_kv_factor": "1.5",
+ "max_verify_kv": "262144 (engine default)",
+ "extra_graph_sizes": "",
+ "subset": "",
+ "draft_rule": "",
+ "draft_rule_resolved": "",
+ "adaptive": "2-8+plain",
+ "adaptive_cost_file": "/home/alicewc/grass/output/data-analysis/results/adaptive_test/e00-n32-h2/cost-b00-n32-g24-prompt_est.json",
+ "adaptive_cost": {
+  "model": {
+   "forwards": 0.006090267573674323,
+   "q": 1.4510123941576118e-05,
+   "kv": 1.493162326191841e-07,
+   "qkv": 1.553456777767948e-08
+  },
+  "plain_measured": true,
+  "coef": {
+   "forwards": 0.006090267573674323,
+   "n_draft": 1.4510123941576118e-05,
+   "kv_draft": 1.648508003968636e-07,
+   "n_verify": 0.00010157086759103283,
+   "kv_verify": 2.5805820706294045e-07
+  },
+  "plain": {
+   "n_normal": 1.4510123941576118e-05,
+   "kv_normal": 1.648508003968636e-07
+  },
+  "check": {
+   "windows": 3665,
+   "windows_left_out": 3,
+   "seconds": 1871.1649075300002,
+   "predicted_over_measured": 0.9996839390119027,
+   "median_abs_window_error": 0.0062412003098806235,
+   "direct_steps": 754558,
+   "direct_steps_timed": 754558,
+   "direct_us_per_kv_token": 0.1648508003968636,
+   "direct_us_per_kv_token_ols": 0.16485080039686503,
+   "direct_us_per_kv_token_ols_se": 0.00031924274400535815,
+   "active_mean_range": [
+    1.0,
+    9.0
+   ]
+  },
+  "own_runs_only": true,
+  "source": "fit_live_cost.py on replay-b00-forced-k08-n32joint_adapt-g16-a2-8p-x.csv, replay-b00-forced-k08-n32joint_adapt-g17-a2-8p-x.csv, replay-b00-forced-k08-n32joint_adapt-g18-a2-8p-x.csv, replay-b00-forced-k08-n32joint_adapt-g19-a2-8p-x.csv, replay-b00-forced-k08-n32joint_adapt-g20-a2-8p-x.csv, replay-b00-forced-k08-n32joint_adapt-g21-a2-8p-x.csv, replay-b00-forced-k08-n32joint_adapt-g22-a2-8p-x.csv, replay-b00-forced-k08-n32joint_adapt-g23-a2-8p-x.csv, replay-b00-forced-k08-n32prompt_est-g16-a2-8p-x.csv, replay-b00-forced-k08-n32prompt_est-g17-a2-8p-x.csv, replay-b00-forced-k08-n32prompt_est-g18-a2-8p-x.csv, replay-b00-forced-k08-n32prompt_est-g19-a2-8p-x.csv, replay-b00-forced-k08-n32prompt_est-g20-a2-8p-x.csv, replay-b00-forced-k08-n32prompt_est-g21-a2-8p-x.csv, replay-b00-forced-k08-n32prompt_est-g22-a2-8p-x.csv, replay-b00-forced-k08-n32prompt_est-g23-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g16-a2-8p-warm.csv, replay-b00-forced-k08-n32rr-g16-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g17-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g18-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g19-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g20-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g21-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g22-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g23-a2-8p-x.csv",
+  "notes": [
+   "fitted on the 25 earlier run(s) of adaptive draft length",
+   "3 of 3668 windows left out as disturbed (more than 8% off the fit)",
+   "754558 direct-decoding steps in these runs: the cost of a direct step is measured"
+  ]
+ },
+ "temperature": 1.0,
+ "per_request_plain_steps": [
+  2798,
+  4239,
+  4016,
+  5062,
+  3419,
+  2642,
+  2349
+ ],
+ "acceptance_table": "",
+ "estimate_table": "/home/alicewc/grass/output/data-analysis/results/lengths-est/evaluation-batch00.csv",
+ "shards": 32,
+ "shard": 24,
+ "placement": "prompt_est",
+ "step_below": null,
+ "wall_seconds_with_startup": 133.83,
+ "started_unix": 1796614972.41,
+ "ended_unix": 1796615106.24,
+ "slurm_job": "32006091",
+ "node": "node3502",
+ "grass_commit": "c6fee1c5a651a22eb03e1c5b3eb2a47268d759c1",
+ "engine_commit": "3a145d11ae85c2099f7806933756ff57acd6843f",
+ "finished_requests": 7,
+ "prompt_tokens": [
+  185,
+  88,
+  131,
+  137,
+  120,
+  112,
+  152
+ ],
+ "requested_output_tokens": [
+  5939,
+  6815,
+  8192,
+  8192,
+  8192,
+  6474,
+  7222
+ ],
+ "output_tokens": [
+  5943,
+  6820,
+  8193,
+  8193,
+  8194,
+  6478,
+  7228
+ ],
+ "first_stop": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  5830,
+  null
+ ],
+ "split": "evaluation",
+ "trace_lengths_under_cap": [
+  5939,
+  6815,
+  8192,
+  8192,
+  8192,
+  6474,
+  7222
+ ],
+ "placement_seconds": 0.000524,
+ "engine_source": "/orcd/scratch/orcd/011/alicewc/grass/adaptive-engine/3a145d11ae85c2099f7806933756ff57acd6843f",
+ "per_request_cycles": [
+  614,
+  521,
+  775,
+  575,
+  975,
+  612,
+  879
+ ],
+ "per_request_drafted": [
+  3122,
+  2542,
+  4132,
+  3144,
+  4660,
+  3718,
+  4809
+ ],
+ "per_request_accepted": [
+  2530,
+  2059,
+  3402,
+  2556,
+  3799,
+  3223,
+  3999
+ ],
+ "per_request_first_verify_iter": [
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14
+ ],
+ "per_request_last_verify_iter": [
+  7148,
+  7824,
+  9346,
+  9254,
+  10033,
+  7589,
+  8922
+ ],
+ "per_request_done_iter": [
+  7148,
+  7824,
+  9700,
+  9359,
+  10033,
+  7589,
+  8922
+ ],
+ "iterations": 10034,
+ "engine_seconds": 78.4378983809147,
+ "windows": 157,
+ "kv_capacity_tokens": 302858,
+ "captured_graph_sizes": [
+  1,
+  2,
+  4,
+  8,
+  16,
+  32,
+  64,
+  128,
+  256,
+  384,
+  512,
+  640
+ ],
+ "padding_check": {
+  "iterations_compared": 10033,
+  "iterations_differing": 0,
+  "executed_tokens_by_rule": 108414.0,
+  "executed_tokens_by_counter": 108414.0
+ },
+ "spec_proposed": 26127.0,
+ "spec_accepted": 21568.0,
+ "max_offloaded_requests": 0,
+ "min_gpu_free_pages": 258961,
+ "min_cpu_free_pages": 454287
+}
