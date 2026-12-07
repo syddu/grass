@@ -438,9 +438,17 @@ publish() {
   git -C "$repo" diff --cached --quiet && return 0
   git -C "$repo" commit -q -m "queue: results ($who)" && push_main && say "pushed results to main"
 }
+drop_unpushed_claims() {   # claims of this account that never reached main (a push that hung or was cut off) do not count
+  local main_v; main_v=$(git -C "$repo" show "origin/main:docs/queue/$who.claims" 2>/dev/null)
+  [ -f "$claims" ] || return 0
+  [ "$(cat "$claims")" = "$main_v" ] && return 0
+  say "dropping $(grep -cvxF -f <(printf '%s\n' "$main_v") "$claims") claim line(s) of $who that never reached main"
+  if [ -n "$main_v" ]; then printf '%s\n' "$main_v" > "$claims"; else rm -f "$claims"; fi
+  git -C "$repo" add -A "$claims" 2>/dev/null; git -C "$repo" commit -q -m "queue: drop $who's claims that never reached main" 2>/dev/null || true
+}
 once() {
   lock_refresh
-  [ "$dry" = 1 ] || sync_main
+  [ "$dry" = 1 ] || { sync_main && drop_unpushed_claims; }
   load_claims; load_slurm
   SUBMITTED=""; PROBLEMS=""; STOPPED=""
   if [ ! -d "$GRASS_SCRATCH/engine/l40s/SparseSpec/.git" ]; then say "No L40S engine build on this account (slurm/engine_build.sbatch). Tell Sydney."; return 1; fi
@@ -483,6 +491,14 @@ once() {
 
 [ "${QUEUE_SOURCE_ONLY:-0}" = 1 ] && return 0   # tests: the functions only
 lock_take || exit 1
+# git must never wait for a passphrase or password: a loop that hangs at a prompt never pushes its claims
+export GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh -o BatchMode=yes}"
+if [ "$dry" != 1 ] && ! git -C "$repo" ls-remote -q origin HEAD >/dev/null 2>&1; then
+  echo "git cannot reach GitHub without asking for a passphrase or password. Load your key once in this tmux window,"
+  echo "  eval \"\$(ssh-agent -s)\" && ssh-add ~/.ssh/<your GitHub key>"
+  echo "then start this command again."
+  rmdir "$lock" 2>/dev/null; rm -f "$lock/owner"; rmdir "$lock" 2>/dev/null; exit 1
+fi
 trap 'rmdir "$lock" 2>/dev/null; rm -f "$lock/owner"; rmdir "$lock" 2>/dev/null' EXIT
 if [ "$loop" = 1 ]; then
   until once; do sleep "$SLEEP"; done
