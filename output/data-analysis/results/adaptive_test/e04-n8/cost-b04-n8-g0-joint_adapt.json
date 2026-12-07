@@ -1,0 +1,42 @@
+{
+ "model": {
+  "forwards": 0.006345092033036714,
+  "q": 1.4634375641830571e-05,
+  "kv": 1.417208486955765e-07,
+  "qkv": 1.2468336244781943e-08
+ },
+ "plain_measured": true,
+ "coef": {
+  "forwards": 0.006345092033036714,
+  "n_draft": 1.4634375641830571e-05,
+  "kv_draft": 1.5418918494035844e-07,
+  "n_verify": 0.000102440629492814,
+  "kv_verify": 2.2899920240905012e-07
+ },
+ "plain": {
+  "n_normal": 1.4634375641830571e-05,
+  "kv_normal": 1.5418918494035844e-07
+ },
+ "check": {
+  "windows": 195,
+  "windows_left_out": 0,
+  "seconds": 125.51157477999999,
+  "predicted_over_measured": 0.9998809411767139,
+  "median_abs_window_error": 0.0053685546816473195,
+  "direct_steps": 17064,
+  "direct_steps_timed": 17064,
+  "direct_us_per_kv_token": 0.15418918494035844,
+  "direct_us_per_kv_token_ols": 0.15418918494035344,
+  "direct_us_per_kv_token_ols_se": 0.004556570015761739,
+  "active_mean_range": [
+   1.0,
+   32.0
+  ]
+ },
+ "own_runs_only": true,
+ "source": "fit_live_cost.py on replay-b04-forced-k08-n8rr-g0-a2-8p-warm.csv",
+ "notes": [
+  "fitted on the 1 earlier run(s) of adaptive draft length",
+  "17064 direct-decoding steps in these runs: the cost of a direct step is measured"
+ ]
+}
