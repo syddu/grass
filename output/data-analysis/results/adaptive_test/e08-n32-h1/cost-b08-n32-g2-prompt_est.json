@@ -1,0 +1,43 @@
+{
+ "model": {
+  "forwards": 0.0061035933818070496,
+  "q": 7.695850747457287e-06,
+  "kv": 1.4985793967659375e-07,
+  "qkv": 1.8563371785811257e-08
+ },
+ "plain_measured": true,
+ "coef": {
+  "forwards": 0.0061035933818070496,
+  "n_draft": 7.695850747457287e-06,
+  "kv_draft": 1.68421311462405e-07,
+  "n_verify": 5.387095523220101e-05,
+  "kv_verify": 2.7980154217727255e-07
+ },
+ "plain": {
+  "n_normal": 7.695850747457287e-06,
+  "kv_normal": 1.68421311462405e-07
+ },
+ "check": {
+  "windows": 1362,
+  "windows_left_out": 7,
+  "seconds": 703.85577,
+  "predicted_over_measured": 0.9997174501306343,
+  "median_abs_window_error": 0.007419445216252318,
+  "direct_steps": 260750,
+  "direct_steps_timed": 260750,
+  "direct_us_per_kv_token": 0.16842131146240502,
+  "direct_us_per_kv_token_ols": 0.16842131146240447,
+  "direct_us_per_kv_token_ols_se": 0.0005754361805030178,
+  "active_mean_range": [
+   1.0,
+   8.0
+  ]
+ },
+ "own_runs_only": true,
+ "source": "fit_live_cost.py on replay-b08-forced-k08-n32joint_adapt-g0-a2-8p-x.csv, replay-b08-forced-k08-n32joint_adapt-g1-a2-8p-x.csv, replay-b08-forced-k08-n32joint_adapt-g2-a2-8p-x.csv, replay-b08-forced-k08-n32prompt_est-g0-a2-8p-x.csv, replay-b08-forced-k08-n32prompt_est-g1-a2-8p-x.csv, replay-b08-forced-k08-n32rr-g0-a2-8p-warm.csv, replay-b08-forced-k08-n32rr-g0-a2-8p-x.csv, replay-b08-forced-k08-n32rr-g1-a2-8p-x.csv, replay-b08-forced-k08-n32rr-g2-a2-8p-x.csv",
+ "notes": [
+  "fitted on the 9 earlier run(s) of adaptive draft length",
+  "7 of 1369 windows left out as disturbed (more than 8% off the fit)",
+  "260750 direct-decoding steps in these runs: the cost of a direct step is measured"
+ ]
+}
