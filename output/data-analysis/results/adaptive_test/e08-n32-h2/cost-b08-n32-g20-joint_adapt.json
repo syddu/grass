@@ -1,0 +1,43 @@
+{
+ "model": {
+  "forwards": 0.005993302421150936,
+  "q": 1.6035839149330716e-05,
+  "kv": 1.5240886197073536e-07,
+  "qkv": 1.7712027053246578e-08
+ },
+ "plain_measured": true,
+ "coef": {
+  "forwards": 0.005993302421150936,
+  "n_draft": 1.6035839149330716e-05,
+  "kv_draft": 1.7012088902398192e-07,
+  "n_verify": 0.00011225087404531501,
+  "kv_verify": 2.763930513434614e-07
+ },
+ "plain": {
+  "n_normal": 1.6035839149330716e-05,
+  "kv_normal": 1.7012088902398192e-07
+ },
+ "check": {
+  "windows": 2277,
+  "windows_left_out": 1,
+  "seconds": 1182.2667374799998,
+  "predicted_over_measured": 0.999895976942535,
+  "median_abs_window_error": 0.005584692064085628,
+  "direct_steps": 432341,
+  "direct_steps_timed": 432341,
+  "direct_us_per_kv_token": 0.17012088902398192,
+  "direct_us_per_kv_token_ols": 0.17012088902398276,
+  "direct_us_per_kv_token_ols_se": 0.000357335351371007,
+  "active_mean_range": [
+   1.0,
+   8.0
+  ]
+ },
+ "own_runs_only": true,
+ "source": "fit_live_cost.py on replay-b08-forced-k08-n32joint_adapt-g16-a2-8p-x.csv, replay-b08-forced-k08-n32joint_adapt-g17-a2-8p-x.csv, replay-b08-forced-k08-n32joint_adapt-g18-a2-8p-x.csv, replay-b08-forced-k08-n32joint_adapt-g19-a2-8p-x.csv, replay-b08-forced-k08-n32prompt_est-g16-a2-8p-x.csv, replay-b08-forced-k08-n32prompt_est-g17-a2-8p-x.csv, replay-b08-forced-k08-n32prompt_est-g18-a2-8p-x.csv, replay-b08-forced-k08-n32prompt_est-g19-a2-8p-x.csv, replay-b08-forced-k08-n32prompt_est-g20-a2-8p-x.csv, replay-b08-forced-k08-n32rr-g16-a2-8p-warm.csv, replay-b08-forced-k08-n32rr-g16-a2-8p-x.csv, replay-b08-forced-k08-n32rr-g17-a2-8p-x.csv, replay-b08-forced-k08-n32rr-g18-a2-8p-x.csv, replay-b08-forced-k08-n32rr-g19-a2-8p-x.csv, replay-b08-forced-k08-n32rr-g20-a2-8p-x.csv",
+ "notes": [
+  "fitted on the 15 earlier run(s) of adaptive draft length",
+  "1 of 2278 windows left out as disturbed (more than 8% off the fit)",
+  "432341 direct-decoding steps in these runs: the cost of a direct step is measured"
+ ]
+}
