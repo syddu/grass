@@ -1,0 +1,43 @@
+{
+ "model": {
+  "forwards": 0.00608130908532725,
+  "q": 1.108123825821865e-05,
+  "kv": 1.467375616874022e-07,
+  "qkv": 1.917869864025575e-08
+ },
+ "plain_measured": true,
+ "coef": {
+  "forwards": 0.00608130908532725,
+  "n_draft": 1.108123825821865e-05,
+  "kv_draft": 1.6591626032765795e-07,
+  "n_verify": 7.756866780753055e-05,
+  "kv_verify": 2.809884521691925e-07
+ },
+ "plain": {
+  "n_normal": 1.108123825821865e-05,
+  "kv_normal": 1.6591626032765795e-07
+ },
+ "check": {
+  "windows": 2302,
+  "windows_left_out": 2,
+  "seconds": 1212.03337831,
+  "predicted_over_measured": 0.9997463172141962,
+  "median_abs_window_error": 0.005966949817818978,
+  "direct_steps": 524397,
+  "direct_steps_timed": 524397,
+  "direct_us_per_kv_token": 0.16591626032765794,
+  "direct_us_per_kv_token_ols": 0.16591626032765866,
+  "direct_us_per_kv_token_ols_se": 0.0003412450966175616,
+  "active_mean_range": [
+   1.0,
+   8.0
+  ]
+ },
+ "own_runs_only": true,
+ "source": "fit_live_cost.py on replay-b05-forced-k08-n32joint_adapt-g16-a2-8p-x.csv, replay-b05-forced-k08-n32joint_adapt-g17-a2-8p-x.csv, replay-b05-forced-k08-n32joint_adapt-g18-a2-8p-x.csv, replay-b05-forced-k08-n32joint_adapt-g19-a2-8p-x.csv, replay-b05-forced-k08-n32joint_adapt-g20-a2-8p-x.csv, replay-b05-forced-k08-n32prompt_est-g16-a2-8p-x.csv, replay-b05-forced-k08-n32prompt_est-g17-a2-8p-x.csv, replay-b05-forced-k08-n32prompt_est-g18-a2-8p-x.csv, replay-b05-forced-k08-n32prompt_est-g19-a2-8p-x.csv, replay-b05-forced-k08-n32prompt_est-g20-a2-8p-x.csv, replay-b05-forced-k08-n32rr-g16-a2-8p-warm.csv, replay-b05-forced-k08-n32rr-g16-a2-8p-x.csv, replay-b05-forced-k08-n32rr-g17-a2-8p-x.csv, replay-b05-forced-k08-n32rr-g18-a2-8p-x.csv, replay-b05-forced-k08-n32rr-g19-a2-8p-x.csv, replay-b05-forced-k08-n32rr-g20-a2-8p-x.csv",
+ "notes": [
+  "fitted on the 16 earlier run(s) of adaptive draft length",
+  "2 of 2304 windows left out as disturbed (more than 8% off the fit)",
+  "524397 direct-decoding steps in these runs: the cost of a direct step is measured"
+ ]
+}
