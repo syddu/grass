@@ -1,0 +1,43 @@
+{
+ "model": {
+  "forwards": 0.006114805585914949,
+  "q": 1.336220803378441e-05,
+  "kv": 1.477781372647228e-07,
+  "qkv": 1.5413449605924243e-08
+ },
+ "plain_measured": true,
+ "coef": {
+  "forwards": 0.006114805585914949,
+  "n_draft": 1.336220803378441e-05,
+  "kv_draft": 1.6319158687064704e-07,
+  "n_verify": 9.353545623649087e-05,
+  "kv_verify": 2.556722845061925e-07
+ },
+ "plain": {
+  "n_normal": 1.336220803378441e-05,
+  "kv_normal": 1.6319158687064704e-07
+ },
+ "check": {
+  "windows": 2486,
+  "windows_left_out": 3,
+  "seconds": 1260.92591972,
+  "predicted_over_measured": 0.9995914001104268,
+  "median_abs_window_error": 0.0065585893950588225,
+  "direct_steps": 505384,
+  "direct_steps_timed": 505384,
+  "direct_us_per_kv_token": 0.16319158687064703,
+  "direct_us_per_kv_token_ols": 0.1631915868706448,
+  "direct_us_per_kv_token_ols_se": 0.0004216881015321393,
+  "active_mean_range": [
+   1.0,
+   9.0
+  ]
+ },
+ "own_runs_only": true,
+ "source": "fit_live_cost.py on replay-b00-forced-k08-n32joint_adapt-g16-a2-8p-x.csv, replay-b00-forced-k08-n32joint_adapt-g17-a2-8p-x.csv, replay-b00-forced-k08-n32joint_adapt-g18-a2-8p-x.csv, replay-b00-forced-k08-n32joint_adapt-g19-a2-8p-x.csv, replay-b00-forced-k08-n32joint_adapt-g20-a2-8p-x.csv, replay-b00-forced-k08-n32prompt_est-g16-a2-8p-x.csv, replay-b00-forced-k08-n32prompt_est-g17-a2-8p-x.csv, replay-b00-forced-k08-n32prompt_est-g18-a2-8p-x.csv, replay-b00-forced-k08-n32prompt_est-g19-a2-8p-x.csv, replay-b00-forced-k08-n32prompt_est-g20-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g16-a2-8p-warm.csv, replay-b00-forced-k08-n32rr-g16-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g17-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g18-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g19-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g20-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g21-a2-8p-x.csv",
+ "notes": [
+  "fitted on the 17 earlier run(s) of adaptive draft length",
+  "3 of 2489 windows left out as disturbed (more than 8% off the fit)",
+  "505384 direct-decoding steps in these runs: the cost of a direct step is measured"
+ ]
+}
