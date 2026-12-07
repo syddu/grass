@@ -1,0 +1,239 @@
+{
+ "name": "replay-b00-forced-k08-n32prompt_est-g26-a2-8p-x",
+ "run": "replay-b00-forced-k08-n32prompt_est-g26-a2-8p-x",
+ "gpu": "l40s",
+ "kind": "replay",
+ "mode": "pillar",
+ "stride": 8,
+ "batch": 128,
+ "async_cpu": 1,
+ "batch_policy": "greedy",
+ "model": "Qwen/Qwen3-1.7B",
+ "num_requests": 7,
+ "ignore_eos": true,
+ "engine_arguments": {
+  "admit_policy": "offloading",
+  "batch_policy": "greedy",
+  "chunk_size": 2048,
+  "temperature": 1.0,
+  "dtype": "bfloat16",
+  "budget_ratio": 0.05,
+  "num_min_budget": 192,
+  "cuda_graph": true,
+  "async_cpu": true,
+  "tp_ranks": 1,
+  "model_name": "Qwen/Qwen3-1.7B",
+  "kv_cache": "pillar",
+  "max_batch_size": 128,
+  "mem_fraction": 0.8,
+  "clip_length": 8409,
+  "ignore_eos": true,
+  "spec_stride": 8
+ },
+ "host_kv_factor": "1.5",
+ "max_verify_kv": "262144 (engine default)",
+ "extra_graph_sizes": "",
+ "subset": "",
+ "draft_rule": "",
+ "draft_rule_resolved": "",
+ "adaptive": "2-8+plain",
+ "adaptive_cost_file": "/home/alicewc/grass/output/data-analysis/results/adaptive_test/e00-n32-h2/cost-b00-n32-g26-prompt_est.json",
+ "adaptive_cost": {
+  "model": {
+   "forwards": 0.006071776473897586,
+   "q": 1.491468566568815e-05,
+   "kv": 1.5020824479688503e-07,
+   "qkv": 1.5608866010157233e-08
+  },
+  "plain_measured": true,
+  "coef": {
+   "forwards": 0.006071776473897586,
+   "n_draft": 1.491468566568815e-05,
+   "kv_draft": 1.6581711080704226e-07,
+   "n_verify": 0.00010440279965981705,
+   "kv_verify": 2.5947030686798566e-07
+  },
+  "plain": {
+   "n_normal": 1.491468566568815e-05,
+   "kv_normal": 1.6581711080704226e-07
+  },
+  "check": {
+   "windows": 4902,
+   "windows_left_out": 4,
+   "seconds": 2499.93245222,
+   "predicted_over_measured": 0.9997174779022925,
+   "median_abs_window_error": 0.00630114858220121,
+   "direct_steps": 968393,
+   "direct_steps_timed": 968393,
+   "direct_us_per_kv_token": 0.16581711080704226,
+   "direct_us_per_kv_token_ols": 0.1658171108070464,
+   "direct_us_per_kv_token_ols_se": 0.0002775267715831367,
+   "active_mean_range": [
+    1.0,
+    9.0
+   ]
+  },
+  "own_runs_only": true,
+  "source": "fit_live_cost.py on replay-b00-forced-k08-n32joint_adapt-g16-a2-8p-x.csv, replay-b00-forced-k08-n32joint_adapt-g17-a2-8p-x.csv, replay-b00-forced-k08-n32joint_adapt-g18-a2-8p-x.csv, replay-b00-forced-k08-n32joint_adapt-g19-a2-8p-x.csv, replay-b00-forced-k08-n32joint_adapt-g20-a2-8p-x.csv, replay-b00-forced-k08-n32joint_adapt-g21-a2-8p-x.csv, replay-b00-forced-k08-n32joint_adapt-g22-a2-8p-x.csv, replay-b00-forced-k08-n32joint_adapt-g23-a2-8p-x.csv, replay-b00-forced-k08-n32joint_adapt-g24-a2-8p-x.csv, replay-b00-forced-k08-n32joint_adapt-g25-a2-8p-x.csv, replay-b00-forced-k08-n32joint_adapt-g26-a2-8p-x.csv, replay-b00-forced-k08-n32prompt_est-g16-a2-8p-x.csv, replay-b00-forced-k08-n32prompt_est-g17-a2-8p-x.csv, replay-b00-forced-k08-n32prompt_est-g18-a2-8p-x.csv, replay-b00-forced-k08-n32prompt_est-g19-a2-8p-x.csv, replay-b00-forced-k08-n32prompt_est-g20-a2-8p-x.csv, replay-b00-forced-k08-n32prompt_est-g21-a2-8p-x.csv, replay-b00-forced-k08-n32prompt_est-g22-a2-8p-x.csv, replay-b00-forced-k08-n32prompt_est-g23-a2-8p-x.csv, replay-b00-forced-k08-n32prompt_est-g24-a2-8p-x.csv, replay-b00-forced-k08-n32prompt_est-g25-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g16-a2-8p-warm.csv, replay-b00-forced-k08-n32rr-g16-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g17-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g18-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g19-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g20-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g21-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g22-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g23-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g24-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g25-a2-8p-x.csv, replay-b00-forced-k08-n32rr-g26-a2-8p-x.csv",
+  "notes": [
+   "fitted on the 33 earlier run(s) of adaptive draft length",
+   "4 of 4906 windows left out as disturbed (more than 8% off the fit)",
+   "968393 direct-decoding steps in these runs: the cost of a direct step is measured"
+  ]
+ },
+ "temperature": 1.0,
+ "per_request_plain_steps": [
+  4027,
+  3794,
+  3678,
+  5165,
+  6223,
+  4017,
+  3764
+ ],
+ "acceptance_table": "",
+ "estimate_table": "/home/alicewc/grass/output/data-analysis/results/lengths-est/evaluation-batch00.csv",
+ "shards": 32,
+ "shard": 26,
+ "placement": "prompt_est",
+ "step_below": null,
+ "wall_seconds_with_startup": 135.86,
+ "started_unix": 1796616505.41,
+ "ended_unix": 1796616641.27,
+ "slurm_job": "32006091",
+ "node": "node3502",
+ "grass_commit": "c7f04f2685026475dc447cc411d7610f6708c583",
+ "engine_commit": "3a145d11ae85c2099f7806933756ff57acd6843f",
+ "finished_requests": 7,
+ "prompt_tokens": [
+  185,
+  88,
+  131,
+  137,
+  120,
+  112,
+  152
+ ],
+ "requested_output_tokens": [
+  4427,
+  6487,
+  8192,
+  8192,
+  8192,
+  6130,
+  7272
+ ],
+ "output_tokens": [
+  4428,
+  6491,
+  8193,
+  8193,
+  8193,
+  6134,
+  7275
+ ],
+ "first_stop": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  5558,
+  null
+ ],
+ "split": "evaluation",
+ "trace_lengths_under_cap": [
+  4427,
+  6487,
+  8192,
+  8192,
+  8192,
+  6130,
+  7272
+ ],
+ "placement_seconds": 0.000522,
+ "engine_source": "/orcd/scratch/orcd/011/alicewc/grass/adaptive-engine/3a145d11ae85c2099f7806933756ff57acd6843f",
+ "per_request_cycles": [
+  93,
+  573,
+  740,
+  600,
+  415,
+  297,
+  616
+ ],
+ "per_request_drafted": [
+  414,
+  2620,
+  4394,
+  3013,
+  1955,
+  2004,
+  3481
+ ],
+ "per_request_accepted": [
+  308,
+  2123,
+  3774,
+  2428,
+  1555,
+  1819,
+  2894
+ ],
+ "per_request_first_verify_iter": [
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14
+ ],
+ "per_request_last_verify_iter": [
+  4478,
+  7561,
+  9554,
+  8485,
+  6568,
+  6620,
+  8483
+ ],
+ "per_request_done_iter": [
+  4627,
+  7561,
+  9554,
+  9381,
+  9012,
+  6620,
+  8483
+ ],
+ "iterations": 9555,
+ "engine_seconds": 78.42708637821488,
+ "windows": 150,
+ "kv_capacity_tokens": 302858,
+ "captured_graph_sizes": [
+  1,
+  2,
+  4,
+  8,
+  16,
+  32,
+  64,
+  128,
+  256,
+  384,
+  512,
+  640
+ ],
+ "padding_check": {
+  "iterations_compared": 9554,
+  "iterations_differing": 0,
+  "executed_tokens_by_rule": 92759.0,
+  "executed_tokens_by_counter": 92759.0
+ },
+ "spec_proposed": 17881.0,
+ "spec_accepted": 14901.0,
+ "max_offloaded_requests": 0,
+ "min_gpu_free_pages": 266669,
+ "min_cpu_free_pages": 454287
+}
