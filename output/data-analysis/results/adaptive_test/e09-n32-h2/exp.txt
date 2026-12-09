@@ -3,12 +3,12 @@ Positive = faster than S3R. 'first' = shares on which the costs were still being
 yet (the run drafts 6 as S3R) or the direct step not yet measured (the run takes direct steps to measure it).
 Rollout time of a batch on N GPUs = its slowest share. GPU seconds = sum over the shares.
 
-batch 9, 32 GPU(s): 14 of 32 shares; rollout incomplete; GPU seconds  1245.3 ->  1133.7 ( +9.9%); 56.1% of tokens direct; drafts accepted 0.786 -> 0.844
+batch 9, 32 GPU(s): 16 of 32 shares; rollout incomplete; GPU seconds  1424.6 ->  1297.9 ( +9.8%); 55.5% of tokens direct; drafts accepted 0.786 -> 0.841
 
 By GPU count (mean over complete batches; shares: mean and standard error of the per-share change)
-  32 GPU(s): no complete batch yet; shares with measured costs  +9.9% +- 0.5 (14 shares); first shares none; nodes node3504
+  32 GPU(s): no complete batch yet; shares with measured costs  +9.8% +- 0.5 (16 shares); first shares none; nodes node3504, node4103
 
 Adaptive draft length with another placement (e.g. group-aware scheduling: 'both independently') against
 S3R of the same job. The shares differ between placements, so only the rollout time (slowest share) compares.
-batch 9, 32 GPU(s), joint_adapt: 15 of 32 shares done
-batch 9, 32 GPU(s), prompt_est: 15 of 32 shares done
+batch 9, 32 GPU(s), joint_adapt: 16 of 32 shares done
+batch 9, 32 GPU(s), prompt_est: 16 of 32 shares done
