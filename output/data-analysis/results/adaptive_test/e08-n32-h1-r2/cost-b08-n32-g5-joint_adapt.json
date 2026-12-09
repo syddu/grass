@@ -1,0 +1,43 @@
+{
+ "model": {
+  "forwards": 0.006068617149650863,
+  "q": 1.1432965319072945e-05,
+  "kv": 1.4943303272439803e-07,
+  "qkv": 1.711034493811873e-08
+ },
+ "plain_measured": true,
+ "coef": {
+  "forwards": 0.006068617149650863,
+  "n_draft": 1.1432965319072945e-05,
+  "kv_draft": 1.6654337766251675e-07,
+  "n_verify": 8.003075723351061e-05,
+  "kv_verify": 2.6920544729122916e-07
+ },
+ "plain": {
+  "n_normal": 1.1432965319072945e-05,
+  "kv_normal": 1.6654337766251675e-07
+ },
+ "check": {
+  "windows": 2470,
+  "windows_left_out": 2,
+  "seconds": 1247.34186296,
+  "predicted_over_measured": 0.9997645780656736,
+  "median_abs_window_error": 0.006613223990251216,
+  "direct_steps": 431184,
+  "direct_steps_timed": 431184,
+  "direct_us_per_kv_token": 0.16654337766251676,
+  "direct_us_per_kv_token_ols": 0.1665433776625154,
+  "direct_us_per_kv_token_ols_se": 0.0004015771392761434,
+  "active_mean_range": [
+   1.0,
+   8.0
+  ]
+ },
+ "own_runs_only": true,
+ "source": "fit_live_cost.py on replay-b08-forced-k08-n32joint_adapt-g0-a2-8p-x.csv, replay-b08-forced-k08-n32joint_adapt-g1-a2-8p-x.csv, replay-b08-forced-k08-n32joint_adapt-g2-a2-8p-x.csv, replay-b08-forced-k08-n32joint_adapt-g3-a2-8p-x.csv, replay-b08-forced-k08-n32joint_adapt-g4-a2-8p-x.csv, replay-b08-forced-k08-n32prompt_est-g0-a2-8p-x.csv, replay-b08-forced-k08-n32prompt_est-g1-a2-8p-x.csv, replay-b08-forced-k08-n32prompt_est-g2-a2-8p-x.csv, replay-b08-forced-k08-n32prompt_est-g3-a2-8p-x.csv, replay-b08-forced-k08-n32prompt_est-g4-a2-8p-x.csv, replay-b08-forced-k08-n32rr-g0-a2-8p-warm.csv, replay-b08-forced-k08-n32rr-g0-a2-8p-x.csv, replay-b08-forced-k08-n32rr-g1-a2-8p-x.csv, replay-b08-forced-k08-n32rr-g2-a2-8p-x.csv, replay-b08-forced-k08-n32rr-g3-a2-8p-x.csv, replay-b08-forced-k08-n32rr-g4-a2-8p-x.csv",
+ "notes": [
+  "fitted on the 16 earlier run(s) of adaptive draft length",
+  "2 of 2472 windows left out as disturbed (more than 8% off the fit)",
+  "431184 direct-decoding steps in these runs: the cost of a direct step is measured"
+ ]
+}
