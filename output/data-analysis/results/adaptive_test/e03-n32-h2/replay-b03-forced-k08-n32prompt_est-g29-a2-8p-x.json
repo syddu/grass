@@ -1,0 +1,239 @@
+{
+ "name": "replay-b03-forced-k08-n32prompt_est-g29-a2-8p-x",
+ "run": "replay-b03-forced-k08-n32prompt_est-g29-a2-8p-x",
+ "gpu": "l40s",
+ "kind": "replay",
+ "mode": "pillar",
+ "stride": 8,
+ "batch": 128,
+ "async_cpu": 1,
+ "batch_policy": "greedy",
+ "model": "Qwen/Qwen3-1.7B",
+ "num_requests": 7,
+ "ignore_eos": true,
+ "engine_arguments": {
+  "admit_policy": "offloading",
+  "batch_policy": "greedy",
+  "chunk_size": 2048,
+  "temperature": 1.0,
+  "dtype": "bfloat16",
+  "budget_ratio": 0.05,
+  "num_min_budget": 192,
+  "cuda_graph": true,
+  "async_cpu": true,
+  "tp_ranks": 1,
+  "model_name": "Qwen/Qwen3-1.7B",
+  "kv_cache": "pillar",
+  "max_batch_size": 128,
+  "mem_fraction": 0.8,
+  "clip_length": 8429,
+  "ignore_eos": true,
+  "spec_stride": 8
+ },
+ "host_kv_factor": "1.5",
+ "max_verify_kv": "262144 (engine default)",
+ "extra_graph_sizes": "",
+ "subset": "",
+ "draft_rule": "",
+ "draft_rule_resolved": "",
+ "adaptive": "2-8+plain",
+ "adaptive_cost_file": "/home/alicewc/grass/output/data-analysis/results/adaptive_test/e03-n32-h2/cost-b03-n32-g29-prompt_est.json",
+ "adaptive_cost": {
+  "model": {
+   "forwards": 0.00608347081288025,
+   "q": 7.848451075203385e-06,
+   "kv": 1.5008119306850235e-07,
+   "qkv": 1.7414934452091705e-08
+  },
+  "plain_measured": true,
+  "coef": {
+   "forwards": 0.00608347081288025,
+   "n_draft": 7.848451075203385e-06,
+   "kv_draft": 1.6749612752059406e-07,
+   "n_verify": 5.49391575264237e-05,
+   "kv_verify": 2.7198573423314426e-07
+  },
+  "plain": {
+   "n_normal": 7.848451075203385e-06,
+   "kv_normal": 1.6749612752059406e-07
+  },
+  "check": {
+   "windows": 6317,
+   "windows_left_out": 7,
+   "seconds": 3303.21239613,
+   "predicted_over_measured": 0.999815112355994,
+   "median_abs_window_error": 0.006429161512457426,
+   "direct_steps": 1341421,
+   "direct_steps_timed": 1341421,
+   "direct_us_per_kv_token": 0.16749612752059406,
+   "direct_us_per_kv_token_ols": 0.1674961275205958,
+   "direct_us_per_kv_token_ols_se": 0.00021043194879986291,
+   "active_mean_range": [
+    1.0,
+    8.0
+   ]
+  },
+  "own_runs_only": true,
+  "source": "fit_live_cost.py on replay-b03-forced-k08-n32joint_adapt-g16-a2-8p-x.csv, replay-b03-forced-k08-n32joint_adapt-g17-a2-8p-x.csv, replay-b03-forced-k08-n32joint_adapt-g18-a2-8p-x.csv, replay-b03-forced-k08-n32joint_adapt-g19-a2-8p-x.csv, replay-b03-forced-k08-n32joint_adapt-g20-a2-8p-x.csv, replay-b03-forced-k08-n32joint_adapt-g21-a2-8p-x.csv, replay-b03-forced-k08-n32joint_adapt-g22-a2-8p-x.csv, replay-b03-forced-k08-n32joint_adapt-g23-a2-8p-x.csv, replay-b03-forced-k08-n32joint_adapt-g24-a2-8p-x.csv, replay-b03-forced-k08-n32joint_adapt-g25-a2-8p-x.csv, replay-b03-forced-k08-n32joint_adapt-g26-a2-8p-x.csv, replay-b03-forced-k08-n32joint_adapt-g27-a2-8p-x.csv, replay-b03-forced-k08-n32joint_adapt-g28-a2-8p-x.csv, replay-b03-forced-k08-n32joint_adapt-g29-a2-8p-x.csv, replay-b03-forced-k08-n32prompt_est-g16-a2-8p-x.csv, replay-b03-forced-k08-n32prompt_est-g17-a2-8p-x.csv, replay-b03-forced-k08-n32prompt_est-g18-a2-8p-x.csv, replay-b03-forced-k08-n32prompt_est-g19-a2-8p-x.csv, replay-b03-forced-k08-n32prompt_est-g20-a2-8p-x.csv, replay-b03-forced-k08-n32prompt_est-g21-a2-8p-x.csv, replay-b03-forced-k08-n32prompt_est-g22-a2-8p-x.csv, replay-b03-forced-k08-n32prompt_est-g23-a2-8p-x.csv, replay-b03-forced-k08-n32prompt_est-g24-a2-8p-x.csv, replay-b03-forced-k08-n32prompt_est-g25-a2-8p-x.csv, replay-b03-forced-k08-n32prompt_est-g26-a2-8p-x.csv, replay-b03-forced-k08-n32prompt_est-g27-a2-8p-x.csv, replay-b03-forced-k08-n32prompt_est-g28-a2-8p-x.csv, replay-b03-forced-k08-n32rr-g16-a2-8p-warm.csv, replay-b03-forced-k08-n32rr-g16-a2-8p-x.csv, replay-b03-forced-k08-n32rr-g17-a2-8p-x.csv, replay-b03-forced-k08-n32rr-g18-a2-8p-x.csv, replay-b03-forced-k08-n32rr-g19-a2-8p-x.csv, replay-b03-forced-k08-n32rr-g20-a2-8p-x.csv, replay-b03-forced-k08-n32rr-g21-a2-8p-x.csv, replay-b03-forced-k08-n32rr-g22-a2-8p-x.csv, replay-b03-forced-k08-n32rr-g23-a2-8p-x.csv, replay-b03-forced-k08-n32rr-g24-a2-8p-x.csv, replay-b03-forced-k08-n32rr-g25-a2-8p-x.csv, replay-b03-forced-k08-n32rr-g26-a2-8p-x.csv, replay-b03-forced-k08-n32rr-g27-a2-8p-x.csv, replay-b03-forced-k08-n32rr-g28-a2-8p-x.csv, replay-b03-forced-k08-n32rr-g29-a2-8p-x.csv",
+  "notes": [
+   "fitted on the 42 earlier run(s) of adaptive draft length",
+   "7 of 6324 windows left out as disturbed (more than 8% off the fit)",
+   "1341421 direct-decoding steps in these runs: the cost of a direct step is measured"
+  ]
+ },
+ "temperature": 1.0,
+ "per_request_plain_steps": [
+  4832,
+  2833,
+  6720,
+  4951,
+  4009,
+  4390,
+  8048
+ ],
+ "acceptance_table": "",
+ "estimate_table": "/home/alicewc/grass/output/data-analysis/results/lengths-est/evaluation-batch03.csv",
+ "shards": 32,
+ "shard": 29,
+ "placement": "prompt_est",
+ "step_below": null,
+ "wall_seconds_with_startup": 114.7,
+ "started_unix": 1796854927.41,
+ "ended_unix": 1796855042.11,
+ "slurm_job": "32426244",
+ "node": "node3509",
+ "grass_commit": "999ae06f1074e180e74c1a05774f02967bdb4cc9",
+ "engine_commit": "3a145d11ae85c2099f7806933756ff57acd6843f",
+ "finished_requests": 7,
+ "prompt_tokens": [
+  161,
+  141,
+  134,
+  205,
+  100,
+  138,
+  204
+ ],
+ "requested_output_tokens": [
+  5113,
+  2875,
+  6868,
+  8192,
+  4536,
+  7465,
+  8192
+ ],
+ "output_tokens": [
+  5114,
+  2876,
+  6869,
+  8194,
+  4537,
+  7466,
+  8193
+ ],
+ "first_stop": [
+  null,
+  null,
+  null,
+  null,
+  3257,
+  null,
+  null
+ ],
+ "split": "evaluation",
+ "trace_lengths_under_cap": [
+  5113,
+  2875,
+  6868,
+  8192,
+  4536,
+  7465,
+  8192
+ ],
+ "placement_seconds": 0.000552,
+ "engine_source": "/orcd/scratch/orcd/011/alicewc/grass/adaptive-engine/3a145d11ae85c2099f7806933756ff57acd6843f",
+ "per_request_cycles": [
+  64,
+  7,
+  29,
+  680,
+  87,
+  528,
+  33
+ ],
+ "per_request_drafted": [
+  282,
+  45,
+  162,
+  3031,
+  549,
+  3013,
+  161
+ ],
+ "per_request_accepted": [
+  218,
+  36,
+  120,
+  2562,
+  441,
+  2548,
+  112
+ ],
+ "per_request_first_verify_iter": [
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14
+ ],
+ "per_request_last_verify_iter": [
+  5148,
+  2718,
+  4685,
+  9345,
+  4699,
+  8123,
+  4720
+ ],
+ "per_request_done_iter": [
+  5242,
+  2893,
+  6942,
+  9345,
+  4736,
+  8464,
+  8281
+ ],
+ "iterations": 9346,
+ "engine_seconds": 77.61545727401972,
+ "windows": 147,
+ "kv_capacity_tokens": 302858,
+ "captured_graph_sizes": [
+  1,
+  2,
+  4,
+  8,
+  16,
+  32,
+  64,
+  128,
+  256,
+  384,
+  512,
+  640
+ ],
+ "padding_check": {
+  "iterations_compared": 9345,
+  "iterations_differing": 0,
+  "executed_tokens_by_rule": 67251.0,
+  "executed_tokens_by_counter": 67251.0
+ },
+ "spec_proposed": 7243.0,
+ "spec_accepted": 6037.0,
+ "max_offloaded_requests": 0,
+ "min_gpu_free_pages": 274543,
+ "min_cpu_free_pages": 454287
+}
