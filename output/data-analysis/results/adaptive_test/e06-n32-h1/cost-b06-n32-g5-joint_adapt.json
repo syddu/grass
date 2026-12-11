@@ -1,0 +1,43 @@
+{
+ "model": {
+  "forwards": 0.006046734341747717,
+  "q": 1.1649568041980745e-05,
+  "kv": 1.4399795890079997e-07,
+  "qkv": 2.1799285027768837e-08
+ },
+ "plain_measured": true,
+ "coef": {
+  "forwards": 0.006046734341747717,
+  "n_draft": 1.1649568041980745e-05,
+  "kv_draft": 1.657972439285688e-07,
+  "n_verify": 8.154697629386522e-05,
+  "kv_verify": 2.9659295409518184e-07
+ },
+ "plain": {
+  "n_normal": 1.1649568041980745e-05,
+  "kv_normal": 1.657972439285688e-07
+ },
+ "check": {
+  "windows": 2614,
+  "windows_left_out": 1,
+  "seconds": 1424.59761635,
+  "predicted_over_measured": 0.9997662894764441,
+  "median_abs_window_error": 0.005589389451802873,
+  "direct_steps": 646900,
+  "direct_steps_timed": 646900,
+  "direct_us_per_kv_token": 0.16579724392856882,
+  "direct_us_per_kv_token_ols": 0.16579724392856557,
+  "direct_us_per_kv_token_ols_se": 0.0002871235207101022,
+  "active_mean_range": [
+   1.0,
+   8.0
+  ]
+ },
+ "own_runs_only": true,
+ "source": "fit_live_cost.py on replay-b06-forced-k08-n32joint_adapt-g0-a2-8p-x.csv, replay-b06-forced-k08-n32joint_adapt-g1-a2-8p-x.csv, replay-b06-forced-k08-n32joint_adapt-g2-a2-8p-x.csv, replay-b06-forced-k08-n32joint_adapt-g3-a2-8p-x.csv, replay-b06-forced-k08-n32joint_adapt-g4-a2-8p-x.csv, replay-b06-forced-k08-n32prompt_est-g0-a2-8p-x.csv, replay-b06-forced-k08-n32prompt_est-g1-a2-8p-x.csv, replay-b06-forced-k08-n32prompt_est-g2-a2-8p-x.csv, replay-b06-forced-k08-n32prompt_est-g3-a2-8p-x.csv, replay-b06-forced-k08-n32prompt_est-g4-a2-8p-x.csv, replay-b06-forced-k08-n32prompt_est-g5-a2-8p-x.csv, replay-b06-forced-k08-n32rr-g0-a2-8p-warm.csv, replay-b06-forced-k08-n32rr-g0-a2-8p-x.csv, replay-b06-forced-k08-n32rr-g1-a2-8p-x.csv, replay-b06-forced-k08-n32rr-g2-a2-8p-x.csv, replay-b06-forced-k08-n32rr-g3-a2-8p-x.csv, replay-b06-forced-k08-n32rr-g4-a2-8p-x.csv, replay-b06-forced-k08-n32rr-g5-a2-8p-x.csv",
+ "notes": [
+  "fitted on the 18 earlier run(s) of adaptive draft length",
+  "1 of 2615 windows left out as disturbed (more than 8% off the fit)",
+  "646900 direct-decoding steps in these runs: the cost of a direct step is measured"
+ ]
+}

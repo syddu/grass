@@ -1,0 +1,43 @@
+{
+ "model": {
+  "forwards": 0.0060485976974267094,
+  "q": 1.169627696958796e-05,
+  "kv": 1.441772349146638e-07,
+  "qkv": 2.1556449785603003e-08
+ },
+ "plain_measured": true,
+ "coef": {
+  "forwards": 0.0060485976974267094,
+  "n_draft": 1.169627696958796e-05,
+  "kv_draft": 1.657336847002668e-07,
+  "n_verify": 8.187393878711572e-05,
+  "kv_verify": 2.9507238341388483e-07
+ },
+ "plain": {
+  "n_normal": 1.169627696958796e-05,
+  "kv_normal": 1.657336847002668e-07
+ },
+ "check": {
+  "windows": 2338,
+  "windows_left_out": 1,
+  "seconds": 1271.48554335,
+  "predicted_over_measured": 0.9997547822688863,
+  "median_abs_window_error": 0.005732594400600088,
+  "direct_steps": 571709,
+  "direct_steps_timed": 571709,
+  "direct_us_per_kv_token": 0.16573368470026678,
+  "direct_us_per_kv_token_ols": 0.16573368470026617,
+  "direct_us_per_kv_token_ols_se": 0.00030687988320849524,
+  "active_mean_range": [
+   1.0,
+   8.0
+  ]
+ },
+ "own_runs_only": true,
+ "source": "fit_live_cost.py on replay-b06-forced-k08-n32joint_adapt-g0-a2-8p-x.csv, replay-b06-forced-k08-n32joint_adapt-g1-a2-8p-x.csv, replay-b06-forced-k08-n32joint_adapt-g2-a2-8p-x.csv, replay-b06-forced-k08-n32joint_adapt-g3-a2-8p-x.csv, replay-b06-forced-k08-n32joint_adapt-g4-a2-8p-x.csv, replay-b06-forced-k08-n32prompt_est-g0-a2-8p-x.csv, replay-b06-forced-k08-n32prompt_est-g1-a2-8p-x.csv, replay-b06-forced-k08-n32prompt_est-g2-a2-8p-x.csv, replay-b06-forced-k08-n32prompt_est-g3-a2-8p-x.csv, replay-b06-forced-k08-n32prompt_est-g4-a2-8p-x.csv, replay-b06-forced-k08-n32rr-g0-a2-8p-warm.csv, replay-b06-forced-k08-n32rr-g0-a2-8p-x.csv, replay-b06-forced-k08-n32rr-g1-a2-8p-x.csv, replay-b06-forced-k08-n32rr-g2-a2-8p-x.csv, replay-b06-forced-k08-n32rr-g3-a2-8p-x.csv, replay-b06-forced-k08-n32rr-g4-a2-8p-x.csv",
+ "notes": [
+  "fitted on the 16 earlier run(s) of adaptive draft length",
+  "1 of 2339 windows left out as disturbed (more than 8% off the fit)",
+  "571709 direct-decoding steps in these runs: the cost of a direct step is measured"
+ ]
+}
