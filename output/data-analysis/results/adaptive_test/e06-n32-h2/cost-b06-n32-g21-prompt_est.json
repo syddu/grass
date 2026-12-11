@@ -1,0 +1,42 @@
+{
+ "model": {
+  "forwards": 0.0060467894733239385,
+  "q": 1.4708113688613273e-05,
+  "kv": 1.486398283613086e-07,
+  "qkv": 1.7123106723177945e-08
+ },
+ "plain_measured": true,
+ "coef": {
+  "forwards": 0.0060467894733239385,
+  "n_draft": 1.4708113688613273e-05,
+  "kv_draft": 1.6576293508448654e-07,
+  "n_verify": 0.0001029567958202929,
+  "kv_verify": 2.685015754235542e-07
+ },
+ "plain": {
+  "n_normal": 1.4708113688613273e-05,
+  "kv_normal": 1.6576293508448654e-07
+ },
+ "check": {
+  "windows": 2595,
+  "windows_left_out": 0,
+  "seconds": 1318.5974889999998,
+  "predicted_over_measured": 0.9997956112350533,
+  "median_abs_window_error": 0.006147621037513096,
+  "direct_steps": 472161,
+  "direct_steps_timed": 472161,
+  "direct_us_per_kv_token": 0.16576293508448653,
+  "direct_us_per_kv_token_ols": 0.1657629350844857,
+  "direct_us_per_kv_token_ols_se": 0.0003376226099636339,
+  "active_mean_range": [
+   1.0,
+   8.0
+  ]
+ },
+ "own_runs_only": true,
+ "source": "fit_live_cost.py on replay-b06-forced-k08-n32joint_adapt-g16-a2-8p-x.csv, replay-b06-forced-k08-n32joint_adapt-g17-a2-8p-x.csv, replay-b06-forced-k08-n32joint_adapt-g18-a2-8p-x.csv, replay-b06-forced-k08-n32joint_adapt-g19-a2-8p-x.csv, replay-b06-forced-k08-n32joint_adapt-g20-a2-8p-x.csv, replay-b06-forced-k08-n32joint_adapt-g21-a2-8p-x.csv, replay-b06-forced-k08-n32prompt_est-g16-a2-8p-x.csv, replay-b06-forced-k08-n32prompt_est-g17-a2-8p-x.csv, replay-b06-forced-k08-n32prompt_est-g18-a2-8p-x.csv, replay-b06-forced-k08-n32prompt_est-g19-a2-8p-x.csv, replay-b06-forced-k08-n32prompt_est-g20-a2-8p-x.csv, replay-b06-forced-k08-n32rr-g16-a2-8p-warm.csv, replay-b06-forced-k08-n32rr-g16-a2-8p-x.csv, replay-b06-forced-k08-n32rr-g17-a2-8p-x.csv, replay-b06-forced-k08-n32rr-g18-a2-8p-x.csv, replay-b06-forced-k08-n32rr-g19-a2-8p-x.csv, replay-b06-forced-k08-n32rr-g20-a2-8p-x.csv",
+ "notes": [
+  "fitted on the 17 earlier run(s) of adaptive draft length",
+  "472161 direct-decoding steps in these runs: the cost of a direct step is measured"
+ ]
+}
