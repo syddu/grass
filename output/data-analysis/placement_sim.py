@@ -8,7 +8,7 @@ running the baseline scheduler (A1). Rollout time = slowest engine. Assignments:
   true lengths    longest-first balancing on each answer's own length (ceiling)
 Work of a request for balancing: KV-token-iterations, prompt*L + L^2/2, plus L/8 so the longest
 answers are spread when memory does not bind."""
-import sys, dataclasses
+import sys
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np

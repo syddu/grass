@@ -2,7 +2,7 @@
 """One R1 rollout batch (32 prompts x 8) split over N GPUs, each one engine with an L40S pool.
 Requests go round-robin in submission order (siblings adjacent, as verl submits them; its least-
 requests balancer spreads them about evenly). Rollout time = slowest GPU. Simulator, measured costs."""
-import sys, dataclasses, json
+import sys, dataclasses
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
