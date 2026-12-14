@@ -7,7 +7,7 @@ Speed-up = S3R time / method time - 1 (positive = faster than S3R), rollout time
 - adaptive / both / joint come from results/adaptive_test/<dir>; S3R is the one in the same job. The two
   halves of a 32-GPU job of the shared queue (<dir>-h1, -h2: shares 0-15 and 16-31) are one run.
 - split: profiling (batches 0-9 of prompts/profiling.jsonl) or evaluation (batches 0-9 of evaluation.jsonl;
-  the new batches of the final report). Folders of the shared queue (slurm/queue.sh) start with p or e,
+  the new batches of the final report). Folders of the shared queue (slurm/run_all.sh) start with p or e,
   the -eval folders hold evaluation runs, everything else is profiling.
 - plain verl is also SIMULATED at 2-32 GPUs (method "plain verl, simulated ...": cost model, x0.975
   calibration, within ~2.5% of measured plain-decoding shares); the measured rows supersede it.

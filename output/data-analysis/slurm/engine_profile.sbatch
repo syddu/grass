@@ -51,7 +51,7 @@
 # What each run measures is described at the top of profile_engine.py.
 set -euo pipefail
 repo="$(cd "$SLURM_SUBMIT_DIR/../.." && pwd)"
-source "$repo/scripts/engaging/engine_env.sh"
+source "$repo/scripts/cluster/engine_env.sh"
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
 
 # --- engine source at the commit this repository pins (Python only; no rebuild needed) --------------
@@ -65,7 +65,7 @@ done
 [ "$(git -C "$GRASS_ENGINE_SRC" rev-parse HEAD)" = "$sha" ] || { echo "== engine source is not at $sha"; exit 2; }
 echo "== engine source at $sha"
 
-module load miniforge
+module load miniforge 2>/dev/null || true
 # shellcheck disable=SC1091
 source "$(conda info --base)/etc/profile.d/conda.sh"
 set +u; conda activate "$GRASS_ENGINE_ENV"; set -u
