@@ -5,7 +5,7 @@
 #   bash slurm/run_all.sh            one pass: submit what is ready and missing, then exit
 #   bash slurm/run_all.sh --loop     repeat every 15 minutes until everything is finished (run it in tmux)
 #
-# What it runs: the 10 held-out evaluation batches (prompts/evaluation.jsonl, batches 0-9; "batches
+# What it runs: the 10 test batches (prompts/evaluation.jsonl, batches 0-9; "batches
 # 10-19" in the paper), each at 1, 2, 4, 8, 16 and 32 GPUs, with every method:
 #   tr-/est-/acc-  prep: the timed trace, an independent length-estimate trace and its acceptance table
 #   ad-   S3R (draft 6, answers dealt to GPUs in turn), adaptive draft length, both optimizations

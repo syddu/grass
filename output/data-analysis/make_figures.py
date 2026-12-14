@@ -12,8 +12,9 @@ Writes, under --out (default output/data-analysis/figures):
   results_table.tex / .md      the numbers behind both figures
 
 speed-up % = S3R rollout time / method rollout time - 1 (positive = faster than S3R), measured on
-NVIDIA L40S GPUs, Qwen3-1.7B, 32 prompts x 8 answers per batch. "evaluation" is the held-out split
-(10 batches, "batches 10-19" in the paper); "profiling" the 10 batches the methods were tuned on.
+NVIDIA L40S GPUs, Qwen3-1.7B, 32 prompts x 8 answers per batch. "evaluation" is the test split
+(10 batches, "batches 10-19" in the paper); "profiling" the validation split (batches 0-9) the methods
+were tuned on.
 """
 import argparse
 from pathlib import Path
@@ -94,7 +95,7 @@ def main():
     a.out.mkdir(parents=True, exist_ok=True)
     df = pd.read_csv(a.summary)
     df = df[(df["split"] == a.split) & (df["kind"] == "measured")]
-    split_name = {"evaluation": "held-out batches", "profiling": "profiling batches",
+    split_name = {"evaluation": "test batches", "profiling": "validation batches",
                   "profiling+evaluation": "all batches"}[a.split]
     plot(df, METHODS, a.out / "speedup_vs_gpus", f"Speed-up over S3R ({split_name}, L40S)")
     plot(df, BASELINES, a.out / "baselines_vs_gpus", f"verl baselines vs S3R ({split_name}, L40S)")
