@@ -1,63 +1,112 @@
 split,method,gpus,batches,n_batches,mean_speedup_pct,se,min,max,kind
 profiling,adaptive draft length,1,p1 p2 p3 p4 p5 p6 p7 p8 p9,9,-2.69,0.5,-5.34,-0.22,measured
-profiling,adaptive draft length,2,p1 p2 p3 p4 p5 p6 p7 p8,8,0.38,0.35,-1.3,1.43,measured
+profiling,adaptive draft length,2,p1 p2 p3 p4 p5 p6 p7 p8 p9,9,0.22,0.35,-1.3,1.43,measured
 profiling,adaptive draft length,4,p1 p2 p3 p4 p5 p6 p7 p8,8,2.12,0.66,0.56,6.15,measured
 profiling,adaptive draft length,8,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,3.7,0.7,1.22,8.86,measured
 profiling,adaptive draft length,16,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,9.82,1.34,4.36,17.01,measured
 profiling,adaptive draft length,32,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,12.59,1.29,5.99,19.77,measured
-profiling,both independently,2,p0 p1 p2 p3 p4 p5 p6 p7 p8,9,0.09,0.69,-4.78,2.28,measured
+profiling,both independently,2,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,0.05,0.62,-4.78,2.28,measured
 profiling,both independently,4,p0 p1 p2 p3 p4 p5 p6 p8,8,0.94,0.65,-1.31,3.54,measured
 profiling,both independently,8,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,3.48,0.64,1.24,7.82,measured
 profiling,both independently,16,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,9.98,1.41,4.32,18.41,measured
 profiling,both independently,32,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,14.04,1.25,9.22,18.95,measured
-profiling,group-aware,2,p0 p1 p2 p3 p4 p5 p6 p7 p8,9,0.05,0.72,-4.55,2.32,measured
+profiling,group-aware,2,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,0.06,0.64,-4.55,2.32,measured
 profiling,group-aware,4,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,-1.09,0.7,-4.97,2.39,measured
-profiling,group-aware,8,p0 p1 p2 p3 p4 p5 p6 p7 p8,9,0.71,0.65,-1.92,4.23,measured
-profiling,group-aware,16,p0 p1 p2 p3 p4 p5 p6 p7 p8,9,1.08,1.02,-2.8,6.53,measured
+profiling,group-aware,8,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,0.48,0.62,-1.92,4.23,measured
+profiling,group-aware,16,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,0.95,0.92,-2.8,6.53,measured
 profiling,group-aware,32,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,3.3,1.18,-1.57,11.94,measured
-profiling,joint (GRASS),2,p0 p1 p2 p3 p4 p5 p6 p7 p8,9,0.56,0.32,-0.66,2.37,measured
+profiling,joint (GRASS),2,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,0.42,0.32,-0.79,2.37,measured
 profiling,joint (GRASS),4,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,2.03,0.57,-0.16,6.0,measured
 profiling,joint (GRASS),8,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,3.84,0.74,1.25,9.29,measured
 profiling,joint (GRASS),16,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,9.77,1.29,4.6,16.46,measured
 profiling,joint (GRASS),32,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,15.28,1.3,9.27,21.09,measured
 profiling,"plain verl (no speculation, verl split)",1,p0 p7 p8,3,-46.86,0.28,-47.23,-46.32,measured
-profiling,"plain verl, simulated (no speculation, verl split)",2,p0 p1 p2 p3 p4 p5 p6 p7 p8,9,-42.44,1.11,-49.48,-37.51,simulated
+profiling,"plain verl (no speculation, verl split)",2,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,-46.41,1.06,-53.07,-41.76,measured
+profiling,"plain verl (no speculation, verl split)",4,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,-48.23,1.19,-53.36,-39.53,measured
+profiling,"plain verl (no speculation, verl split)",8,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,-40.48,0.74,-42.86,-36.54,measured
+profiling,"plain verl (no speculation, verl split)",16,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,-23.05,1.09,-28.25,-18.64,measured
+profiling,"plain verl (no speculation, verl split)",32,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,-0.99,1.49,-7.72,4.62,measured
+profiling,"plain verl, simulated (no speculation, verl split)",2,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,-42.9,1.09,-49.48,-37.51,simulated
 profiling,"plain verl, simulated (no speculation, verl split)",4,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,-47.15,1.0,-51.56,-39.64,simulated
-profiling,"plain verl, simulated (no speculation, verl split)",8,p0 p1 p2 p3 p4 p5 p6 p7 p8,9,-41.05,0.88,-43.7,-36.49,simulated
-profiling,"plain verl, simulated (no speculation, verl split)",16,p0 p1 p2 p3 p4 p5 p6 p7 p8,9,-24.32,1.17,-29.17,-20.09,simulated
+profiling,"plain verl, simulated (no speculation, verl split)",8,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,-41.27,0.82,-43.7,-36.49,simulated
+profiling,"plain verl, simulated (no speculation, verl split)",16,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,-24.43,1.05,-29.17,-20.09,simulated
 profiling,"plain verl, simulated (no speculation, verl split)",32,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,-2.24,1.54,-9.44,5.12,simulated
-profiling,verl split + speculation (draft 6),2,p0 p1 p2 p3 p4 p5 p6 p7 p8,9,-2.43,1.99,-14.56,2.46,measured
+profiling,verl split + speculation (draft 6),2,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,-3.02,1.87,-14.56,2.46,measured
 profiling,verl split + speculation (draft 6),4,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,-11.52,1.64,-17.65,-0.72,measured
-profiling,verl split + speculation (draft 6),8,p0 p1 p2 p3 p4 p5 p6 p7 p8,9,-7.62,0.96,-13.59,-4.94,measured
-profiling,verl split + speculation (draft 6),16,p0 p1 p2 p3 p4 p5 p6 p7 p8,9,-6.31,1.23,-11.72,-1.01,measured
-profiling+evaluation,adaptive draft length,1,p1 p2 p3 p4 p5 p6 p7 p8 p9,9,-2.69,0.5,-5.34,-0.22,measured
-profiling+evaluation,adaptive draft length,2,p1 p2 p3 p4 p5 p6 p7 p8,8,0.38,0.35,-1.3,1.43,measured
-profiling+evaluation,adaptive draft length,4,p1 p2 p3 p4 p5 p6 p7 p8,8,2.12,0.66,0.56,6.15,measured
-profiling+evaluation,adaptive draft length,8,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,3.7,0.7,1.22,8.86,measured
-profiling+evaluation,adaptive draft length,16,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,9.82,1.34,4.36,17.01,measured
-profiling+evaluation,adaptive draft length,32,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,12.59,1.29,5.99,19.77,measured
-profiling+evaluation,both independently,2,p0 p1 p2 p3 p4 p5 p6 p7 p8,9,0.09,0.69,-4.78,2.28,measured
-profiling+evaluation,both independently,4,p0 p1 p2 p3 p4 p5 p6 p8,8,0.94,0.65,-1.31,3.54,measured
-profiling+evaluation,both independently,8,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,3.48,0.64,1.24,7.82,measured
-profiling+evaluation,both independently,16,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,9.98,1.41,4.32,18.41,measured
-profiling+evaluation,both independently,32,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,14.04,1.25,9.22,18.95,measured
-profiling+evaluation,group-aware,2,p0 p1 p2 p3 p4 p5 p6 p7 p8,9,0.05,0.72,-4.55,2.32,measured
-profiling+evaluation,group-aware,4,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,-1.09,0.7,-4.97,2.39,measured
-profiling+evaluation,group-aware,8,p0 p1 p2 p3 p4 p5 p6 p7 p8,9,0.71,0.65,-1.92,4.23,measured
-profiling+evaluation,group-aware,16,p0 p1 p2 p3 p4 p5 p6 p7 p8,9,1.08,1.02,-2.8,6.53,measured
-profiling+evaluation,group-aware,32,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,3.3,1.18,-1.57,11.94,measured
-profiling+evaluation,joint (GRASS),2,p0 p1 p2 p3 p4 p5 p6 p7 p8,9,0.56,0.32,-0.66,2.37,measured
-profiling+evaluation,joint (GRASS),4,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,2.03,0.57,-0.16,6.0,measured
-profiling+evaluation,joint (GRASS),8,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,3.84,0.74,1.25,9.29,measured
-profiling+evaluation,joint (GRASS),16,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,9.77,1.29,4.6,16.46,measured
-profiling+evaluation,joint (GRASS),32,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,15.28,1.3,9.27,21.09,measured
-profiling+evaluation,"plain verl (no speculation, verl split)",1,p0 p7 p8,3,-46.86,0.28,-47.23,-46.32,measured
-profiling+evaluation,"plain verl, simulated (no speculation, verl split)",2,p0 p1 p2 p3 p4 p5 p6 p7 p8,9,-42.44,1.11,-49.48,-37.51,simulated
-profiling+evaluation,"plain verl, simulated (no speculation, verl split)",4,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,-47.15,1.0,-51.56,-39.64,simulated
-profiling+evaluation,"plain verl, simulated (no speculation, verl split)",8,p0 p1 p2 p3 p4 p5 p6 p7 p8,9,-41.05,0.88,-43.7,-36.49,simulated
-profiling+evaluation,"plain verl, simulated (no speculation, verl split)",16,p0 p1 p2 p3 p4 p5 p6 p7 p8,9,-24.32,1.17,-29.17,-20.09,simulated
-profiling+evaluation,"plain verl, simulated (no speculation, verl split)",32,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,-2.24,1.54,-9.44,5.12,simulated
-profiling+evaluation,verl split + speculation (draft 6),2,p0 p1 p2 p3 p4 p5 p6 p7 p8,9,-2.43,1.99,-14.56,2.46,measured
-profiling+evaluation,verl split + speculation (draft 6),4,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,-11.52,1.64,-17.65,-0.72,measured
-profiling+evaluation,verl split + speculation (draft 6),8,p0 p1 p2 p3 p4 p5 p6 p7 p8,9,-7.62,0.96,-13.59,-4.94,measured
-profiling+evaluation,verl split + speculation (draft 6),16,p0 p1 p2 p3 p4 p5 p6 p7 p8,9,-6.31,1.23,-11.72,-1.01,measured
+profiling,verl split + speculation (draft 6),8,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,-7.89,0.9,-13.59,-4.94,measured
+profiling,verl split + speculation (draft 6),16,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,-6.36,1.1,-11.72,-1.01,measured
+profiling,verl split + speculation (draft 6),32,p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,10,-3.93,0.73,-7.36,0.05,measured
+evaluation,adaptive draft length,1,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9,10,-2.84,0.45,-6.0,-1.19,measured
+evaluation,adaptive draft length,2,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9,10,0.41,0.33,-0.76,2.74,measured
+evaluation,adaptive draft length,4,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9,10,0.71,0.53,-2.18,3.37,measured
+evaluation,adaptive draft length,8,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9,10,4.21,0.68,0.22,7.26,measured
+evaluation,adaptive draft length,16,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9,10,8.44,1.6,2.83,17.74,measured
+evaluation,adaptive draft length,32,e0 e1 e2 e3 e4 e6 e7 e8 e9,9,10.56,0.62,8.29,13.33,measured
+evaluation,both independently,2,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9,10,-0.56,0.42,-2.01,2.3,measured
+evaluation,both independently,4,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9,10,-0.27,0.72,-2.52,4.79,measured
+evaluation,both independently,8,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9,10,4.52,0.77,0.92,8.85,measured
+evaluation,both independently,16,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9,10,8.12,1.64,3.42,17.41,measured
+evaluation,both independently,32,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9,10,10.73,0.87,5.62,14.82,measured
+evaluation,group-aware,2,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9,10,-1.38,0.39,-3.59,0.51,measured
+evaluation,group-aware,4,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9,10,-1.76,1.04,-6.98,5.13,measured
+evaluation,group-aware,8,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9,10,0.05,0.87,-3.49,7.19,measured
+evaluation,group-aware,16,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9,10,-0.95,0.66,-5.12,2.03,measured
+evaluation,group-aware,32,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9,10,0.27,1.05,-3.11,6.62,measured
+evaluation,joint (GRASS),2,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9,10,0.36,0.35,-0.94,2.88,measured
+evaluation,joint (GRASS),4,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9,10,1.27,0.6,-1.11,4.51,measured
+evaluation,joint (GRASS),8,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9,10,4.11,0.74,0.53,8.81,measured
+evaluation,joint (GRASS),16,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9,10,9.29,1.73,5.17,18.98,measured
+evaluation,joint (GRASS),32,e0 e1 e2 e3 e4 e5 e6 e7 e9,9,11.34,0.62,8.7,14.11,measured
+evaluation,"plain verl (no speculation, verl split)",1,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9,10,-46.93,0.22,-48.37,-46.07,measured
+evaluation,"plain verl (no speculation, verl split)",2,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9,10,-47.58,0.24,-48.8,-46.32,measured
+evaluation,"plain verl (no speculation, verl split)",4,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9,10,-47.73,1.22,-54.47,-42.55,measured
+evaluation,"plain verl (no speculation, verl split)",8,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9,10,-39.1,1.13,-44.52,-34.43,measured
+evaluation,"plain verl (no speculation, verl split)",16,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9,10,-23.71,0.93,-26.53,-17.74,measured
+evaluation,"plain verl (no speculation, verl split)",32,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9,10,-4.68,1.07,-11.62,1.84,measured
+evaluation,"plain verl, simulated (no speculation, verl split)",2,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9,10,-44.64,0.25,-45.69,-43.28,simulated
+evaluation,"plain verl, simulated (no speculation, verl split)",4,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9,10,-46.88,1.05,-52.78,-41.67,simulated
+evaluation,"plain verl, simulated (no speculation, verl split)",8,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9,10,-39.85,1.23,-45.55,-34.63,simulated
+evaluation,"plain verl, simulated (no speculation, verl split)",16,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9,10,-25.07,0.97,-27.73,-19.47,simulated
+evaluation,"plain verl, simulated (no speculation, verl split)",32,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9,10,-5.83,1.05,-13.21,-0.06,simulated
+evaluation,verl split + speculation (draft 6),2,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9,10,-3.13,0.58,-6.26,-0.52,measured
+evaluation,verl split + speculation (draft 6),4,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9,10,-9.33,2.04,-22.97,-0.96,measured
+evaluation,verl split + speculation (draft 6),8,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9,10,-5.93,1.04,-10.15,-0.75,measured
+evaluation,verl split + speculation (draft 6),16,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9,10,-6.0,1.08,-9.6,0.83,measured
+evaluation,verl split + speculation (draft 6),32,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9,10,-5.41,0.88,-8.99,-0.47,measured
+profiling+evaluation,adaptive draft length,1,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 p1 p2 p3 p4 p5 p6 p7 p8 p9,19,-2.77,0.33,-6.0,-0.22,measured
+profiling+evaluation,adaptive draft length,2,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 p1 p2 p3 p4 p5 p6 p7 p8 p9,19,0.32,0.23,-1.3,2.74,measured
+profiling+evaluation,adaptive draft length,4,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 p1 p2 p3 p4 p5 p6 p7 p8,18,1.34,0.44,-2.18,6.15,measured
+profiling+evaluation,adaptive draft length,8,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,20,3.95,0.48,0.22,8.86,measured
+profiling+evaluation,adaptive draft length,16,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,20,9.13,1.03,2.83,17.74,measured
+profiling+evaluation,adaptive draft length,32,e0 e1 e2 e3 e4 e6 e7 e8 e9 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,19,11.63,0.76,5.99,19.77,measured
+profiling+evaluation,both independently,2,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,20,-0.26,0.37,-4.78,2.3,measured
+profiling+evaluation,both independently,4,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 p0 p1 p2 p3 p4 p5 p6 p8,18,0.27,0.5,-2.52,4.79,measured
+profiling+evaluation,both independently,8,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,20,4.0,0.5,0.92,8.85,measured
+profiling+evaluation,both independently,16,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,20,9.05,1.08,3.42,18.41,measured
+profiling+evaluation,both independently,32,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,20,12.38,0.83,5.62,18.95,measured
+profiling+evaluation,group-aware,2,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,20,-0.66,0.4,-4.55,2.32,measured
+profiling+evaluation,group-aware,4,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,20,-1.42,0.61,-6.98,5.13,measured
+profiling+evaluation,group-aware,8,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,20,0.26,0.52,-3.49,7.19,measured
+profiling+evaluation,group-aware,16,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,20,-0.0,0.59,-5.12,6.53,measured
+profiling+evaluation,group-aware,32,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,20,1.78,0.84,-3.11,11.94,measured
+profiling+evaluation,joint (GRASS),2,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,20,0.39,0.23,-0.94,2.88,measured
+profiling+evaluation,joint (GRASS),4,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,20,1.65,0.41,-1.11,6.0,measured
+profiling+evaluation,joint (GRASS),8,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,20,3.97,0.51,0.53,9.29,measured
+profiling+evaluation,joint (GRASS),16,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,20,9.53,1.05,4.6,18.98,measured
+profiling+evaluation,joint (GRASS),32,e0 e1 e2 e3 e4 e5 e6 e7 e9 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,19,13.42,0.86,8.7,21.09,measured
+profiling+evaluation,"plain verl (no speculation, verl split)",1,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 p0 p7 p8,13,-46.91,0.18,-48.37,-46.07,measured
+profiling+evaluation,"plain verl (no speculation, verl split)",2,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,20,-46.99,0.54,-53.07,-41.76,measured
+profiling+evaluation,"plain verl (no speculation, verl split)",4,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,20,-47.98,0.83,-54.47,-39.53,measured
+profiling+evaluation,"plain verl (no speculation, verl split)",8,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,20,-39.79,0.68,-44.52,-34.43,measured
+profiling+evaluation,"plain verl (no speculation, verl split)",16,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,20,-23.38,0.7,-28.25,-17.74,measured
+profiling+evaluation,"plain verl (no speculation, verl split)",32,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,20,-2.84,0.99,-11.62,4.62,measured
+profiling+evaluation,"plain verl, simulated (no speculation, verl split)",2,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,20,-43.77,0.58,-49.48,-37.51,simulated
+profiling+evaluation,"plain verl, simulated (no speculation, verl split)",4,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,20,-47.01,0.71,-52.78,-39.64,simulated
+profiling+evaluation,"plain verl, simulated (no speculation, verl split)",8,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,20,-40.56,0.74,-45.55,-34.63,simulated
+profiling+evaluation,"plain verl, simulated (no speculation, verl split)",16,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,20,-24.75,0.7,-29.17,-19.47,simulated
+profiling+evaluation,"plain verl, simulated (no speculation, verl split)",32,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,20,-4.04,1.0,-13.21,5.12,simulated
+profiling+evaluation,verl split + speculation (draft 6),2,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,20,-3.07,0.95,-14.56,2.46,measured
+profiling+evaluation,verl split + speculation (draft 6),4,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,20,-10.43,1.3,-22.97,-0.72,measured
+profiling+evaluation,verl split + speculation (draft 6),8,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,20,-6.91,0.71,-13.59,-0.75,measured
+profiling+evaluation,verl split + speculation (draft 6),16,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,20,-6.18,0.75,-11.72,0.83,measured
+profiling+evaluation,verl split + speculation (draft 6),32,e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 p0 p1 p2 p3 p4 p5 p6 p7 p8 p9,20,-4.67,0.58,-8.99,0.05,measured
