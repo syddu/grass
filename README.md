@@ -21,7 +21,7 @@ method falls back to S3R's behaviour while nothing is known yet.
 
 ## Main result
 
-Speed-up of the whole rollout over S3R on the 10 held-out batches (Qwen3-1.7B, DAPO-Math prompts,
+Speed-up of the whole rollout over S3R on the 10 test batches (batches 10-19; Qwen3-1.7B, DAPO-Math prompts,
 32 prompts x 8 answers per batch, NVIDIA L40S). Mean over batches, ± standard error.
 
 | Method | 1 GPU | 2 GPUs | 4 GPUs | 8 GPUs | 16 GPUs | 32 GPUs |
@@ -94,7 +94,7 @@ build and run, but their numbers are not comparable to the paper's.
 | `output/code/SparseSpec/` | Engine: our fork [syddu/SparseSpec](https://github.com/syddu/SparseSpec) of [SparseSpec](https://github.com/sspec-project/SparseSpec) (git submodule, pinned to the commit the draft-length-6 replays used). Adaptive draft length is `serve/scheduler/adaptive_draft.py` at fork commit [`3a145d1`](https://github.com/syddu/SparseSpec/tree/3a145d11ae85c2099f7806933756ff57acd6843f), which `run_all.sh` checks out for those runs |
 | `output/data-analysis/` | Experiment and analysis scripts: trace generation (`gen_traces.py`), engine replays (`profile_engine.py`), summary tables (`poster_table.py`), figures (`make_figures.py`), simulations |
 | `output/data-analysis/slurm/` | Slurm job files and the experiment runner `run_all.sh` |
-| `output/data-analysis/prompts/` | The fixed prompt sets (profiling and held-out evaluation batches), with checksums |
+| `output/data-analysis/prompts/` | The fixed prompt sets (validation and test batches), with checksums |
 | `output/data-analysis/results/` | Small tables (~2 MB): per-answer lengths (`lengths/`, `lengths-est/`), acceptance tables, fitted cost models, simulation outputs. The raw per-run timings (`adaptive_test/`, `engine_timing/`, ~900 MB) are in the [Release](https://github.com/syddu/grass/releases/tag/results-2026-12-13) |
 | `output/data-analysis/results/poster/` | Summary tables: `speedups.csv` (one row per batch, GPU count and method) and `summary.csv` (means, standard errors). Column definitions in its `README.md` |
 | `scripts/cluster/` | Environment setup and engine build for a Slurm cluster |
@@ -106,9 +106,10 @@ build and run, but their numbers are not comparable to the paper's.
 
 - **Workload**: Qwen3-1.7B answering math prompts from
   [DAPO-Math-17k](https://huggingface.co/datasets/BytedTsinghua-SIA/DAPO-Math-17k), 32 prompts x 8
-  answers per batch, up to 16k tokens. 10 *profiling* batches were used to design and tune the
-  methods; 10 *held-out evaluation* batches were run only after the design was fixed, and are the
-  headline numbers.
+  answers per batch, up to 16k tokens. 10 *validation* batches (0-9) were used to design and tune the
+  methods; 10 *test* batches (10-19) were run only after the design was fixed, and are the
+  headline numbers. In file names and CSV columns the two sets are called `profiling` (validation)
+  and `evaluation` (test), with test batches numbered 0-9 there.
 - **Fair comparison**: every answer's length is fixed from a first, normal generation (forced lengths),
   so all methods do exactly the same work and differ only in speed. S3R is run in the same job as the
   method it is compared with.

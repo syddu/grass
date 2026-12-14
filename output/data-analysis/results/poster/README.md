@@ -7,7 +7,7 @@ Made by `output/data-analysis/poster_table.py` from everything on `main` (re-run
 
 - `speedups.csv`: one row per batch × GPU count × method.
 - `summary.csv`: mean over batches per split × method × GPU count (used rows only), with standard error
-  (`se`), min, max and the batches covered (p3 = profiling batch 3, e3 = evaluation batch 3). Split
+  (`se`), min, max and the batches covered (p3 = profiling batch 3, e3 = evaluation batch 3; in the paper, profiling = validation batches 0-9 and evaluation = test batches 10-19). Split
   `profiling+evaluation` pools both.
 
 ## Columns of speedups.csv
@@ -41,4 +41,4 @@ At 1 GPU placement does not matter, so both independently and joint equal adapti
 ## Caveats
 
 - Single runs per batch; S3R itself varies ~1-3% between jobs, so compare within a row (same job).
-- Batches 0-9 are profiling batches: exploratory, not the pre-registered confirmatory test.
+- Profiling (validation) batches were used to tune the methods; evaluation (test) batches were run after the design was fixed.

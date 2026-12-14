@@ -9,7 +9,7 @@
 #                               before making the figures
 #   ./reproduce.sh --gpu        (Slurm cluster with NVIDIA L40S GPUs, ~250 GPU-hours) rerun every
 #                               experiment from scratch: set up vLLM, build the SparseSpec engine, run
-#                               all methods on the 10 held-out batches at 1-32 GPUs, then recompute
+#                               all methods on the 10 test batches at 1-32 GPUs, then recompute
 #                               the tables and figures from the new runs
 #
 # Outputs: output/data-analysis/figures/ (speedup_vs_gpus.pdf, baselines_vs_gpus.pdf,
@@ -60,7 +60,7 @@ case "$mode" in
     source scripts/cluster/env.sh
     step "Inputs of the analysis that come from earlier profiling runs (cost model, plain-verl timings)"
     bash scripts/download_results.sh
-    # the held-out results in the download are moved aside, so every held-out experiment runs again
+    # the test-batch results in the download are moved aside, so every test-batch experiment runs again
     keep="$da/results-published"; mkdir -p "$keep"
     for p in "$da"/results/adaptive_test/e[0-9][0-9]-* "$da"/results/engine_timing/l40s-mg-eval* \
              "$da"/results/engine_timing/l40s-est-eval "$da"/results/lengths/evaluation-* \
@@ -68,7 +68,7 @@ case "$mode" in
       [ -e "$p" ] || continue
       dest="$keep/${p#"$da"/results/}"; mkdir -p "$(dirname "$dest")"; rm -rf "$dest"; mv "$p" "$dest"
     done
-    echo "published held-out results moved to $keep (for comparison)"
+    echo "published test-batch results moved to $keep (for comparison)"
     step "Stock vLLM environment (login node)"; bash scripts/cluster/setup_vllm_env.sh
     if [ ! -d "$GRASS_SCRATCH/engine/l40s/SparseSpec/.git" ]; then
       step "Build the SparseSpec engine on an L40S (one GPU job, ~1 h; waits for it)"
