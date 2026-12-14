@@ -1,0 +1,12 @@
+Planning time of grass.joint.plan (placement and each GPU's tail draft length), one CPU core, Python.
+Profiling batches 0 to 3, per-prompt estimates (upper-quartile length, mean tokens per cycle), cautious
+short-draft cost, siblings spread. Inputs come from the previous epoch, so the plan can be made before
+the rollout starts and does not add to the rollout time.
+
+GPUs  seconds per batch (batches 0, 1, 2, 3)   predicted gain over round robin on the same estimates
+   1  0.07, 0.07, 0.07, 0.07   +0.0%, +0.0%, +0.0%, +0.0%
+   2  0.20, 0.20, 0.20, 0.22   +0.0%, +0.0%, -0.0%, +0.0%
+   4  0.14, 0.13, 0.11, 0.11   +0.0%, +0.0%, +0.0%, +0.0%
+   8  0.09, 0.09, 0.09, 0.09   +0.0%, +0.0%, +0.0%, +0.0%
+  16  0.29, 1.56, 2.81, 2.76   +5.9%, +5.2%, +4.8%, +4.0%
+  32  0.95, 1.78, 0.97, 0.68   +9.6%, +5.2%, +9.4%, +5.8%

@@ -1,0 +1,24 @@
+Adaptive draft length, simulated from measured acceptance and cycle costs (adaptive_sim.py), batches [0, 1, 2, 3].
+Profiling average acceptance per token 0.929; position exponents 0.70, 0.93, 1.05, 1.12, 1.15, 1.17
+Change against S3R at the same number of GPUs, positive = faster. Not measured on a GPU.
+
+8 GPUs, 32 answers each: S3R 130.7 s
+  S3R (dealt in turn, draft 6)                           130.7 s  +0.00%  (batches +0.0, +0.0, +0.0, +0.0)  cycles by draft length 6: 100%
+  adaptive alone, k <= 8, start from the run's average   124.9 s  +4.32%  (batches +7.7, +3.7, +3.6, +2.3)  cycles by draft length 4: 3%, 5: 15%, 6: 24%, 7: 22%, 8: 37%
+  adaptive alone, plain decoding or 2 to 8               122.6 s  +6.06%  (batches +10.0, +5.6, +5.3, +3.3)  cycles by draft length 0: 56%, 4: 1%, 5: 6%, 6: 11%, 7: 10%, 8: 16%
+  adaptive alone, plain or 2 to 8, plain costed as a verification   123.8 s  +5.21%  (batches +8.7, +4.5, +4.5, +3.1)  cycles by draft length 0: 27%, 4: 2%, 5: 12%, 6: 18%, 7: 16%, 8: 26%
+  plain decoding always                                  179.9 s  -37.70%  (batches -32.2, -40.7, -40.0, -37.9)  cycles by draft length 0: 100%
+
+16 GPUs, 16 answers each: S3R 108.4 s
+  S3R (dealt in turn, draft 6)                           108.4 s  +0.00%  (batches +0.0, +0.0, +0.0, +0.0)  cycles by draft length 6: 100%
+  adaptive alone, k <= 8, start from the run's average   102.6 s  +5.25%  (batches +9.6, +3.8, +5.0, +2.6)  cycles by draft length 4: 10%, 5: 28%, 6: 26%, 7: 16%, 8: 19%
+  adaptive alone, plain decoding or 2 to 8                99.8 s  +7.80%  (batches +11.9, +6.6, +8.3, +4.3)  cycles by draft length 0: 74%, 4: 1%, 5: 7%, 6: 8%, 7: 5%, 8: 5%
+  adaptive alone, plain or 2 to 8, plain costed as a verification   100.8 s  +6.95%  (batches +10.6, +5.9, +7.2, +4.1)  cycles by draft length 0: 48%, 4: 6%, 5: 15%, 6: 14%, 7: 8%, 8: 9%
+  plain decoding always                                  121.6 s  -12.15%  (batches -10.1, -14.5, -12.9, -11.1)  cycles by draft length 0: 100%
+
+32 GPUs, 8 answers each: S3R 96.5 s
+  S3R (dealt in turn, draft 6)                            96.5 s  +0.00%  (batches +0.0, +0.0, +0.0, +0.0)  cycles by draft length 6: 100%
+  adaptive alone, k <= 8, start from the run's average    90.0 s  +6.63%  (batches +11.4, +4.8, +6.3, +4.1)  cycles by draft length 2: 1%, 3: 3%, 4: 24%, 5: 32%, 6: 20%, 7: 9%, 8: 11%
+  adaptive alone, plain decoding or 2 to 8                85.4 s  +11.38%  (batches +16.1, +11.6, +11.4, +6.4)  cycles by draft length 0: 95%, 5: 1%, 6: 1%, 7: 1%, 8: 1%
+  adaptive alone, plain or 2 to 8, plain costed as a verification    85.6 s  +11.21%  (batches +15.6, +10.1, +11.6, +7.5)  cycles by draft length 0: 74%, 4: 6%, 5: 9%, 6: 6%, 7: 2%, 8: 3%
+  plain decoding always                                   90.0 s  +6.76%  (batches +9.1, +5.0, +5.6, +7.4)  cycles by draft length 0: 100%

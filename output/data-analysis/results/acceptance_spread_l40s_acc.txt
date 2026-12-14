@@ -1,0 +1,14 @@
+Grid runs, finish iterations from the window tables (all requests decode the same tokens):
+run                           req tokens    acc  max/med    iid  min/med tok/cyc med   min   max    sd iid sd
+grid-b064-k06                  64   3563  0.804    1.266  1.033    0.896        5.78  4.57  6.45  0.36  0.077
+grid-b128-k06                 128   1610  0.837    1.204  1.051    0.886        5.75  4.78  6.49  0.31  0.112
+
+Per-request record (engine GRASS counters):
+grid-b064-k06: 64 requests, tokens per cycle median 5.84, p5 5.38, p95 6.37, sd 0.37
+  split-half correlation of acceptance 0.74; first 32 cycles against the rest 0.37; between-prompt share (ICC) of tokens per cycle 0.73
+grid-b128-k06: 128 requests, tokens per cycle median 6.04, p5 5.53, p95 6.50, sd 0.31
+  split-half correlation of acceptance 0.70; first 32 cycles against the rest 0.34; between-prompt share (ICC) of tokens per cycle 0.80
+replay-b00-forced-k06: 256 requests, tokens per cycle median 5.82, p5 5.29, p95 6.40, sd 0.38
+  split-half correlation of acceptance 0.66; first 32 cycles against the rest 0.31; between-prompt share (ICC) of tokens per cycle 0.77
+replay-b00-natural-k06: 256 requests, tokens per cycle median 5.75, p5 5.30, p95 6.35, sd 0.36
+  split-half correlation of acceptance 0.80; first 32 cycles against the rest 0.33; between-prompt share (ICC) of tokens per cycle 0.85

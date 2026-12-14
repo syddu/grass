@@ -95,6 +95,7 @@ build and run, but their numbers are not comparable to the paper's.
 | `output/data-analysis/` | Experiment and analysis scripts: trace generation (`gen_traces.py`), engine replays (`profile_engine.py`), summary tables (`poster_table.py`), figures (`make_figures.py`), simulations |
 | `output/data-analysis/slurm/` | Slurm job files and the experiment runner `run_all.sh` |
 | `output/data-analysis/prompts/` | The fixed prompt sets (profiling and held-out evaluation batches), with checksums |
+| `output/data-analysis/results/` | Small tables (~2 MB): per-answer lengths (`lengths/`, `lengths-est/`), acceptance tables, fitted cost models, simulation outputs. The raw per-run timings (`adaptive_test/`, `engine_timing/`, ~900 MB) are in the [Release](https://github.com/syddu/grass/releases/tag/results-2026-12-13) |
 | `output/data-analysis/results/poster/` | Summary tables: `speedups.csv` (one row per batch, GPU count and method) and `summary.csv` (means, standard errors). Column definitions in its `README.md` |
 | `scripts/cluster/` | Environment setup and engine build for a Slurm cluster |
 | `scripts/download_results.sh` | Downloads and unpacks the raw per-run results |

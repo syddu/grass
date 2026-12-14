@@ -1,0 +1,117 @@
+{
+ "lengths": "results/lengths/profiling-batch00.csv",
+ "batch_id": 0,
+ "stride": 6,
+ "cost_model": "fit_engine_cost.py on 4 runs from results/engine_timing/l40s (replays only, no grid)",
+ "grid_kv_token_budget": 250000,
+ "predictions": [
+  {
+   "run": "grid-b016-k06",
+   "phases": "greedy",
+   "seconds": 102.5,
+   "iterations": 11585,
+   "forward_passes": 11581,
+   "passes_above_640_query_tokens": 0,
+   "offloads": 0
+  },
+  {
+   "run": "grid-b016-k06",
+   "phases": "naive",
+   "seconds": 94.8,
+   "iterations": 11585,
+   "forward_passes": 10138,
+   "passes_above_640_query_tokens": 0,
+   "offloads": 0
+  },
+  {
+   "run": "grid-b016-k06",
+   "phases": "all_in_step",
+   "seconds": 94.8,
+   "iterations": 11585,
+   "forward_passes": 10138,
+   "passes_above_640_query_tokens": 0,
+   "offloads": 0
+  },
+  {
+   "run": "grid-b064-k06",
+   "phases": "greedy",
+   "seconds": 66.8,
+   "iterations": 5214,
+   "forward_passes": 5205,
+   "passes_above_640_query_tokens": 0,
+   "offloads": 0
+  },
+  {
+   "run": "grid-b064-k06",
+   "phases": "naive",
+   "seconds": 62.6,
+   "iterations": 5217,
+   "forward_passes": 4572,
+   "passes_above_640_query_tokens": 1,
+   "offloads": 0
+  },
+  {
+   "run": "grid-b064-k06",
+   "phases": "all_in_step",
+   "seconds": 62.6,
+   "iterations": 5217,
+   "forward_passes": 4572,
+   "passes_above_640_query_tokens": 1,
+   "offloads": 0
+  },
+  {
+   "run": "grid-b128-k06",
+   "phases": "greedy",
+   "seconds": 39.4,
+   "iterations": 2460,
+   "forward_passes": 2456,
+   "passes_above_640_query_tokens": 0,
+   "offloads": 0
+  },
+  {
+   "run": "grid-b128-k06",
+   "phases": "naive",
+   "seconds": 36.5,
+   "iterations": 2465,
+   "forward_passes": 2172,
+   "passes_above_640_query_tokens": 276,
+   "offloads": 0
+  },
+  {
+   "run": "grid-b128-k06",
+   "phases": "all_in_step",
+   "seconds": 36.5,
+   "iterations": 2465,
+   "forward_passes": 2172,
+   "passes_above_640_query_tokens": 276,
+   "offloads": 0
+  },
+  {
+   "run": "replay-b00-forced-k06",
+   "phases": "greedy",
+   "seconds": 585.2,
+   "iterations": 33584,
+   "forward_passes": 33549,
+   "passes_above_640_query_tokens": 0,
+   "offloads": 400
+  },
+  {
+   "run": "replay-b00-forced-k06",
+   "phases": "naive",
+   "seconds": 575.6,
+   "iterations": 33212,
+   "forward_passes": 32336,
+   "passes_above_640_query_tokens": 806,
+   "offloads": 374
+  },
+  {
+   "run": "replay-b00-forced-k06",
+   "phases": "all_in_step",
+   "seconds": 553.6,
+   "iterations": 33033,
+   "forward_passes": 28932,
+   "passes_above_640_query_tokens": 973,
+   "offloads": 384
+  }
+ ]
+}
