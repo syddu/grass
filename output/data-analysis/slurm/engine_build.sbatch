@@ -14,11 +14,11 @@
 # Its timings are NOT results: 16 requests, one run, no warm-up control.
 set -euo pipefail
 repo="$(cd "$SLURM_SUBMIT_DIR/../.." && pwd)"
-source "$repo/scripts/engaging/engine_env.sh"
+source "$repo/scripts/cluster/engine_env.sh"
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
-bash "$repo/scripts/engaging/build_engine.sh"
+bash "$repo/scripts/cluster/build_engine.sh"
 
-module load miniforge   # conda is not on PATH in the batch shell; build_engine.sh loads it only in its own shell
+module load miniforge 2>/dev/null || true   # conda is not on PATH in the batch shell; build_engine.sh loads it only in its own shell
 # shellcheck disable=SC1091
 source "$(conda info --base)/etc/profile.d/conda.sh"
 set +u; conda activate "$GRASS_ENGINE_ENV"; set -u

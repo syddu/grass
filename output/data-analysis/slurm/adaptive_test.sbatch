@@ -5,7 +5,7 @@
 #SBATCH --mem=96G
 #SBATCH -t 03:00:00
 # Quick GPU test of adaptive draft length with the fallback to direct decoding (engine fork,
-# serve/scheduler/adaptive_draft.py). Submitted by the watcher (scripts/engaging/adaptive_watch.sh), which sets
+# serve/scheduler/adaptive_draft.py). Submitted by slurm/run_all.sh, which sets
 #   ADAPT_ENGINE_SRC  a checkout of the engine fork at the commit under test. It is put first on the Python
 #                     path; the shared build in $GRASS_ENGINE_SRC (conda environment, FlashInfer, kernels) is
 #                     used as it is and is not touched, so jobs that run at the same time are not affected.
@@ -36,7 +36,7 @@
 # A run whose .json exists is skipped, so a requeued job continues where it stopped.
 set -euo pipefail
 repo="$(cd "$SLURM_SUBMIT_DIR/../.." && pwd)"
-source "$repo/scripts/engaging/engine_env.sh"
+source "$repo/scripts/cluster/engine_env.sh"
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
 eng="${ADAPT_ENGINE_SRC:?engine checkout}"; out="${ADAPT_OUT:?result directory}"
 [ -d "$GRASS_ENGINE_SRC/.git" ] || { echo "== no engine build for $GRASS_GPU_TAG on this account"; exit 2; }
@@ -45,7 +45,7 @@ echo "== shared engine build at $(git -C "$GRASS_ENGINE_SRC" rev-parse HEAD) (no
 export GRASS_ENGINE_SRC="$eng"     # profile_engine.py records its commit with every run
 export PYTHONPATH="$eng${PYTHONPATH:+:$PYTHONPATH}"
 
-module load miniforge
+module load miniforge 2>/dev/null || true
 # shellcheck disable=SC1091
 source "$(conda info --base)/etc/profile.d/conda.sh"
 set +u; conda activate "$GRASS_ENGINE_ENV"; set -u

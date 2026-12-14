@@ -14,7 +14,7 @@ Made by `output/data-analysis/poster_table.py` from everything on `main` (re-run
 
 | column | meaning |
 |---|---|
-| split | `profiling` (batches 0-9 of the profiling prompts) or `evaluation` (batches 0-9 of the evaluation prompts, the final-report runs of `slurm/queue.sh`) |
+| split | `profiling` (batches 0-9 of the profiling prompts) or `evaluation` (batches 0-9 of the evaluation prompts, run by `slurm/run_all.sh`) |
 | batch | batch 0-9 of that split (32 prompts × 8 answers, Qwen3-1.7B, DAPO-Math, forced lengths) |
 | gpus | GPUs the batch is split over (each GPU replayed on one L40S; rollout time = slowest GPU) |
 | method | see below |
@@ -42,4 +42,3 @@ At 1 GPU placement does not matter, so both independently and joint equal adapti
 
 - Single runs per batch; S3R itself varies ~1-3% between jobs, so compare within a row (same job).
 - Batches 0-9 are profiling batches: exploratory, not the pre-registered confirmatory test.
-- Still running when this was made: batch 9 for adaptive / both / joint, group-aware at 32 GPUs for batches 4, 7, 8, 9, Rebecca's batch 8 rerun at 1, 2, 4 GPUs. Re-run the script when they land.
