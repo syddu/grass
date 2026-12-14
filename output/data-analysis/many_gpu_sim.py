@@ -2,7 +2,7 @@
 # Placement at many GPUs (simulator, measured costs, acceptance spread 0.25, group share 0.7): G answers
 # per prompt (first G of 8), N engines, rollout time = slowest engine. Change vs rr, + = faster.
 # prompt = answers spread longest-first on the true per-prompt mean; with G=2 groups_est2 equals groups_bal.
-import sys, dataclasses, time
+import sys, dataclasses
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
