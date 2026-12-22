@@ -34,7 +34,7 @@ Speed-up of the whole rollout over S3R on the 10 test batches (batches 10-19; Qw
 Adaptive draft length gives most of the gain, and the gain grows with the GPU count (fewer answers per
 GPU, so speculation's choice of draft length matters more). Group-aware scheduling alone does not beat
 S3R's simple dealing on these batches. `./reproduce.sh` rebuilds this table and its figure. See the
-paper for the full analysis.
+[paper](docs/paper.pdf) for the full analysis.
 
 ## Quick start (any laptop, about 1 minute)
 
@@ -100,7 +100,8 @@ build and run, but their numbers are not comparable to the paper's.
 | `scripts/cluster/` | Environment setup and engine build for a Slurm cluster |
 | `scripts/download_results.sh` | Downloads and unpacks the raw per-run results |
 | `tests/` | Unit tests (`pytest`) |
-| `docs/poster.pdf` | Project poster |
+| [`docs/paper.pdf`](docs/paper.pdf) | Project paper |
+| [`docs/poster.pdf`](docs/poster.pdf) | Project poster |
 
 ## How the experiment works
 
